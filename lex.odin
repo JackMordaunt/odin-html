@@ -232,6 +232,13 @@ lexer_peek :: proc(l: ^Lexer, step: u32 = 1) -> (p: string) {
 	return l.source[start:end]
 }
 
+// lexer_peek_token returns the next token without advancing the lexer.
+lexer_peek_token :: proc(l: ^Lexer) -> (t: Token, ok: bool) {
+	start := l.cursor
+	defer l.cursor = start
+	return lexer_next(l)
+}
+
 lexer_skip_space :: proc(l: ^Lexer) {
 	lexer_advance_until_proc(l, proc(l: ^Lexer) -> bool {
 		peek := lexer_peek(l)
