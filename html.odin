@@ -2,7 +2,8 @@ package html
 
 // Document is the root level data structure containing the entire document.
 Document :: struct {
-	root: Node_Tag,
+	preamble: string,
+	root:     Node_Tag,
 }
 
 // Node_Tag is a tag element that might contain other tags.

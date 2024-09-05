@@ -22,8 +22,30 @@ parse :: proc(text: string) -> Document {
 
 @(private = "file")
 _parse_document :: proc(l: ^Lexer) -> (doc: Document) {
+	doc.preamble = _parse_preamble(l)
 	doc.root.name = "html"
 	doc.root.children = _parse_children(l)
+	return
+}
+
+@(private = "file")
+_parse_preamble :: proc(l: ^Lexer) -> (s: string) {
+	for {
+		t, ok := lexer_peek_token(l)
+		if !ok {
+			break
+		}
+		if token_kind(t) == .Open_Tag_Start {
+			break
+		}
+		switch t in t {
+		case Token_Span:
+			s = l.source[0:t.end + 1]
+		case Token_Atom:
+			s = l.source[0:t.start + 1]
+		}
+		lexer_next(l)
+	}
 	return
 }
 
@@ -97,6 +119,20 @@ test_parse_doctype :: proc(t: ^testing.T) {
 	text := "<!DOCTYPE html>"
 
 	want := []Node{Node_Tag{name = "html"}}
+
+	_test_parse(t, text, want)
+}
+
+@(test)
+test_parse_doctype_2 :: proc(t: ^testing.T) {
+	text := "<!DOCTYPE html><html><body><div>foo</div></body></html>"
+
+	want := []Node {
+		Node_Tag{name = "html"},
+		Node_Tag{name = "body"},
+		Node_Tag{name = "div"},
+		Node_Text{text = "foo"},
+	}
 
 	_test_parse(t, text, want)
 }
