@@ -35,7 +35,7 @@ _parse_preamble :: proc(l: ^Lexer) -> (s: string) {
 		if !ok {
 			break
 		}
-		if token_kind(t) == .Open_Tag_Start {
+		if token_kind(t) == .Tag_Start {
 			break
 		}
 		switch t in t {
@@ -92,7 +92,7 @@ _parse_children :: proc(l: ^Lexer) -> (ch: [dynamic]Node) {
 		#partial switch token_kind(token) {
 		case .Raw_Text:
 			append(&ch, Node_Text{text = token_lookup(token, l.source)})
-		case .Open_Tag_Start:
+		case .Tag_Start:
 			node: Node_Tag
 			node.name = token_lookup(token, l.source)
 			node.attributes = _parse_attributes(l)

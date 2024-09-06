@@ -29,7 +29,7 @@ Token :: union {
 }
 
 Token_Kind :: enum u8 {
-	Open_Tag_Start,
+	Tag_Start,
 	Tag_End,
 	Close_Tag_Start,
 	Self_Closing_Tag_End,
@@ -104,7 +104,7 @@ _lexer_next :: proc(l: ^Lexer) -> (t: Token, ok: bool) {
 		if !lexer_advance_while_letters(l) do return
 		end := l.cursor
 		defer lexer_advance(l)
-		return Token_Span{kind = .Open_Tag_Start, start = start, end = end}, true
+		return Token_Span{kind = .Tag_Start, start = start, end = end}, true
 	}
 
 	if peek := lexer_peek(l, 2); peek == "</" {
@@ -366,7 +366,7 @@ test_lex_exotic_doctype :: proc(t: ^testing.T) {
 test_lex_self_closing_tag :: proc(t: ^testing.T) {
 	source := `<tag />`
 	want := []Token {
-		Token_Span{kind = .Open_Tag_Start, start = 1, end = 3},
+		Token_Span{kind = .Tag_Start, start = 1, end = 3},
 		Token_Span{kind = .Raw_Text, start = 4, end = 4},
 		Token_Span{kind = .Self_Closing_Tag_End, start = 5, end = 6},
 	}
@@ -377,7 +377,7 @@ test_lex_self_closing_tag :: proc(t: ^testing.T) {
 test_lex_self_closing_tag_2 :: proc(t: ^testing.T) {
 	source := `<tag/>`
 	want := []Token {
-		Token_Span{kind = .Open_Tag_Start, start = 1, end = 3},
+		Token_Span{kind = .Tag_Start, start = 1, end = 3},
 		Token_Span{kind = .Self_Closing_Tag_End, start = 4, end = 5},
 	}
 	_lexer_test(t, source, want)
@@ -387,7 +387,7 @@ test_lex_self_closing_tag_2 :: proc(t: ^testing.T) {
 test_lex_open_tag :: proc(t: ^testing.T) {
 	source := "<tag>"
 	want := []Token {
-		Token_Span{kind = .Open_Tag_Start, start = 1, end = 3},
+		Token_Span{kind = .Tag_Start, start = 1, end = 3},
 		Token_Atom{kind = .Tag_End, start = 4},
 	}
 	_lexer_test(t, source, want)
@@ -407,7 +407,7 @@ test_lex_close_tag :: proc(t: ^testing.T) {
 test_lex_tag_pair :: proc(t: ^testing.T) {
 	source := "<tag></tag>"
 	want := []Token {
-		Token_Span{kind = .Open_Tag_Start, start = 1, end = 3},
+		Token_Span{kind = .Tag_Start, start = 1, end = 3},
 		Token_Atom{kind = .Tag_End, start = 4},
 		Token_Span{kind = .Close_Tag_Start, start = 7, end = 9},
 		Token_Atom{kind = .Tag_End, start = 10},
@@ -419,7 +419,7 @@ test_lex_tag_pair :: proc(t: ^testing.T) {
 test_lex_tag_pair_with_comment :: proc(t: ^testing.T) {
 	source := "<tag><!--comment--></tag>"
 	want := []Token {
-		Token_Span{kind = .Open_Tag_Start, start = 1, end = 3},
+		Token_Span{kind = .Tag_Start, start = 1, end = 3},
 		Token_Atom{kind = .Tag_End, start = 4},
 		Token_Span{kind = .Comment_Start, start = 5, end = 8},
 		Token_Span{kind = .Raw_Text, start = 9, end = 15},
@@ -434,7 +434,7 @@ test_lex_tag_pair_with_comment :: proc(t: ^testing.T) {
 test_lex_open_tag_value_attribute :: proc(t: ^testing.T) {
 	source := `<tag class=".style">`
 	want := []Token {
-		Token_Span{kind = .Open_Tag_Start, start = 1, end = 3},
+		Token_Span{kind = .Tag_Start, start = 1, end = 3},
 		Token_Span{kind = .Raw_Text, start = 4, end = 9},
 		Token_Atom{kind = .Assign, start = 10},
 		Token_Span{kind = .Double_Quote_String_Literal, start = 11, end = 18},
@@ -447,7 +447,7 @@ test_lex_open_tag_value_attribute :: proc(t: ^testing.T) {
 test_lex_open_tag_naked_attribute :: proc(t: ^testing.T) {
 	source := `<tag class=".style" foobar>`
 	want := []Token {
-		Token_Span{kind = .Open_Tag_Start, start = 1, end = 3},
+		Token_Span{kind = .Tag_Start, start = 1, end = 3},
 		Token_Span{kind = .Raw_Text, start = 4, end = 9},
 		Token_Atom{kind = .Assign, start = 10},
 		Token_Span{kind = .Double_Quote_String_Literal, start = 11, end = 18},
@@ -461,16 +461,16 @@ test_lex_open_tag_naked_attribute :: proc(t: ^testing.T) {
 test_lex_nested_tags :: proc(t: ^testing.T) {
 	source := `<tag><ul><li>one</li><li>two</li></ul></tag>`
 	want := []Token {
-		Token_Span{kind = .Open_Tag_Start, start = 1, end = 3},
+		Token_Span{kind = .Tag_Start, start = 1, end = 3},
 		Token_Atom{kind = .Tag_End, start = 4},
-		Token_Span{kind = .Open_Tag_Start, start = 6, end = 7},
+		Token_Span{kind = .Tag_Start, start = 6, end = 7},
 		Token_Atom{kind = .Tag_End, start = 8},
-		Token_Span{kind = .Open_Tag_Start, start = 10, end = 11},
+		Token_Span{kind = .Tag_Start, start = 10, end = 11},
 		Token_Atom{kind = .Tag_End, start = 12},
 		Token_Span{kind = .Raw_Text, start = 13, end = 15},
 		Token_Span{kind = .Close_Tag_Start, start = 18, end = 19},
 		Token_Atom{kind = .Tag_End, start = 20},
-		Token_Span{kind = .Open_Tag_Start, start = 22, end = 23},
+		Token_Span{kind = .Tag_Start, start = 22, end = 23},
 		Token_Atom{kind = .Tag_End, start = 24},
 		Token_Span{kind = .Raw_Text, start = 25, end = 27},
 		Token_Span{kind = .Close_Tag_Start, start = 30, end = 31},
@@ -487,7 +487,7 @@ test_lex_nested_tags :: proc(t: ^testing.T) {
 test_lex_raw_text_less_than :: proc(t: ^testing.T) {
 	source := `<tag> 1 < 2 </tag>`
 	want := []Token {
-		Token_Span{kind = .Open_Tag_Start, start = 1, end = 3},
+		Token_Span{kind = .Tag_Start, start = 1, end = 3},
 		Token_Atom{kind = .Tag_End, start = 4},
 		Token_Span{kind = .Raw_Text, start = 5, end = 11},
 		Token_Span{kind = .Close_Tag_Start, start = 14, end = 16},
@@ -500,10 +500,10 @@ test_lex_raw_text_less_than :: proc(t: ^testing.T) {
 test_lex_invalid_tag :: proc(t: ^testing.T) {
 	source := `<tag> one <two </tag>`
 	want := []Token {
-		Token_Span{kind = .Open_Tag_Start, start = 1, end = 3},
+		Token_Span{kind = .Tag_Start, start = 1, end = 3},
 		Token_Atom{kind = .Tag_End, start = 4},
 		Token_Span{kind = .Raw_Text, start = 5, end = 9},
-		Token_Span{kind = .Open_Tag_Start, start = 11, end = 13},
+		Token_Span{kind = .Tag_Start, start = 11, end = 13},
 		Token_Span{kind = .Raw_Text, start = 14, end = 14},
 		Token_Span{kind = .Close_Tag_Start, start = 17, end = 19},
 		Token_Atom{kind = .Tag_End, start = 20},
