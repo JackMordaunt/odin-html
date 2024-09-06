@@ -38,75 +38,40 @@ _parse_preamble :: proc(l: ^Lexer) -> (s: string) {
 		if token_kind(t) == .Tag_Start {
 			break
 		}
-		switch t in t {
-		case Token_Span:
-			s = l.source[0:t.end + 1]
-		case Token_Atom:
-			s = l.source[0:t.start + 1]
-		}
+		s = l.source[0:t.end + 1]
 		lexer_next(l)
 	}
 	return
 }
 
 @(private = "file")
-_parse_attributes :: proc(l: ^Lexer) -> (attrs: [dynamic]Attribute) {
-	for token in lexer_next(l) {
-		#partial switch token_kind(token) {
-		case .Tag_End:
-			return
-		case .Raw_Text:
-			// Raw_Text might contain leading whitespace, and might contain several
-			// space-delimited boolean attributes.
-			source := token_lookup(token, l.source)
-			for field in strings.fields_iterator(&source) {
-				append(&attrs, Attribute{name = field})
-			}
-		case .Assign:
-			token, ok := lexer_next(l)
-			if !ok {
-				return
-			}
-			#partial switch token_kind(token) {
-			case .Double_Quote_String_Literal, .Single_Quote_String_Literal:
-				if len(attrs) == 0 {
-					log.errorf(
-						"skipping unexpected string literal (missing applicable attribute): %q",
-						token_lookup(token, l.source),
-					)
-					continue
-				}
-				attrs[len(attrs) - 1].value = token_lookup(token, l.source)
-			case:
-				log.errorf("expecting string literal after assign")
-				continue
-			}
-		}
-	}
+_parse_attributes :: proc(l: ^Lexer, t: Token) -> (attrs: [dynamic]Attribute) {
+	// iterate fields split on space, assign, and quotes
+	// basically need to figure out what is an attribute name and what is an attribute value
 	return
 }
 
 @(private = "file")
 _parse_children :: proc(l: ^Lexer) -> (ch: [dynamic]Node) {
 	for token in lexer_next(l) {
-		#partial switch token_kind(token) {
-		case .Raw_Text:
+		#partial switch token.kind {
+		case .Text:
 			append(&ch, Node_Text{text = token_lookup(token, l.source)})
 		case .Tag_Start:
 			node: Node_Tag
 			node.name = token_lookup(token, l.source)
-			node.attributes = _parse_attributes(l)
+			node.attributes = _parse_attributes(l, token)
 			if node.name == "html" {
 				continue
 			}
 			node.children = _parse_children(l)
 			append(&ch, node)
-		case .Close_Tag_Start:
-			if _, ok := lexer_expect(l, .Tag_End); !ok {
-				log.errorf("expected tag end after tag identifier")
-				return
-			}
-			return
+		// case .Close_Tag_Start:
+		// 	if _, ok := lexer_expect(l, .Tag_End); !ok {
+		// 		log.errorf("expected tag end after tag identifier")
+		// 		return
+		// 	}
+		// 	return
 		case:
 			log.errorf("unexpected token while parsing text and nodes: %v", token)
 		}

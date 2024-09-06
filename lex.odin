@@ -12,34 +12,21 @@ import "core:unicode"
 
 DOCTYPE_LITERAL :: "<!DOCTYPE"
 
-Token_Span :: struct {
+Token :: struct {
 	kind:  Token_Kind,
 	start: u32,
 	end:   u32,
 }
 
-Token_Atom :: struct {
-	kind:  Token_Kind,
-	start: u32,
-}
-
-Token :: union {
-	Token_Atom,
-	Token_Span,
-}
-
 Token_Kind :: enum u8 {
+	Empty,
+	Doctype,
 	Tag_Start,
 	Tag_End,
-	Close_Tag_Start,
-	Self_Closing_Tag_End,
-	Assign,
-	Comment_Start,
-	Comment_End,
-	Double_Quote_String_Literal,
-	Single_Quote_String_Literal,
-	Raw_Text,
-	Doctype,
+	Tag_Self_Closing,
+	Comment,
+	Text,
+	Error,
 }
 
 Lexer :: struct {
@@ -53,12 +40,12 @@ lexer_next :: proc(l: ^Lexer) -> (t: Token, ok: bool) {
 		if !lexer_advance_until(l, `>`) do return t, false
 		end := l.cursor
 		defer lexer_advance(l)
-		return Token_Span{kind = .Doctype, start = start, end = end}, true
+		return Token{kind = .Doctype, start = start, end = end}, true
 	}
 
 	peek := lexer_peek(l)
 	if peek == "" {
-		return nil, false
+		return t, false
 	}
 
 	if t, ok := _lexer_next(l); ok {
@@ -67,6 +54,8 @@ lexer_next :: proc(l: ^Lexer) -> (t: Token, ok: bool) {
 
 	// Advance until we find an interesting token.
 	// The cursor is reset to undo the advancing that occurs within _lexer_next.
+	// This lets us "advance until token" to consume text; anything that isn't a 
+	// token is text.
 	start := l.cursor
 	for {
 		if !lexer_advance(l) {
@@ -83,74 +72,56 @@ lexer_next :: proc(l: ^Lexer) -> (t: Token, ok: bool) {
 	}
 	end := l.cursor - 1
 
-	return Token_Span{kind = .Raw_Text, start = start, end = end}, true
+	return Token{kind = .Text, start = start, end = end}, true
 }
 
 @(private = "file")
 _lexer_next :: proc(l: ^Lexer) -> (t: Token, ok: bool) {
 	if peek := lexer_peek(l, 4); peek == "<!--" {
-		defer lexer_advance(l, 4)
-		return Token_Span{kind = .Comment_Start, start = l.cursor, end = l.cursor + 3}, true
-	}
-
-	if peek := lexer_peek(l, 3); peek == "-->" {
-		defer lexer_advance(l, 3)
-		return Token_Span{kind = .Comment_End, start = l.cursor, end = l.cursor + 2}, true
-	}
-
-	if peek := lexer_peek(l, 2); peek != "" && peek[0] == '<' && unicode.is_letter(rune(peek[1])) {
-		lexer_advance(l)
 		start := l.cursor
-		if !lexer_advance_while_letters(l) do return
+		if !lexer_advance_until(l, "-->") do return
+		lexer_advance(l, 2)
 		end := l.cursor
+
 		defer lexer_advance(l)
-		return Token_Span{kind = .Tag_Start, start = start, end = end}, true
+		return Token{kind = .Comment, start = start, end = end}, true
 	}
 
 	if peek := lexer_peek(l, 2); peek == "</" {
+		start := l.cursor
 		lexer_advance(l, 2)
-		start := l.cursor
-		if !lexer_advance_while_letters(l) do return
+		if !lexer_advance_until(l, ">", "<") do return
 		end := l.cursor
-		defer lexer_advance(l)
-		return Token_Span{kind = .Close_Tag_Start, start = start, end = end}, true
+
+		kind: Token_Kind = .Tag_End
+		if l.source[l.cursor] == '<' {
+			kind = .Error
+			end -= 1
+		}
+
+		defer if kind != .Error do lexer_advance(l)
+		return Token{kind = .Tag_End, start = start, end = end}, true
 	}
 
-	if peek := lexer_peek(l, 2); peek == "/>" {
-		defer lexer_advance(l, 2)
-		return Token_Span{kind = .Self_Closing_Tag_End, start = l.cursor, end = l.cursor + 1}, true
-	}
-
-	if peek := lexer_peek(l, 1); peek == ">" {
-		defer lexer_advance(l, 1)
-		return Token_Atom{kind = .Tag_End, start = l.cursor}, true
-	}
-
-	if peek := lexer_peek(l, 1); peek == "=" {
-		defer lexer_advance(l, 1)
-		return Token_Atom{kind = .Assign, start = l.cursor}, true
-	}
-
-	if peek := lexer_peek(l, 1); peek == `"` {
+	if peek := lexer_peek(l, 2); peek != "" && peek[0] == '<' && unicode.is_letter(rune(peek[1])) {
 		start := l.cursor
 		lexer_advance(l, 1)
-		if !lexer_advance_until(l, `"`) do return t, false
+		if !lexer_advance_until(l, ">", "<") do return
 		end := l.cursor
-		defer lexer_advance(l, 1)
-		return Token_Span{kind = .Double_Quote_String_Literal, start = start, end = end}, true
-	}
 
-	if peek := lexer_peek(l, 1); peek == `'` {
-		start := l.cursor
-		lexer_advance(l, 1)
-		if !lexer_advance_until(l, `'`) do return t, false
-		end := l.cursor
-		defer lexer_advance(l, 1)
-		return Token_Span{kind = .Single_Quote_String_Literal, start = start, end = end}, true
+		kind: Token_Kind = .Tag_Start
+		if l.source[l.cursor] == '<' {
+			kind = .Error
+			end -= 1
+		} else if l.source[l.cursor - 1] == '/' {
+			kind = .Tag_Self_Closing
+		}
+
+		defer if kind != .Error do lexer_advance(l)
+		return Token{kind = kind, start = start, end = end}, true
 	}
 
 	return
-
 }
 
 lexer_expect :: proc(l: ^Lexer, kind: Token_Kind) -> (t: Token, ok: bool) {
@@ -165,6 +136,7 @@ lexer_advance :: proc(l: ^Lexer, step: u32 = 1) -> (ok: bool) {
 
 lexer_advance_until :: proc {
 	lexer_advance_until_string,
+	lexer_advance_until_string_list,
 	lexer_advance_until_proc,
 }
 
@@ -204,12 +176,23 @@ lexer_advance_until_space_or :: proc(l: ^Lexer, or: byte) -> bool {
 lexer_advance_until_string :: proc(l: ^Lexer, target: string) -> bool {
 	target := target
 	context.user_ptr = &target
-	return lexer_advance_until_proc(l, proc(l: ^Lexer) -> bool {
+	return lexer_advance_until_proc(l, proc(l: ^Lexer) -> (ok: bool) {
 		target := cast(^string)(context.user_ptr)
-		return lexer_peek(l) == target^
+		return lexer_peek(l, u32(len(target))) == target^
 	})
 }
 
+lexer_advance_until_string_list :: proc(l: ^Lexer, target: ..string) -> bool {
+	target := target
+	context.user_ptr = &target
+	return lexer_advance_until_proc(l, proc(l: ^Lexer) -> (ok: bool) {
+		target := cast(^[]string)(context.user_ptr)
+		for t in target {
+			if lexer_peek(l, u32(len(t))) == t do return true
+		}
+		return false
+	})
+}
 lexer_advance_until_proc :: proc(l: ^Lexer, predicate: proc(l: ^Lexer) -> bool) -> bool {
 	for {
 		if predicate(l) {
@@ -253,24 +236,12 @@ lexer_skip_space :: proc(l: ^Lexer) {
 
 // token_kind returns the kind for the token.
 token_kind :: proc(t: Token) -> Token_Kind {
-	switch t in t {
-	case Token_Atom:
-		return t.kind
-	case Token_Span:
-		return t.kind
-	}
-	return nil
+	return t.kind
 }
 
 // token_lookup returns the substring corresponding to the token.
 token_lookup :: proc(t: Token, text: string) -> string {
-	switch t in t {
-	case Token_Atom:
-		return text[t.start:t.start + 1]
-	case Token_Span:
-		return text[t.start:t.end + 1]
-	}
-	return ""
+	return text[t.start:t.end + 1]
 }
 
 @(private = "file")
@@ -288,7 +259,9 @@ _lexer_test :: proc(t: ^testing.T, source: string, want: []Token, loc := #caller
 
 	for ii := 0; true; ii += 1 {
 		token, ok := lexer_next(&lexer)
-		append(&got, token)
+		if ok {
+			append(&got, token)
+		}
 
 		log.debugf("%d/%d: token %v %v", ii + 1, len(want), ok, token, location = loc)
 		log.debugf("lexer: %v", lexer, location = loc)
@@ -316,90 +289,113 @@ _lexer_test :: proc(t: ^testing.T, source: string, want: []Token, loc := #caller
 }
 
 @(test)
+test_lexer_advance_until_string :: proc(t: ^testing.T) {
+	l: Lexer
+	l.source = "0123456789"
+
+	{
+		ok := lexer_advance_until_string(&l, "6")
+		testing.expect(t, ok)
+		testing.expect_value(t, l.cursor, 6)
+	}
+
+	{
+		ok := lexer_advance_until_string(&l, "67")
+		testing.expect(t, ok)
+		testing.expect_value(t, l.cursor, 6)
+	}
+
+	{
+		ok := lexer_advance_until_string(&l, "678")
+		testing.expect(t, ok)
+		testing.expect_value(t, l.cursor, 6)
+	}
+
+	{
+		ok := lexer_advance_until_string(&l, "10")
+		testing.expect(t, ok)
+		testing.expect_value(t, l.cursor, u32(len(l.source)))
+	}
+}
+
+@(test)
+test_lexer_advance_until_string_list :: proc(t: ^testing.T) {
+	l: Lexer
+	l.source = "0123456789"
+
+	{
+		ok := lexer_advance_until_string_list(&l, "6", "7")
+		testing.expect(t, ok)
+		testing.expect_value(t, l.cursor, 6)
+	}
+
+	{
+		ok := lexer_advance_until_string_list(&l, "7", "6")
+		testing.expect(t, ok)
+		testing.expect_value(t, l.cursor, 6)
+	}
+}
+
+@(test)
 test_lex_comment :: proc(t: ^testing.T) {
 	source := "<!-- comment -->"
-	want := []Token {
-		Token_Span{kind = .Comment_Start, start = 0, end = 3},
-		Token_Span{kind = .Raw_Text, start = 4, end = 12},
-		Token_Span{kind = .Comment_End, start = 13, end = 15},
-	}
+	want := []Token{Token{kind = .Comment, start = 0, end = u32(len(source) - 1)}}
 	_lexer_test(t, source, want)
 }
 
 @(test)
 test_lex_comment_2 :: proc(t: ^testing.T) {
 	source := "<!--comment-->"
-	want := []Token {
-		Token_Span{kind = .Comment_Start, start = 0, end = 3},
-		Token_Span{kind = .Raw_Text, start = 4, end = 10},
-		Token_Span{kind = .Comment_End, start = 11, end = 13},
-	}
+	want := []Token{Token{kind = .Comment, start = 0, end = u32(len(source) - 1)}}
 	_lexer_test(t, source, want)
 }
 
 @(test)
 test_lex_comment_3 :: proc(t: ^testing.T) {
 	source := "<!-- \ncomment\n -->"
-	want := []Token {
-		Token_Span{kind = .Comment_Start, start = 0, end = 3},
-		Token_Span{kind = .Raw_Text, start = 4, end = 14},
-		Token_Span{kind = .Comment_End, start = 15, end = 17},
-	}
+	want := []Token{Token{kind = .Comment, start = 0, end = u32(len(source) - 1)}}
 	_lexer_test(t, source, want)
 }
 
 @(test)
 test_lex_doctype :: proc(t: ^testing.T) {
 	source := "<!DOCTYPE html>"
-	want := []Token{Token_Span{kind = .Doctype, start = 0, end = 14}}
+	want := []Token{Token{kind = .Doctype, start = 0, end = u32(len(source) - 1)}}
 	_lexer_test(t, source, want)
 }
 
 @(test)
 test_lex_exotic_doctype :: proc(t: ^testing.T) {
 	source := "<!DOCTYPE foobar>"
-	want := []Token{Token_Span{kind = .Doctype, start = 0, end = 16}}
+	want := []Token{Token{kind = .Doctype, start = 0, end = u32(len(source) - 1)}}
 	_lexer_test(t, source, want)
 }
 
 @(test)
 test_lex_self_closing_tag :: proc(t: ^testing.T) {
 	source := `<tag />`
-	want := []Token {
-		Token_Span{kind = .Tag_Start, start = 1, end = 3},
-		Token_Span{kind = .Raw_Text, start = 4, end = 4},
-		Token_Span{kind = .Self_Closing_Tag_End, start = 5, end = 6},
-	}
+	want := []Token{Token{kind = .Tag_Self_Closing, start = 0, end = u32(len(source) - 1)}}
 	_lexer_test(t, source, want)
 }
 
 @(test)
 test_lex_self_closing_tag_2 :: proc(t: ^testing.T) {
 	source := `<tag/>`
-	want := []Token {
-		Token_Span{kind = .Tag_Start, start = 1, end = 3},
-		Token_Span{kind = .Self_Closing_Tag_End, start = 4, end = 5},
-	}
+	want := []Token{Token{kind = .Tag_Self_Closing, start = 0, end = u32(len(source) - 1)}}
 	_lexer_test(t, source, want)
 }
 
 @(test)
 test_lex_open_tag :: proc(t: ^testing.T) {
 	source := "<tag>"
-	want := []Token {
-		Token_Span{kind = .Tag_Start, start = 1, end = 3},
-		Token_Atom{kind = .Tag_End, start = 4},
-	}
+	want := []Token{Token{kind = .Tag_Start, start = 0, end = u32(len(source) - 1)}}
 	_lexer_test(t, source, want)
 }
 
 @(test)
 test_lex_close_tag :: proc(t: ^testing.T) {
 	source := "</tag>"
-	want := []Token {
-		Token_Span{kind = .Close_Tag_Start, start = 2, end = 4},
-		Token_Atom{kind = .Tag_End, start = 5},
-	}
+	want := []Token{Token{kind = .Tag_End, start = 0, end = u32(len(source) - 1)}}
 	_lexer_test(t, source, want)
 }
 
@@ -407,10 +403,8 @@ test_lex_close_tag :: proc(t: ^testing.T) {
 test_lex_tag_pair :: proc(t: ^testing.T) {
 	source := "<tag></tag>"
 	want := []Token {
-		Token_Span{kind = .Tag_Start, start = 1, end = 3},
-		Token_Atom{kind = .Tag_End, start = 4},
-		Token_Span{kind = .Close_Tag_Start, start = 7, end = 9},
-		Token_Atom{kind = .Tag_End, start = 10},
+		Token{kind = .Tag_Start, start = 0, end = 4},
+		Token{kind = .Tag_End, start = 5, end = 10},
 	}
 	_lexer_test(t, source, want)
 }
@@ -419,13 +413,9 @@ test_lex_tag_pair :: proc(t: ^testing.T) {
 test_lex_tag_pair_with_comment :: proc(t: ^testing.T) {
 	source := "<tag><!--comment--></tag>"
 	want := []Token {
-		Token_Span{kind = .Tag_Start, start = 1, end = 3},
-		Token_Atom{kind = .Tag_End, start = 4},
-		Token_Span{kind = .Comment_Start, start = 5, end = 8},
-		Token_Span{kind = .Raw_Text, start = 9, end = 15},
-		Token_Span{kind = .Comment_End, start = 16, end = 18},
-		Token_Span{kind = .Close_Tag_Start, start = 21, end = 23},
-		Token_Atom{kind = .Tag_End, start = 24},
+		Token{kind = .Tag_Start, start = 0, end = 4},
+		Token{kind = .Comment, start = 5, end = 18},
+		Token{kind = .Tag_End, start = 19, end = 24},
 	}
 	_lexer_test(t, source, want)
 }
@@ -433,27 +423,14 @@ test_lex_tag_pair_with_comment :: proc(t: ^testing.T) {
 @(test)
 test_lex_open_tag_value_attribute :: proc(t: ^testing.T) {
 	source := `<tag class=".style">`
-	want := []Token {
-		Token_Span{kind = .Tag_Start, start = 1, end = 3},
-		Token_Span{kind = .Raw_Text, start = 4, end = 9},
-		Token_Atom{kind = .Assign, start = 10},
-		Token_Span{kind = .Double_Quote_String_Literal, start = 11, end = 18},
-		Token_Atom{kind = .Tag_End, start = 19},
-	}
+	want := []Token{Token{kind = .Tag_Start, start = 0, end = u32(len(source) - 1)}}
 	_lexer_test(t, source, want)
 }
 
 @(test)
 test_lex_open_tag_naked_attribute :: proc(t: ^testing.T) {
 	source := `<tag class=".style" foobar>`
-	want := []Token {
-		Token_Span{kind = .Tag_Start, start = 1, end = 3},
-		Token_Span{kind = .Raw_Text, start = 4, end = 9},
-		Token_Atom{kind = .Assign, start = 10},
-		Token_Span{kind = .Double_Quote_String_Literal, start = 11, end = 18},
-		Token_Span{kind = .Raw_Text, start = 19, end = 25},
-		Token_Atom{kind = .Tag_End, start = 26},
-	}
+	want := []Token{Token{kind = .Tag_Start, start = 0, end = u32(len(source) - 1)}}
 	_lexer_test(t, source, want)
 }
 
@@ -461,24 +438,16 @@ test_lex_open_tag_naked_attribute :: proc(t: ^testing.T) {
 test_lex_nested_tags :: proc(t: ^testing.T) {
 	source := `<tag><ul><li>one</li><li>two</li></ul></tag>`
 	want := []Token {
-		Token_Span{kind = .Tag_Start, start = 1, end = 3},
-		Token_Atom{kind = .Tag_End, start = 4},
-		Token_Span{kind = .Tag_Start, start = 6, end = 7},
-		Token_Atom{kind = .Tag_End, start = 8},
-		Token_Span{kind = .Tag_Start, start = 10, end = 11},
-		Token_Atom{kind = .Tag_End, start = 12},
-		Token_Span{kind = .Raw_Text, start = 13, end = 15},
-		Token_Span{kind = .Close_Tag_Start, start = 18, end = 19},
-		Token_Atom{kind = .Tag_End, start = 20},
-		Token_Span{kind = .Tag_Start, start = 22, end = 23},
-		Token_Atom{kind = .Tag_End, start = 24},
-		Token_Span{kind = .Raw_Text, start = 25, end = 27},
-		Token_Span{kind = .Close_Tag_Start, start = 30, end = 31},
-		Token_Atom{kind = .Tag_End, start = 32},
-		Token_Span{kind = .Close_Tag_Start, start = 35, end = 36},
-		Token_Atom{kind = .Tag_End, start = 37},
-		Token_Span{kind = .Close_Tag_Start, start = 40, end = 42},
-		Token_Atom{kind = .Tag_End, start = 43},
+		Token{kind = .Tag_Start, start = 0, end = 4},
+		Token{kind = .Tag_Start, start = 5, end = 8},
+		Token{kind = .Tag_Start, start = 9, end = 12},
+		Token{kind = .Text, start = 13, end = 15},
+		Token{kind = .Tag_End, start = 16, end = 20},
+		Token{kind = .Tag_Start, start = 21, end = 24},
+		Token{kind = .Text, start = 25, end = 27},
+		Token{kind = .Tag_End, start = 28, end = 32},
+		Token{kind = .Tag_End, start = 33, end = 37},
+		Token{kind = .Tag_End, start = 38, end = 43},
 	}
 	_lexer_test(t, source, want)
 }
@@ -487,11 +456,9 @@ test_lex_nested_tags :: proc(t: ^testing.T) {
 test_lex_raw_text_less_than :: proc(t: ^testing.T) {
 	source := `<tag> 1 < 2 </tag>`
 	want := []Token {
-		Token_Span{kind = .Tag_Start, start = 1, end = 3},
-		Token_Atom{kind = .Tag_End, start = 4},
-		Token_Span{kind = .Raw_Text, start = 5, end = 11},
-		Token_Span{kind = .Close_Tag_Start, start = 14, end = 16},
-		Token_Atom{kind = .Tag_End, start = 17},
+		Token{kind = .Tag_Start, start = 0, end = 4},
+		Token{kind = .Text, start = 5, end = 11},
+		Token{kind = .Tag_End, start = 12, end = 17},
 	}
 	_lexer_test(t, source, want)
 }
@@ -500,13 +467,10 @@ test_lex_raw_text_less_than :: proc(t: ^testing.T) {
 test_lex_invalid_tag :: proc(t: ^testing.T) {
 	source := `<tag> one <two </tag>`
 	want := []Token {
-		Token_Span{kind = .Tag_Start, start = 1, end = 3},
-		Token_Atom{kind = .Tag_End, start = 4},
-		Token_Span{kind = .Raw_Text, start = 5, end = 9},
-		Token_Span{kind = .Tag_Start, start = 11, end = 13},
-		Token_Span{kind = .Raw_Text, start = 14, end = 14},
-		Token_Span{kind = .Close_Tag_Start, start = 17, end = 19},
-		Token_Atom{kind = .Tag_End, start = 20},
+		Token{kind = .Tag_Start, start = 0, end = 4},
+		Token{kind = .Text, start = 5, end = 9},
+		Token{kind = .Error, start = 10, end = 14},
+		Token{kind = .Tag_End, start = 15, end = 20},
 	}
 	_lexer_test(t, source, want)
 }
@@ -624,22 +588,14 @@ lexer_print_tokens :: proc(l: ^Lexer) {
 	for token in lexer_next(l) {
 		context.allocator = context.temp_allocator
 		defer free_all()
-		switch token in token {
-		case Token_Atom:
-			log.debug(token)
-			log.debugf("\t: %q \t(%v)", rune(l.source[token.start]), token)
-			log.debugf("\t: %v", l.source)
-			log.debugf("\t: %v^", strings.repeat(" ", int(token.start)))
-		case Token_Span:
-			log.debugf("\t: %q \t(%v)", l.source[token.start:token.end + 1], token)
-			log.debugf("\t: %v", l.source)
-			padding := strings.repeat(" ", int(token.start))
-			underline := ""
-			if token.end - token.start - 1 >= 0 {
-				underline = strings.repeat("_", int(token.end - token.start - 1))
-			}
-			log.debugf("\t: %v^%v^", padding, underline)
+		log.debugf("\t: %q \t(%v)", l.source[token.start:token.end + 1], token)
+		log.debugf("\t: %v", l.source)
+		padding := strings.repeat(" ", int(token.start))
+		underline := ""
+		if token.end - token.start - 1 >= 0 {
+			underline = strings.repeat("_", int(token.end - token.start - 1))
 		}
+		log.debugf("\t: %v^%v^", padding, underline)
 	}
 }
 
