@@ -1,4 +1,6 @@
+#+feature dynamic-literals
 package html
+
 
 /*
 	This parsing logic DOES NOT attempt to validate the DOM object model;
@@ -279,4 +281,3 @@ _test_parse :: proc(t: ^testing.T, text: string, want: []Node) {
 		}
 	}
 }
-

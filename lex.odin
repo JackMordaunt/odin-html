@@ -531,16 +531,21 @@ test_lex_fuzz_lexer :: proc(t: ^testing.T) {
 
 			buf: [64]byte
 
-			name := strconv.itoa(buf[:], int(time.time_to_unix(time.now())))
+			name := strconv.write_int(buf[:], time.time_to_unix(time.now()), 10)
 
-			if err := os.make_directory("fuzzdata", 0o755); err != nil && err != os.EEXIST {
+			if err := os.make_directory("fuzzdata", transmute(os.Permissions)u32(0o755));
+			   err != nil && err != os.General_Error.Exist {
 				log.errorf("preparing fuzzdata directory: %w", err)
 			}
 
-			file_path := filepath.join([]string{"fuzzdata", name})
+			file_path, _ := filepath.join([]string{"fuzzdata", name}, context.allocator)
 			defer delete(file_path)
 
-			f, err := os.open(file_path, os.O_CREATE | os.O_RDWR | os.O_APPEND, 0o644)
+			f, err := os.open(
+				file_path,
+				os.O_CREATE | os.O_RDWR | os.O_APPEND,
+				transmute(os.Permissions)u32(0o644),
+			)
 			if err != os.ERROR_NONE {
 				log.errorf("cannot open fuzz corpus file: %v", err)
 			}
@@ -564,20 +569,20 @@ test_lex_fuzz_lexer :: proc(t: ^testing.T) {
 
 		defer os.close(dir)
 
-		entries, entries_err := os.read_dir(dir, -1)
+		entries, entries_err := os.read_dir(dir, -1, context.allocator)
 		if entries_err != os.ERROR_NONE {
 			log.errorf("reading fuzzdata entries: %v", err)
 		}
 
 		defer {
 			for entry in entries {
-				os.file_info_delete(entry)
+				os.file_info_delete(entry, context.allocator)
 			}
 			delete(entries)
 		}
 
 		for entry in entries {
-			input, input_err := os.read_entire_file_or_err(entry.fullpath)
+			input, input_err := os.read_entire_file_from_path(entry.fullpath, context.allocator)
 			if input_err != os.ERROR_NONE {
 				log.errorf("reading fuzzdata entry: %v", input_err)
 				continue
@@ -652,4 +657,3 @@ random_string :: proc(char_set: string, length: int) -> strings.Builder {
 
 	return b
 }
-
