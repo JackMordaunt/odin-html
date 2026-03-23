@@ -101,6 +101,10 @@ _parse_children :: proc(l: ^Lexer) -> (ch: [dynamic]Node) {
 			if node.name == "html" {
 				continue
 			}
+
+			if node.name == "br" {
+				return
+			}
 			node.children = _parse_children(l)
 			append(&ch, node)
 		case .Close_Tag_Start:
@@ -196,6 +200,19 @@ test_parse_nested_tags :: proc(t: ^testing.T) {
 		Node_Text{text = "two"},
 		Node_Tag{name = "li"},
 		Node_Text{text = "three"},
+	}
+
+	_test_parse(t, text, want)
+}
+
+@(test)
+test_parse_break :: proc(t: ^testing.T) {
+	text := "Some text <br> some text after break"
+	want := []Node {
+		Node_Tag{name = "html"},
+		Node_Text{text = "Some text "},
+		Node_Tag{name = "br"},
+		Node_Text{text = " some text after break"},
 	}
 
 	_test_parse(t, text, want)
