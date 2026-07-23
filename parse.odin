@@ -40,12 +40,7 @@ _parse_preamble :: proc(l: ^Lexer) -> (s: string) {
 		if token_kind(t) == .Open_Tag_Start {
 			break
 		}
-		switch t in t {
-		case Token_Span:
-			s = l.source[0:t.end + 1]
-		case Token_Atom:
-			s = l.source[0:t.start + 1]
-		}
+		s = l.source[0:t.end + 1]
 		lexer_next(l)
 	}
 	return
