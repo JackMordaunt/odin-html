@@ -534,7 +534,7 @@ test_lex_fuzz_lexer :: proc(t: ^testing.T) {
 
 			buf: [64]byte
 
-			name := strconv.itoa(buf[:], int(time.time_to_unix(time.now())))
+			name := strconv.write_int(buf[:], i64(time.time_to_unix(time.now())), 10)
 
 			if err := os.make_directory("fuzzdata"); err != nil && err != .Exist {
 				log.errorf("preparing fuzzdata directory: %w", err)
@@ -646,3 +646,4 @@ random_string :: proc(char_set: string, length: int) -> strings.Builder {
 
 	return b
 }
+
