@@ -353,7 +353,16 @@ find_close_tag :: proc(src: string, from: int, name: string) -> int {
 	name_len := len(name)
 	i := from
 	for i + 2 + name_len <= n {
-		if src[i] == '<' && src[i + 1] == '/' {
+		// Hop straight to the next '<' (index_byte is SIMD in core).
+		rel := strings.index_byte(src[i:], '<')
+		if rel < 0 {
+			return -1
+		}
+		i += rel
+		if i + 2 + name_len > n {
+			return -1
+		}
+		if src[i + 1] == '/' {
 			// Check name (case-insensitive).
 			match := true
 			for k in 0 ..< name_len {
