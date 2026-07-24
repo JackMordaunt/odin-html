@@ -17,6 +17,39 @@ expect_ids :: proc(t: ^testing.T, doc: ^Document, refs: []Node_Ref, want: []stri
 }
 
 @(test)
+test_query_universal :: proc(t: ^testing.T) {
+	defer free_all()
+	doc := parse(`<div><p>x</p><br></div>`)
+	defer document_delete(&doc)
+
+	refs := query(&doc, "*")
+	defer delete(refs)
+
+	// Every element, including the synthetic html root; never text nodes.
+	testing.expect_value(t, len(refs), 4)
+	for ref in refs {
+		testing.expect_value(t, node_kind(&doc, ref), Node_Kind.Element)
+	}
+}
+
+@(test)
+test_query_universal_child :: proc(t: ^testing.T) {
+	defer free_all()
+	doc := parse(`<ul><li id="a">1</li></ul><p><b id="deep">x</b></p>`)
+	defer document_delete(&doc)
+
+	// Any element that is a child of ul.
+	refs := query(&doc, "ul > *")
+	defer delete(refs)
+	expect_ids(t, &doc, refs, {"a"})
+
+	// Grandchildren of the root via universal middle hop.
+	deep := query(&doc, "p *")
+	defer delete(deep)
+	expect_ids(t, &doc, deep, {"deep"})
+}
+
+@(test)
 test_query_tag :: proc(t: ^testing.T) {
 	defer free_all()
 	doc := parse(`<ul><li>one</li><li>two</li><li>three</li></ul>`)
@@ -268,6 +301,69 @@ test_query_first :: proc(t: ^testing.T) {
 
 	_, missing_ok := first(&doc, "table")
 	testing.expect(t, !missing_ok)
+}
+
+@(test)
+test_query_prefix_class :: proc(t: ^testing.T) {
+	defer free_all()
+	doc := parse(`<div id="a" class="filter-by-text">x</div><div id="b" class="filter">y</div>`)
+	defer document_delete(&doc)
+
+	// Every keystroke of ".filter-by-text" keeps matching along the way.
+	partials := []string{".f", ".filter", ".filter-", ".filter-by-te", ".filter-by-text"}
+	for partial, i in partials {
+		refs := query(&doc, partial, .Prefix)
+		defer delete(refs)
+		want := []string{"a", "b"} if i < 2 else []string{"a"}
+		expect_ids(t, &doc, refs, want)
+	}
+
+	// Exact mode is unchanged: the partial matches nothing.
+	strict := query(&doc, ".filter-by", .Exact)
+	defer delete(strict)
+	testing.expect_value(t, len(strict), 0)
+}
+
+@(test)
+test_query_prefix_tag_id_attr :: proc(t: ^testing.T) {
+	defer free_all()
+	doc := parse(`<section id="main-panel"><span data-role="button-primary">x</span></section>`)
+	defer document_delete(&doc)
+
+	tag := query(&doc, "sec", .Prefix)
+	defer delete(tag)
+	expect_ids(t, &doc, tag, {"main-panel"})
+
+	// Tag prefix stays case-insensitive.
+	tag_fold := query(&doc, "SEC", .Prefix)
+	defer delete(tag_fold)
+	testing.expect_value(t, len(tag_fold), 1)
+
+	id := query(&doc, "#main", .Prefix)
+	defer delete(id)
+	expect_ids(t, &doc, id, {"main-panel"})
+
+	attr := query(&doc, "[data-]", .Prefix)
+	defer delete(attr)
+	testing.expect_value(t, len(attr), 1)
+	testing.expect_value(t, node_name(&doc, attr[0]), "span")
+
+	attr_val := query(&doc, "[data-role=button]", .Prefix)
+	defer delete(attr_val)
+	testing.expect_value(t, len(attr_val), 1)
+}
+
+@(test)
+test_query_prefix_structure_stays_exact :: proc(t: ^testing.T) {
+	defer free_all()
+	doc := parse(`<ul><li id="a" class="item">1</li><li id="b" class="item">2</li></ul>`)
+	defer document_delete(&doc)
+
+	// Combinators and pseudo-classes are structural: prefix mode narrows
+	// names but never loosens structure.
+	refs := query(&doc, "ul > .it:first-child", .Prefix)
+	defer delete(refs)
+	expect_ids(t, &doc, refs, {"a"})
 }
 
 @(test)

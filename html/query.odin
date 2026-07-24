@@ -13,12 +13,29 @@ package html
 
 import "core:strings"
 
+// Match_Mode controls how name-bearing simple selectors (tag, class, id,
+// attribute name/value) compare against the document. Structural tests
+// (combinators, grouping, pseudo-classes) are unaffected.
+//
+// .Exact is CSS semantics. .Prefix treats every typed name as a prefix —
+// `.filter` matches class="filter-by-text" — so matches stay alive while
+// a name is still being typed (htmlq's interactive mode uses this).
+Match_Mode :: enum u8 {
+	Exact,
+	Prefix,
+}
+
 // query returns the refs of all element nodes matching the CSS selector,
 // in document order. The result is allocated with `allocator`; delete it
 // when done. A selector that fails to parse matches nothing (nil), as does
 // a selector with no matches.
-query :: proc(doc: ^Document, selector: string, allocator := context.allocator) -> []Node_Ref {
-	it, ok := query_iter(doc, selector)
+query :: proc(
+	doc: ^Document,
+	selector: string,
+	mode := Match_Mode.Exact,
+	allocator := context.allocator,
+) -> []Node_Ref {
+	it, ok := query_iter(doc, selector, mode)
 	if !ok {
 		return nil
 	}
@@ -38,8 +55,12 @@ query :: proc(doc: ^Document, selector: string, allocator := context.allocator) 
 
 // first returns the first element matching the CSS selector in document
 // order, or ok=false if nothing matches (or the selector fails to parse).
-first :: proc(doc: ^Document, selector: string) -> (ref: Node_Ref, ok: bool) {
-	it, it_ok := query_iter(doc, selector)
+first :: proc(
+	doc: ^Document,
+	selector: string,
+	mode := Match_Mode.Exact,
+) -> (ref: Node_Ref, ok: bool) {
+	it, it_ok := query_iter(doc, selector, mode)
 	if !it_ok {
 		return -1, false
 	}
@@ -54,19 +75,24 @@ first :: proc(doc: ^Document, selector: string) -> (ref: Node_Ref, ok: bool) {
 Query_Iterator :: struct {
 	doc:    ^Document,
 	sel:    Selector,
+	mode:   Match_Mode,
 	cursor: Node_Ref, // next candidate to test
 }
 
 // query_iter compiles the CSS selector and returns a lazy iterator over
 // matches. Step it with `next` (or query_iter_next). ok=false reports a
 // selector that failed to parse; the iterator then yields nothing.
-query_iter :: proc(doc: ^Document, selector: string) -> (it: Query_Iterator, ok: bool) {
+query_iter :: proc(
+	doc: ^Document,
+	selector: string,
+	mode := Match_Mode.Exact,
+) -> (it: Query_Iterator, ok: bool) {
 	sel, sel_ok := selector_compile(selector)
 	if !sel_ok {
 		// Park the cursor at the end so iteration terminates immediately.
 		return Query_Iterator{doc = doc, cursor = len(doc.nodes)}, false
 	}
-	return Query_Iterator{doc = doc, sel = sel}, true
+	return Query_Iterator{doc = doc, sel = sel, mode = mode}, true
 }
 
 // query_iter_next yields the next matching ref, or ok=false when exhausted.
@@ -75,7 +101,7 @@ query_iter_next :: proc(it: ^Query_Iterator) -> (ref: Node_Ref, ok: bool) {
 	for it.cursor < len(it.doc.nodes) {
 		candidate := it.cursor
 		it.cursor += 1
-		if matches_selector(it.doc, candidate, it.sel) {
+		if matches_selector(it.doc, candidate, it.sel, it.mode) {
 			return candidate, true
 		}
 	}
@@ -90,12 +116,12 @@ query_iter_delete :: proc(it: ^Query_Iterator) {
 }
 
 @(private = "file")
-matches_selector :: proc(doc: ^Document, ref: Node_Ref, sel: Selector) -> bool {
+matches_selector :: proc(doc: ^Document, ref: Node_Ref, sel: Selector, mode: Match_Mode) -> bool {
 	if node_kind(doc, ref) != .Element {
 		return false
 	}
 	for cx in sel.complexes {
-		if matches_complex(doc, ref, cx, len(cx.compounds) - 1) {
+		if matches_complex(doc, ref, cx, len(cx.compounds) - 1, mode) {
 			return true
 		}
 	}
@@ -105,8 +131,14 @@ matches_selector :: proc(doc: ^Document, ref: Node_Ref, sel: Selector) -> bool {
 // matches_complex tests `ref` against compounds[idx], then recurses leftward
 // through the combinator chain.
 @(private = "file")
-matches_complex :: proc(doc: ^Document, ref: Node_Ref, cx: Complex, idx: int) -> bool {
-	if !matches_compound(doc, ref, cx.compounds[idx]) {
+matches_complex :: proc(
+	doc: ^Document,
+	ref: Node_Ref,
+	cx: Complex,
+	idx: int,
+	mode: Match_Mode,
+) -> bool {
+	if !matches_compound(doc, ref, cx.compounds[idx], mode) {
 		return false
 	}
 	if idx == 0 {
@@ -116,22 +148,22 @@ matches_complex :: proc(doc: ^Document, ref: Node_Ref, cx: Complex, idx: int) ->
 	switch cx.combinators[idx - 1] {
 	case .Child:
 		parent := node_parent(doc, ref)
-		return parent >= 0 && matches_complex(doc, parent, cx, idx - 1)
+		return parent >= 0 && matches_complex(doc, parent, cx, idx - 1, mode)
 	case .Descendant:
 		for parent := node_parent(doc, ref); parent >= 0; parent = node_parent(doc, parent) {
-			if matches_complex(doc, parent, cx, idx - 1) {
+			if matches_complex(doc, parent, cx, idx - 1, mode) {
 				return true
 			}
 		}
 		return false
 	case .Adjacent:
 		sibling := prev_element_sibling(doc, ref)
-		return sibling >= 0 && matches_complex(doc, sibling, cx, idx - 1)
+		return sibling >= 0 && matches_complex(doc, sibling, cx, idx - 1, mode)
 	case .Sibling:
 		for sibling := prev_element_sibling(doc, ref);
 		    sibling >= 0;
 		    sibling = prev_element_sibling(doc, sibling) {
-			if matches_complex(doc, sibling, cx, idx - 1) {
+			if matches_complex(doc, sibling, cx, idx - 1, mode) {
 				return true
 			}
 		}
@@ -141,12 +173,12 @@ matches_complex :: proc(doc: ^Document, ref: Node_Ref, cx: Complex, idx: int) ->
 }
 
 @(private = "file")
-matches_compound :: proc(doc: ^Document, ref: Node_Ref, c: Compound) -> bool {
+matches_compound :: proc(doc: ^Document, ref: Node_Ref, c: Compound, mode: Match_Mode) -> bool {
 	if node_kind(doc, ref) != .Element {
 		return false
 	}
 	for s in c.simples {
-		if !matches_simple(doc, ref, s) {
+		if !matches_simple(doc, ref, s, mode) {
 			return false
 		}
 	}
@@ -154,36 +186,75 @@ matches_compound :: proc(doc: ^Document, ref: Node_Ref, c: Compound) -> bool {
 }
 
 @(private = "file")
-matches_simple :: proc(doc: ^Document, ref: Node_Ref, s: Simple) -> bool {
+matches_simple :: proc(doc: ^Document, ref: Node_Ref, s: Simple, mode: Match_Mode) -> bool {
 	switch s.kind {
+	case .Universal:
+		// Element-ness is already checked in matches_compound.
+		return true
 	case .Tag:
 		// Tag names compare case-insensitively (forgiving real-world HTML).
-		return strings.equal_fold(node_name(doc, ref), s.name)
+		name := node_name(doc, ref)
+		switch mode {
+		case .Exact:
+			return strings.equal_fold(name, s.name)
+		case .Prefix:
+			return len(name) >= len(s.name) && strings.equal_fold(name[:len(s.name)], s.name)
+		}
+		return false
 	case .Class:
 		class, has := node_attr(doc, ref, "class")
 		if !has {
 			return false
 		}
 		for field in strings.fields_iterator(&class) {
-			if field == s.name {
+			if name_matches(field, s.name, mode) {
 				return true
 			}
 		}
 		return false
 	case .Id:
 		id, has := node_attr(doc, ref, "id")
-		return has && id == s.name
+		return has && name_matches(id, s.name, mode)
 	case .Attr_Exists:
-		return node_has_attr(doc, ref, s.name)
+		if mode == .Exact {
+			return node_has_attr(doc, ref, s.name)
+		}
+		for attr in node_attrs(doc, ref) {
+			if strings.has_prefix(attr.name, s.name) {
+				return true
+			}
+		}
+		return false
 	case .Attr_Equals:
-		val, has := node_attr(doc, ref, s.name)
-		return has && val == s.value
+		if mode == .Exact {
+			val, has := node_attr(doc, ref, s.name)
+			return has && val == s.value
+		}
+		for attr in node_attrs(doc, ref) {
+			if strings.has_prefix(attr.name, s.name) && strings.has_prefix(attr.value, s.value) {
+				return true
+			}
+		}
+		return false
 	case .Nth_Child:
 		return element_position(doc, ref) == s.nth
 	case .First_Child:
 		return prev_element_sibling(doc, ref) < 0
 	case .Last_Child:
 		return next_element_sibling(doc, ref) < 0
+	}
+	return false
+}
+
+// name_matches compares a document name against a selector name
+// (case-sensitive, as CSS classes and ids are).
+@(private = "file")
+name_matches :: proc(have: string, want: string, mode: Match_Mode) -> bool {
+	switch mode {
+	case .Exact:
+		return have == want
+	case .Prefix:
+		return strings.has_prefix(have, want)
 	}
 	return false
 }

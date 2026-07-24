@@ -11,6 +11,31 @@ expect_simple :: proc(t: ^testing.T, got: Simple, want: Simple, loc := #caller_l
 }
 
 @(test)
+test_selector_universal :: proc(t: ^testing.T) {
+	defer free_all()
+	sel, ok := selector_compile("*")
+	defer selector_delete(&sel)
+
+	testing.expect(t, ok)
+	testing.expect_value(t, len(sel.complexes), 1)
+	simples := sel.complexes[0].compounds[0].simples
+	testing.expect_value(t, len(simples), 1)
+	expect_simple(t, simples[0], Simple{kind = .Universal})
+}
+
+@(test)
+test_selector_universal_in_chain :: proc(t: ^testing.T) {
+	defer free_all()
+	sel, ok := selector_compile("div > * .item")
+	defer selector_delete(&sel)
+
+	testing.expect(t, ok)
+	cx := sel.complexes[0]
+	testing.expect_value(t, len(cx.compounds), 3)
+	expect_simple(t, cx.compounds[1].simples[0], Simple{kind = .Universal})
+}
+
+@(test)
 test_selector_single_tag :: proc(t: ^testing.T) {
 	defer free_all()
 	sel, ok := selector_compile("div")

@@ -22,6 +22,7 @@ Combinator :: enum u8 {
 
 @(private)
 Simple_Kind :: enum u8 {
+	Universal, // *
 	Tag, // div
 	Class, // .item
 	Id, // #main
@@ -192,7 +193,7 @@ parse_compound :: proc(p: ^Selector_Parser) -> (c: Compound, ok: bool) {
 		if !has {
 			break
 		}
-		if b != '.' && b != '#' && b != '[' && b != ':' && !is_ident_byte(b) {
+		if b != '*' && b != '.' && b != '#' && b != '[' && b != ':' && !is_ident_byte(b) {
 			break
 		}
 		s, s_ok := parse_simple(p)
@@ -218,6 +219,10 @@ parse_simple :: proc(p: ^Selector_Parser) -> (s: Simple, ok: bool) {
 	}
 
 	switch b {
+	case '*':
+		p.cur += 1
+		return Simple{kind = .Universal}, true
+
 	case '.':
 		p.cur += 1
 		name := sel_read_ident(p)
