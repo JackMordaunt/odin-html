@@ -123,6 +123,17 @@ next :: proc(it: ^Node_Children) -> (ref: Node_Ref, ok: bool) {
 	return ref, true
 }
 
+// node_attrs returns the node's attributes as a slice into Document.attrs;
+// nil if the node has none.
+node_attrs :: proc(doc: ^Document, ref: Node_Ref) -> []Attribute {
+	offset := doc.nodes[ref].attrs_offset
+	if offset < 0 {
+		return nil
+	}
+	count := int(doc.nodes[ref].attrs_count)
+	return doc.attrs[offset:offset + count]
+}
+
 // node_attr returns the value of the named attribute and whether it exists.
 node_attr :: proc(doc: ^Document, ref: Node_Ref, name: string) -> (string, bool) {
 	offset := doc.nodes[ref].attrs_offset

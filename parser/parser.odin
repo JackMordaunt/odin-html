@@ -41,8 +41,8 @@ parse :: proc(text: string, allocator := context.allocator) -> Document {
 	return doc
 }
 
-// Void elements never have children even without a trailing slash.
-@(private = "file")
+// is_void_element reports whether `name` is an HTML void element:
+// never has children or a close tag, even without a trailing slash.
 is_void_element :: proc(name: string) -> bool {
 	switch name {
 	case "area",
