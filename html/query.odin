@@ -18,7 +18,10 @@ import "core:strings"
 // when done. A selector that fails to parse matches nothing (nil), as does
 // a selector with no matches.
 query :: proc(doc: ^Document, selector: string, allocator := context.allocator) -> []Node_Ref {
-	it := query_iter(doc, selector)
+	it, ok := query_iter(doc, selector)
+	if !ok {
+		return nil
+	}
 	defer query_iter_delete(&it)
 
 	out := make([dynamic]Node_Ref, 0, 16, allocator)
@@ -36,7 +39,10 @@ query :: proc(doc: ^Document, selector: string, allocator := context.allocator) 
 // first returns the first element matching the CSS selector in document
 // order, or ok=false if nothing matches (or the selector fails to parse).
 first :: proc(doc: ^Document, selector: string) -> (ref: Node_Ref, ok: bool) {
-	it := query_iter(doc, selector)
+	it, it_ok := query_iter(doc, selector)
+	if !it_ok {
+		return -1, false
+	}
 	defer query_iter_delete(&it)
 	return query_iter_next(&it)
 }
@@ -52,15 +58,15 @@ Query_Iterator :: struct {
 }
 
 // query_iter compiles the CSS selector and returns a lazy iterator over
-// matches. Step it with `next` (or query_iter_next). A selector that fails
-// to parse yields nothing.
-query_iter :: proc(doc: ^Document, selector: string) -> Query_Iterator {
-	sel, ok := selector_compile(selector)
-	if !ok {
+// matches. Step it with `next` (or query_iter_next). ok=false reports a
+// selector that failed to parse; the iterator then yields nothing.
+query_iter :: proc(doc: ^Document, selector: string) -> (it: Query_Iterator, ok: bool) {
+	sel, sel_ok := selector_compile(selector)
+	if !sel_ok {
 		// Park the cursor at the end so iteration terminates immediately.
-		return Query_Iterator{doc = doc, cursor = len(doc.nodes)}
+		return Query_Iterator{doc = doc, cursor = len(doc.nodes)}, false
 	}
-	return Query_Iterator{doc = doc, sel = sel}
+	return Query_Iterator{doc = doc, sel = sel}, true
 }
 
 // query_iter_next yields the next matching ref, or ok=false when exhausted.

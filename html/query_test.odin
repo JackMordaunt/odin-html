@@ -280,7 +280,8 @@ test_query_iter :: proc(t: ^testing.T) {
 	want := query(&doc, "li")
 	defer delete(want)
 
-	it := query_iter(&doc, "li")
+	it, it_ok := query_iter(&doc, "li")
+	testing.expect(t, it_ok)
 	got: [dynamic]Node_Ref
 	defer delete(got)
 	for ref in next(&it) {
@@ -301,7 +302,8 @@ test_query_iter_early_stop :: proc(t: ^testing.T) {
 
 	// Abandon after the first match; explicit delete must not leak
 	// (the test runner's memory tracking fails the test on leaks).
-	it := query_iter(&doc, "li")
+	it, it_ok := query_iter(&doc, "li")
+	testing.expect(t, it_ok)
 	defer query_iter_delete(&it)
 
 	ref, ok := next(&it)
@@ -316,7 +318,8 @@ test_query_iter_exhaustion_is_terminal :: proc(t: ^testing.T) {
 	doc := parse(`<div><p id="only">x</p></div>`)
 	defer document_delete(&doc)
 
-	it := query_iter(&doc, "p")
+	it, it_ok := query_iter(&doc, "p")
+	testing.expect(t, it_ok)
 	_, ok := next(&it)
 	testing.expect(t, ok)
 
@@ -334,7 +337,8 @@ test_query_iter_invalid_selector :: proc(t: ^testing.T) {
 	doc := parse(`<div><p>x</p></div>`)
 	defer document_delete(&doc)
 
-	it := query_iter(&doc, "div >")
+	it, it_ok := query_iter(&doc, "div >")
+	testing.expect(t, !it_ok)
 	_, ok := next(&it)
 	testing.expect(t, !ok)
 }

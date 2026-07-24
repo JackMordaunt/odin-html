@@ -39,4 +39,5 @@ next              :: proc {
 	query_iter_next,
 }
 node_attr         :: parser.node_attr
+node_attrs        :: parser.node_attrs
 node_has_attr     :: parser.node_has_attr
