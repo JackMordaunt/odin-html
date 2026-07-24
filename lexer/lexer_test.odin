@@ -130,6 +130,19 @@ test_lex_open_tag :: proc(t: ^testing.T) {
 }
 
 @(test)
+test_lex_numeric_tag_name :: proc(t: ^testing.T) {
+	source := "<h1>x</h1>"
+	want := []Token {
+		Token{kind = .Open_Tag_Start, start = 1, end = 2},
+		Token{kind = .Tag_End, start = 3, end = 3},
+		Token{kind = .Raw_Text, start = 4, end = 4},
+		Token{kind = .Close_Tag_Start, start = 7, end = 8},
+		Token{kind = .Tag_End, start = 9, end = 9},
+	}
+	check_tokens(t, source, want)
+}
+
+@(test)
 test_lex_close_tag :: proc(t: ^testing.T) {
 	source := "</tag>"
 	want := []Token {

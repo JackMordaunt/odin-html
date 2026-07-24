@@ -163,15 +163,15 @@ advance_until :: proc(l: ^Lexer, target: string) -> bool {
 }
 
 // advance_while_letters advances the cursor while the byte at cursor+1
-// is a letter, hyphen, or underscore. Returns true if stopped at a non-identifier
-// byte, false on EOF.
+// is a letter, digit, hyphen, or underscore (digits allow tag names like h1).
+// Returns true if stopped at a non-identifier byte, false on EOF.
 advance_while_letters :: proc(l: ^Lexer) -> bool {
 	for {
 		b, ok := peek_byte(l, 1)
 		if !ok {
 			return false
 		}
-		if !(unicode.is_letter(rune(b)) || b == '-' || b == '_') {
+		if !(unicode.is_letter(rune(b)) || unicode.is_digit(rune(b)) || b == '-' || b == '_') {
 			return true
 		}
 		if !advance(l) {
