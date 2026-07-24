@@ -1,4 +1,4 @@
-package html
+package parser
 
 /*
 	The parser builds an immutable, DOD-stored document tree from a token
@@ -17,6 +17,7 @@ package html
 	  - comments become Comment nodes
 */
 
+import "../lexer"
 import "core:log"
 import "core:strings"
 
@@ -27,7 +28,7 @@ parse :: proc(text: string, allocator := context.allocator) -> Document {
 	b.attrs = make([dynamic]Attribute, 0, 16, allocator)
 	b.source = strings.clone(text, allocator) or_else ""
 
-	l: Lexer
+	l: lexer.Lexer
 	l.source = b.source
 
 	parse_document(&b, &l)
@@ -113,7 +114,7 @@ alloc_node :: proc(b: ^Builder, n: Node, parent: Node_Ref) -> Node_Ref {
 
 // parse_document creates the root html node and parses its children.
 @(private = "file")
-parse_document :: proc(b: ^Builder, l: ^Lexer) {
+parse_document :: proc(b: ^Builder, l: ^lexer.Lexer) {
 	b.preamble = parse_preamble(l)
 
 	// Root is always <html>.
@@ -121,9 +122,9 @@ parse_document :: proc(b: ^Builder, l: ^Lexer) {
 
 	// If the first token is an explicit <html>, consume its open tag so we
 	// don't nest it under the synthetic root.
-	if t, ok := lexer_peek_token(l); ok && token_kind(t) == .Open_Tag_Start {
-		if token_lookup(t, l.source) == "html" {
-			lexer_next(l) // consume Open_Tag_Start
+	if t, ok := lexer.peek_token(l); ok && lexer.token_kind(t) == .Open_Tag_Start {
+		if lexer.token_lookup(t, l.source) == "html" {
+			lexer.next(l) // consume Open_Tag_Start
 			parse_attributes(b, l, root_idx)
 		}
 	}
@@ -133,17 +134,17 @@ parse_document :: proc(b: ^Builder, l: ^Lexer) {
 
 // parse_preamble consumes any leading text/doctype before the first tag.
 @(private = "file")
-parse_preamble :: proc(l: ^Lexer) -> (s: string) {
+parse_preamble :: proc(l: ^lexer.Lexer) -> (s: string) {
 	for {
-		t, ok := lexer_peek_token(l)
+		t, ok := lexer.peek_token(l)
 		if !ok {
 			break
 		}
-		if token_kind(t) == .Open_Tag_Start {
+		if lexer.token_kind(t) == .Open_Tag_Start {
 			break
 		}
 		s = l.source[0:t.end + 1]
-		lexer_next(l)
+		lexer.next(l)
 	}
 	return
 }
@@ -151,11 +152,11 @@ parse_preamble :: proc(l: ^Lexer) -> (s: string) {
 // parse_attributes parses attributes into the node at `parent_idx` until Tag_End
 // or Self_Closing_Tag_End. Returns true if the tag was self-closing.
 @(private = "file")
-parse_attributes :: proc(b: ^Builder, l: ^Lexer, parent_idx: Node_Ref) -> (self_closing: bool) {
+parse_attributes :: proc(b: ^Builder, l: ^lexer.Lexer, parent_idx: Node_Ref) -> (self_closing: bool) {
 	attrs_start := len(b.attrs)
 
-	for token in lexer_next(l) {
-		#partial switch token_kind(token) {
+	for token in lexer.next(l) {
+		#partial switch lexer.token_kind(token) {
 		case .Tag_End:
 			set_attrs(b, parent_idx, attrs_start)
 			return false
@@ -163,27 +164,27 @@ parse_attributes :: proc(b: ^Builder, l: ^Lexer, parent_idx: Node_Ref) -> (self_
 			set_attrs(b, parent_idx, attrs_start)
 			return true
 		case .Raw_Text:
-			source := token_lookup(token, l.source)
+			source := lexer.token_lookup(token, l.source)
 			for field in strings.fields_iterator(&source) {
 				append(&b.attrs, Attribute{name = field})
 			}
 		case .Assign:
-			t, ok := lexer_next(l)
+			t, ok := lexer.next(l)
 			if !ok {
 				set_attrs(b, parent_idx, attrs_start)
 				return false
 			}
-			#partial switch token_kind(t) {
+			#partial switch lexer.token_kind(t) {
 			case .Double_Quote_String_Literal, .Single_Quote_String_Literal:
 				if len(b.attrs) == 0 || len(b.attrs) <= attrs_start {
 					log.errorf(
 						"skipping unexpected string literal (missing applicable attribute): %q",
-						token_lookup(t, l.source),
+						lexer.token_lookup(t, l.source),
 					)
 					continue
 				}
 				// Strip the surrounding quotes.
-				val := token_lookup(t, l.source)
+				val := lexer.token_lookup(t, l.source)
 				if len(val) >= 2 {
 					val = val[1:len(val) - 1]
 				}
@@ -215,11 +216,11 @@ set_attrs :: proc(b: ^Builder, parent_idx: Node_Ref, attrs_start: Attribute_Ref)
 
 // parse_children parses nodes into `parent_idx` until EOF or Close_Tag_Start.
 @(private = "file")
-parse_children :: proc(b: ^Builder, l: ^Lexer, parent_idx: Node_Ref) {
-	for token in lexer_next(l) {
-		#partial switch token_kind(token) {
+parse_children :: proc(b: ^Builder, l: ^lexer.Lexer, parent_idx: Node_Ref) {
+	for token in lexer.next(l) {
+		#partial switch lexer.token_kind(token) {
 		case .Raw_Text:
-			text := token_lookup(token, l.source)
+			text := lexer.token_lookup(token, l.source)
 			alloc_node(b, Node{kind = .Text, text = text}, parent_idx)
 
 		case .Comment_Start:
@@ -229,10 +230,10 @@ parse_children :: proc(b: ^Builder, l: ^Lexer, parent_idx: Node_Ref) {
 
 		case .Doctype:
 			// Doctype is recorded as a child node.
-			alloc_node(b, Node{kind = .Doctype, text = token_lookup(token, l.source)}, parent_idx)
+			alloc_node(b, Node{kind = .Doctype, text = lexer.token_lookup(token, l.source)}, parent_idx)
 
 		case .Open_Tag_Start:
-			name := token_lookup(token, l.source)
+			name := lexer.token_lookup(token, l.source)
 
 			// Explicit </html> or close of parent: the close tag will be handled below.
 			// Create the element node.
@@ -256,7 +257,7 @@ parse_children :: proc(b: ^Builder, l: ^Lexer, parent_idx: Node_Ref) {
 			parse_children(b, l, elem_idx)
 
 		case .Close_Tag_Start:
-			if _, ok := lexer_expect(l, .Tag_End); !ok {
+			if _, ok := lexer.expect(l, .Tag_End); !ok {
 				log.errorf("expected tag end after close tag identifier")
 			}
 			return
@@ -271,12 +272,12 @@ parse_children :: proc(b: ^Builder, l: ^Lexer, parent_idx: Node_Ref) {
 
 // parse_comment_body consumes tokens until Comment_End, returning the body text.
 @(private = "file")
-parse_comment_body :: proc(b: ^Builder, l: ^Lexer) -> string {
+parse_comment_body :: proc(b: ^Builder, l: ^lexer.Lexer) -> string {
 	parts: [dynamic]string
 	defer delete(parts)
 
-	for token in lexer_next(l) {
-		#partial switch token_kind(token) {
+	for token in lexer.next(l) {
+		#partial switch lexer.token_kind(token) {
 		case .Comment_End:
 			if len(parts) == 0 {
 				return ""
@@ -286,7 +287,7 @@ parse_comment_body :: proc(b: ^Builder, l: ^Lexer) -> string {
 			}
 			return strings.join(parts[:], "")
 		case .Raw_Text:
-			append(&parts, token_lookup(token, l.source))
+			append(&parts, lexer.token_lookup(token, l.source))
 		}
 	}
 
@@ -303,7 +304,7 @@ parse_comment_body :: proc(b: ^Builder, l: ^Lexer) -> string {
 // parse_raw_text_child scans the source from the current cursor for the
 // matching close tag </name>, creating a single Text child.
 @(private = "file")
-parse_raw_text_child :: proc(b: ^Builder, l: ^Lexer, parent_idx: Node_Ref, name: string) {
+parse_raw_text_child :: proc(b: ^Builder, l: ^lexer.Lexer, parent_idx: Node_Ref, name: string) {
 	// The lexer cursor is positioned right after the open tag's Tag_End.
 	// We scan the raw source for </name>.
 	src := l.source
@@ -348,7 +349,6 @@ parse_raw_text_child :: proc(b: ^Builder, l: ^Lexer, parent_idx: Node_Ref, name:
 // followed by optional whitespace and '>'. Returns the index of '<' or -1.
 @(private = "file")
 find_close_tag :: proc(src: string, from: int, name: string) -> int {
-	close := "</"
 	n := len(src)
 	name_len := len(name)
 	i := from
@@ -387,4 +387,3 @@ to_lower :: proc(b: byte) -> byte {
 	}
 	return b
 }
-

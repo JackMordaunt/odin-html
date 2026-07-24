@@ -1,4 +1,4 @@
-package html
+package parser
 
 // Node_Ref is an index into Document.nodes.
 // -1 means "none" (no parent, no child, no sibling).

@@ -1,6 +1,6 @@
 package main
 
-import html "../"
+import html "../html"
 import "core:fmt"
 
 main :: proc() {
@@ -11,7 +11,7 @@ main :: proc() {
 }
 
 walk :: proc(doc: ^html.Document, ref: html.Node_Ref, depth: int) {
-	for d in 0 ..< depth {
+	for _ in 0 ..< depth {
 		fmt.print("  ")
 	}
 	switch html.node_kind(doc, ref) {

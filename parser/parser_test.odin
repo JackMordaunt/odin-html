@@ -1,4 +1,4 @@
-package html
+package parser
 
 import "core:testing"
 
