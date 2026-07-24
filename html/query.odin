@@ -11,6 +11,7 @@ package html
 	Results are node refs into the frozen arena — no node copying.
 */
 
+import "../parser"
 import "core:strings"
 
 // Match_Mode controls how name-bearing simple selectors (tag, class, id,
@@ -73,10 +74,12 @@ first :: proc(
 // when the iterator is exhausted; call query_iter_delete if you abandon
 // iteration early (safe to call unconditionally — it is idempotent).
 Query_Iterator :: struct {
-	doc:    ^Document,
-	sel:    Selector,
-	mode:   Match_Mode,
-	cursor: Node_Ref, // next candidate to test
+	doc:      ^Document,
+	sel:      Selector,
+	mode:     Match_Mode,
+	cursor:   Node_Ref, // next candidate to test
+	fast_tag: bool, // selector is a single bare tag: scan name_id directly
+	fast_id:  u32,
 }
 
 // query_iter compiles the CSS selector and returns a lazy iterator over
@@ -92,13 +95,90 @@ query_iter :: proc(
 		// Park the cursor at the end so iteration terminates immediately.
 		return Query_Iterator{doc = doc, cursor = len(doc.nodes)}, false
 	}
-	return Query_Iterator{doc = doc, sel = sel, mode = mode}, true
+	resolve_ids(doc, &sel)
+
+	it = Query_Iterator {
+		doc  = doc,
+		sel  = sel,
+		mode = mode,
+	}
+
+	// Bare tag selectors ("li") reduce to an integer scan of the name_id
+	// column — no per-candidate matcher dispatch.
+	if mode == .Exact {
+		if id, single := single_tag_selector(sel); single {
+			if id == parser.NO_NAME_ID {
+				// Tag absent from the document: nothing can match.
+				it.cursor = len(doc.nodes)
+			} else {
+				it.fast_tag = true
+				it.fast_id = id
+			}
+		}
+	}
+	return it, true
+}
+
+// single_tag_selector reports whether the selector is exactly one bare tag
+// simple ("li" — no compound parts, combinators, or grouping) and returns
+// its resolved id.
+@(private = "file")
+single_tag_selector :: proc(sel: Selector) -> (id: u32, ok: bool) {
+	if len(sel.complexes) != 1 {
+		return
+	}
+	cx := sel.complexes[0]
+	if len(cx.compounds) != 1 || len(cx.compounds[0].simples) != 1 {
+		return
+	}
+	s := cx.compounds[0].simples[0]
+	if s.kind != .Tag {
+		return
+	}
+	return s.id, true
+}
+
+// resolve_ids binds every Tag and Class simple to the document's interned
+// id so exact matching is integer compares instead of string compares.
+// A name absent from the document resolves to NO_NAME_ID, which no node
+// carries — the simple then matches nothing.
+@(private = "file")
+resolve_ids :: proc(doc: ^Document, sel: ^Selector) {
+	for &cx in sel.complexes {
+		for &compound in cx.compounds {
+			for &s in compound.simples {
+				#partial switch s.kind {
+				case .Tag:
+					s.id, _ = parser.tag_id(doc, s.name)
+				case .Class:
+					s.id, _ = parser.class_id(doc, s.name)
+				}
+			}
+		}
+	}
 }
 
 // query_iter_next yields the next matching ref, or ok=false when exhausted.
 // Exhaustion frees the iterator's compiled selector.
 query_iter_next :: proc(it: ^Query_Iterator) -> (ref: Node_Ref, ok: bool) {
-	for it.cursor < len(it.doc.nodes) {
+	n := len(it.doc.nodes)
+
+	if it.fast_tag {
+		// Tight integer scan; a name_id match implies Element (non-elements
+		// carry NO_NAME_ID, which fast_id never is).
+		name_ids := it.doc.nodes.name_id
+		for it.cursor < n {
+			candidate := it.cursor
+			it.cursor += 1
+			if name_ids[candidate] == it.fast_id {
+				return candidate, true
+			}
+		}
+		query_iter_delete(it)
+		return -1, false
+	}
+
+	for it.cursor < n {
 		candidate := it.cursor
 		it.cursor += 1
 		if matches_selector(it.doc, candidate, it.sel, it.mode) {
@@ -193,21 +273,33 @@ matches_simple :: proc(doc: ^Document, ref: Node_Ref, s: Simple, mode: Match_Mod
 		return true
 	case .Tag:
 		// Tag names compare case-insensitively (forgiving real-world HTML).
-		name := node_name(doc, ref)
 		switch mode {
 		case .Exact:
-			return strings.equal_fold(name, s.name)
+			// Interned: one integer compare. NO_NAME_ID (unresolved / absent
+			// tag) never equals an element's id.
+			return doc.nodes.name_id[ref] == s.id
 		case .Prefix:
+			name := node_name(doc, ref)
 			return len(name) >= len(s.name) && strings.equal_fold(name[:len(s.name)], s.name)
 		}
 		return false
 	case .Class:
+		if mode == .Exact {
+			// Interned: scan the node's class-id run. NO_NAME_ID (absent
+			// class) never appears in a run.
+			for id in parser.node_class_ids(doc, ref) {
+				if id == s.id {
+					return true
+				}
+			}
+			return false
+		}
 		class, has := node_attr(doc, ref, "class")
 		if !has {
 			return false
 		}
 		for field in strings.fields_iterator(&class) {
-			if name_matches(field, s.name, mode) {
+			if strings.has_prefix(field, s.name) {
 				return true
 			}
 		}

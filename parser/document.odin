@@ -7,6 +7,9 @@ Node_Ref :: int
 // Attribute_Ref is an index into Document.attrs.
 Attribute_Ref :: int
 
+// NO_NAME_ID marks nodes without an interned tag name (non-elements).
+NO_NAME_ID :: max(u32)
+
 // Node_Kind classifies a node in the document tree.
 Node_Kind :: enum u8 {
 	Element, // an HTML tag: <div>, <p>, ...
@@ -33,6 +36,9 @@ Node :: struct {
 	attrs_offset: Attribute_Ref, // index into Document.attrs; -1 if none
 	attrs_count:  u16,
 	name:         string, // tag name for Element; "" otherwise (slices source)
+	name_id:      u32, // interned tag id for Element (indexes Document.names); NO_NAME_ID otherwise
+	class_offset: int, // index into Document.class_ids; -1 if no classes
+	class_count:  u16,
 	text:         string, // text/comment body for Text/Comment (slices source)
 }
 
@@ -49,10 +55,66 @@ Attribute :: struct {
 // All strings on nodes and attributes are slices into `source`, which the
 // Document owns. Delete with document_delete when done.
 Document :: struct {
-	source:   string, // owned copy of the input
-	nodes:    #soa[]Node, // frozen arena; index 0 is the root
-	attrs:    []Attribute,
-	preamble: string, // anything before the first tag (e.g. doctype), slices source
+	source:      string, // owned copy of the input
+	nodes:       #soa[]Node, // frozen arena; index 0 is the root
+	attrs:       []Attribute,
+	names:       []string, // interned tag names, canonical lowercase, owned; name_id indexes this
+	class_ids:   []u32, // flat runs of interned class ids; nodes reference [class_offset, +class_count)
+	class_names: []string, // interned class names, case-sensitive; entries slice source (not owned)
+	preamble:    string, // anything before the first tag (e.g. doctype), slices source
+}
+
+// class_id returns the interned id for a class name (case-sensitive, as
+// CSS classes are). ok=false when no element carries that class.
+class_id :: proc(doc: ^Document, name: string) -> (id: u32, ok: bool) {
+	for candidate, i in doc.class_names {
+		if candidate == name {
+			return u32(i), true
+		}
+	}
+	return NO_NAME_ID, false
+}
+
+// node_class_ids returns the node's interned class ids as a slice into
+// Document.class_ids; nil if the node has no classes.
+node_class_ids :: proc(doc: ^Document, ref: Node_Ref) -> []u32 {
+	offset := doc.nodes[ref].class_offset
+	if offset < 0 {
+		return nil
+	}
+	return doc.class_ids[offset:offset + int(doc.nodes[ref].class_count)]
+}
+
+// tag_id returns the interned id for a tag name, compared
+// case-insensitively against the canonical (lowercase) name table.
+// ok=false when no element with that name exists in the document.
+tag_id :: proc(doc: ^Document, name: string) -> (id: u32, ok: bool) {
+	for candidate, i in doc.names {
+		if equal_fold_ascii(candidate, name) {
+			return u32(i), true
+		}
+	}
+	return NO_NAME_ID, false
+}
+
+@(private)
+equal_fold_ascii :: proc(a: string, b: string) -> bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i in 0 ..< len(a) {
+		ca, cb := a[i], b[i]
+		if 'A' <= ca && ca <= 'Z' {
+			ca += 32
+		}
+		if 'A' <= cb && cb <= 'Z' {
+			cb += 32
+		}
+		if ca != cb {
+			return false
+		}
+	}
+	return true
 }
 
 // node_name returns the tag name of an Element, or "" for other kinds.
@@ -153,13 +215,24 @@ node_has_attr :: proc(doc: ^Document, ref: Node_Ref, name: string) -> bool {
 	return ok
 }
 
-// document_delete frees the arena, attribute array, and owned source.
+// document_delete frees the arena, attribute array, name table, and owned
+// source.
 document_delete :: proc(doc: ^Document) {
 	delete(doc.nodes)
 	delete(doc.attrs)
+	for name in doc.names {
+		delete(name)
+	}
+	delete(doc.names)
+	// class_names entries slice doc.source; only the slice itself is owned.
+	delete(doc.class_names)
+	delete(doc.class_ids)
 	delete(doc.source)
 	doc.nodes = nil
 	doc.attrs = nil
+	doc.names = nil
+	doc.class_names = nil
+	doc.class_ids = nil
 	doc.source = ""
 	doc.preamble = ""
 }

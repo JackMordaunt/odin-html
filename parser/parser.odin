@@ -18,15 +18,22 @@ package parser
 */
 
 import "../lexer"
+import "base:runtime"
 import "core:log"
 import "core:strings"
 
 // parse tokenizes and parses `text` into an immutable Document.
 parse :: proc(text: string, allocator := context.allocator) -> Document {
 	b: Builder
+	b.allocator = allocator
 	b.nodes = make(#soa[dynamic]Node, 0, 64, allocator)
 	b.attrs = make([dynamic]Attribute, 0, 16, allocator)
+	b.names = make([dynamic]string, 0, 32, allocator)
+	b.class_ids = make([dynamic]u32, 0, 32, allocator)
+	b.class_names = make([dynamic]string, 0, 32, allocator)
 	b.source = strings.clone(text, allocator) or_else ""
+	defer delete(b.tag_ids)
+	defer delete(b.class_map)
 
 	l: lexer.Lexer
 	l.source = b.source
@@ -37,6 +44,9 @@ parse :: proc(text: string, allocator := context.allocator) -> Document {
 	doc.source = b.source
 	doc.nodes = b.nodes[:]
 	doc.attrs = b.attrs[:]
+	doc.names = b.names[:]
+	doc.class_ids = b.class_ids[:]
+	doc.class_names = b.class_names[:]
 	doc.preamble = b.preamble
 	return doc
 }
@@ -78,22 +88,68 @@ is_raw_text_element :: proc(name: string) -> bool {
 
 @(private = "file")
 Builder :: struct {
-	nodes:    #soa[dynamic]Node,
-	attrs:    [dynamic]Attribute,
-	source:   string,
-	preamble: string,
+	nodes:       #soa[dynamic]Node,
+	attrs:       [dynamic]Attribute,
+	names:       [dynamic]string, // interned lowercase tag names; becomes Document.names
+	tag_ids:     map[string]u32, // canonical name -> id; parse-time only
+	class_ids:   [dynamic]u32, // flat runs of class ids; becomes Document.class_ids
+	class_names: [dynamic]string, // interned class names (slices source); becomes Document.class_names
+	class_map:   map[string]u32, // class name -> id; parse-time only
+	source:      string,
+	preamble:    string,
+	allocator:   runtime.Allocator,
+}
+
+// intern_tag returns the id for a tag name, case-normalized to lowercase.
+// <DIV> and <div> intern to the same id.
+@(private = "file")
+intern_tag :: proc(b: ^Builder, name: string) -> u32 {
+	// Lowercase into a stack buffer for the lookup key. Tag names longer
+	// than the buffer (absurd) skip normalization.
+	buf: [64]byte
+	key := name
+	if len(name) <= len(buf) {
+		changed := false
+		for i in 0 ..< len(name) {
+			c := name[i]
+			if 'A' <= c && c <= 'Z' {
+				c += 32
+				changed = true
+			}
+			buf[i] = c
+		}
+		if changed {
+			key = string(buf[:len(name)])
+		}
+	}
+
+	if id, ok := b.tag_ids[key]; ok {
+		return id
+	}
+
+	owned := strings.clone(key, b.allocator) or_else ""
+	id := u32(len(b.names))
+	append(&b.names, owned)
+	b.tag_ids[owned] = id
+	return id
 }
 
 // alloc_node appends a node and returns its index, then wires parent links.
 @(private = "file")
 alloc_node :: proc(b: ^Builder, n: Node, parent: Node_Ref) -> Node_Ref {
 	node := n
+	if node.kind == .Element {
+		node.name_id = intern_tag(b, node.name)
+	} else {
+		node.name_id = NO_NAME_ID
+	}
 	node.parent = parent
 	node.first_child = -1
 	node.last_child = -1
 	node.next_sibling = -1
 	node.prev_sibling = -1
 	node.attrs_offset = -1
+	node.class_offset = -1
 	append(&b.nodes, node)
 	idx := len(b.nodes) - 1
 
@@ -196,21 +252,48 @@ parse_attributes :: proc(b: ^Builder, l: ^lexer.Lexer, parent_idx: Node_Ref) -> 
 		}
 	}
 
-	count := len(b.attrs) - attrs_start
-	if count > 0 {
-		b.nodes.attrs_offset[parent_idx] = attrs_start
-		b.nodes.attrs_count[parent_idx] = u16(count)
-	}
+	// EOF inside a tag: finalize what was collected.
+	set_attrs(b, parent_idx, attrs_start)
 	return false
 }
 
-// set_attrs records the attribute offset/count on the node.
+// set_attrs records the attribute offset/count on the node and interns the
+// node's class list.
 @(private = "file")
 set_attrs :: proc(b: ^Builder, parent_idx: Node_Ref, attrs_start: Attribute_Ref) {
 	count := len(b.attrs) - attrs_start
 	if count > 0 {
 		b.nodes.attrs_offset[parent_idx] = attrs_start
 		b.nodes.attrs_count[parent_idx] = u16(count)
+	}
+	for k in attrs_start ..< len(b.attrs) {
+		if b.attrs[k].name == "class" {
+			intern_classes(b, parent_idx, b.attrs[k].value)
+			break
+		}
+	}
+}
+
+// intern_classes splits a class attribute value on whitespace and records
+// the run of interned ids on the node. Class names are case-sensitive and
+// stored as slices of the document source — no copies.
+@(private = "file")
+intern_classes :: proc(b: ^Builder, node_idx: Node_Ref, value: string) {
+	start := len(b.class_ids)
+	rest := value
+	for field in strings.fields_iterator(&rest) {
+		id, ok := b.class_map[field]
+		if !ok {
+			id = u32(len(b.class_names))
+			append(&b.class_names, field)
+			b.class_map[field] = id
+		}
+		append(&b.class_ids, id)
+	}
+	count := len(b.class_ids) - start
+	if count > 0 {
+		b.nodes.class_offset[node_idx] = start
+		b.nodes.class_count[node_idx] = u16(count)
 	}
 }
 

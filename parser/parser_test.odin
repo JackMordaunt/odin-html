@@ -351,6 +351,80 @@ test_parse_parent_links :: proc(t: ^testing.T) {
 }
 
 @(test)
+test_parse_tag_interning :: proc(t: ^testing.T) {
+	text := "<DIV><p>a</p><div><P>b</P></div></DIV>"
+	defer free_all()
+
+	doc := parse(text)
+	defer document_delete(&doc)
+
+	// html(0) -> DIV(1) -> p(2), text(3), div(4) -> P(5), text(6)
+	outer_div := doc.nodes.first_child[0]
+	p1 := doc.nodes.first_child[outer_div]
+	inner_div := doc.nodes.next_sibling[p1]
+	p2 := doc.nodes.first_child[inner_div]
+
+	// Case-insensitive: <DIV>/<div> and <p>/<P> share ids.
+	testing.expect_value(t, doc.nodes.name_id[outer_div], doc.nodes.name_id[inner_div])
+	testing.expect_value(t, doc.nodes.name_id[p1], doc.nodes.name_id[p2])
+
+	// The name table is canonical lowercase and ids index it.
+	testing.expect_value(t, doc.names[doc.nodes.name_id[outer_div]], "div")
+	testing.expect_value(t, doc.names[doc.nodes.name_id[p1]], "p")
+
+	// Lookup resolves case-insensitively; absent tags report ok=false.
+	div_id, div_ok := tag_id(&doc, "DiV")
+	testing.expect(t, div_ok)
+	testing.expect_value(t, div_id, doc.nodes.name_id[outer_div])
+	_, missing_ok := tag_id(&doc, "table")
+	testing.expect(t, !missing_ok)
+
+	// Non-elements carry NO_NAME_ID.
+	text_ref := doc.nodes.next_sibling[p1] - 1 // text node "a" precedes inner div
+	testing.expect_value(t, doc.nodes.kind[text_ref], Node_Kind.Text)
+	testing.expect_value(t, doc.nodes.name_id[text_ref], NO_NAME_ID)
+}
+
+@(test)
+test_parse_class_interning :: proc(t: ^testing.T) {
+	text := `<div class="item hot"><p class="item">a</p><span>b</span></div>`
+	defer free_all()
+
+	doc := parse(text)
+	defer document_delete(&doc)
+
+	// html(0) -> div(1) -> p(2) -> text(3); span(4) is p's sibling.
+	div_ref := doc.nodes.first_child[0]
+	p_ref := doc.nodes.first_child[div_ref]
+	span_ref := doc.nodes.next_sibling[p_ref]
+
+	div_classes := node_class_ids(&doc, div_ref)
+	testing.expect_value(t, len(div_classes), 2)
+
+	p_classes := node_class_ids(&doc, p_ref)
+	testing.expect_value(t, len(p_classes), 1)
+
+	// "item" shares one id across nodes; "hot" is distinct.
+	testing.expect_value(t, p_classes[0], div_classes[0])
+	testing.expect(t, div_classes[0] != div_classes[1])
+
+	// The name table holds case-sensitive source slices.
+	testing.expect_value(t, doc.class_names[div_classes[0]], "item")
+	testing.expect_value(t, doc.class_names[div_classes[1]], "hot")
+
+	// Lookup is exact; absent classes report ok=false.
+	item_id, item_ok := class_id(&doc, "item")
+	testing.expect(t, item_ok)
+	testing.expect_value(t, item_id, div_classes[0])
+	_, upper_ok := class_id(&doc, "Item")
+	testing.expect(t, !upper_ok)
+
+	// Elements without a class attribute have no run.
+	testing.expect_value(t, len(node_class_ids(&doc, span_ref)), 0)
+	testing.expect_value(t, doc.nodes.class_offset[span_ref], -1)
+}
+
+@(test)
 test_parse_node_children :: proc(t: ^testing.T) {
 	text := "<ul><li>a</li><li>b</li></ul>"
 	defer free_all()

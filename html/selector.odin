@@ -12,6 +12,8 @@ package html
 	it shouldn't.
 */
 
+import "../parser"
+
 @(private)
 Combinator :: enum u8 {
 	Descendant, // a b
@@ -35,12 +37,16 @@ Simple_Kind :: enum u8 {
 
 // Simple is one atomic test against a node.
 // `name` and `value` slice the selector source string.
+// `id` is document-specific: the interned tag or class id, resolved by
+// resolve_ids before matching; NO_NAME_ID when the name does not occur in
+// the document.
 @(private)
 Simple :: struct {
 	kind:  Simple_Kind,
 	name:  string,
 	value: string,
 	nth:   int,
+	id:    u32,
 }
 
 // Compound is a run of simples that must all match one node: `li.item#x`.
@@ -229,7 +235,7 @@ parse_simple :: proc(p: ^Selector_Parser) -> (s: Simple, ok: bool) {
 		if name == "" {
 			return
 		}
-		return Simple{kind = .Class, name = name}, true
+		return Simple{kind = .Class, name = name, id = parser.NO_NAME_ID}, true
 
 	case '#':
 		p.cur += 1
@@ -310,7 +316,7 @@ parse_simple :: proc(p: ^Selector_Parser) -> (s: Simple, ok: bool) {
 			return
 		}
 		name := sel_read_ident(p)
-		return Simple{kind = .Tag, name = name}, true
+		return Simple{kind = .Tag, name = name, id = parser.NO_NAME_ID}, true
 	}
 }
 
