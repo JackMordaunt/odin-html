@@ -34,6 +34,9 @@ node_next_sibling :: parser.node_next_sibling
 node_prev_sibling :: parser.node_prev_sibling
 node_child_count  :: parser.node_child_count
 node_children     :: parser.node_children
-next              :: parser.next
+next              :: proc {
+	parser.next,
+	query_iter_next,
+}
 node_attr         :: parser.node_attr
 node_has_attr     :: parser.node_has_attr
