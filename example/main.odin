@@ -5,12 +5,30 @@ import "core:fmt"
 
 main :: proc() {
 	doc := html.parse("<html><ul><li>one</li><li>two</li><li>three</li></ul></html>")
-	defer html.document_delete(doc)
+	defer html.document_delete(&doc)
 
-	iter := html.node_iterator_from_document(doc)
+	walk(&doc, 0, 0)
+}
 
-	for node in html.node_iterator_depth_first(&iter) {
-		fmt.println(html.node_to_string(node))
+walk :: proc(doc: ^html.Document, ref: html.Node_Ref, depth: int) {
+	for d in 0 ..< depth {
+		fmt.print("  ")
+	}
+	switch html.node_kind(doc, ref) {
+	case .Element:
+		fmt.printfln("<%s>", html.node_name(doc, ref))
+	case .Text:
+		fmt.printfln("text: %q", html.node_text(doc, ref))
+	case .Comment:
+		fmt.printfln("<!-- %q -->", html.node_text(doc, ref))
+	case .Doctype:
+		fmt.printfln("<!doctype %q>", html.node_text(doc, ref))
+	}
+
+	it := html.node_children(doc, ref)
+
+	for child in html.next(&it) {
+		walk(doc, child, depth + 1)
 	}
 }
 
