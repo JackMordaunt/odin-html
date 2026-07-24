@@ -1,5 +1,6 @@
 package lexer
 
+import "core:strings"
 import "core:unicode"
 
 DOCTYPE_LITERAL :: "<!DOCTYPE"
@@ -63,9 +64,7 @@ next :: proc(l: ^Lexer) -> (t: Token, ok: bool) {
 		if !advance(l) {
 			break scan
 		}
-		for l.cursor < n && !is_token_start_byte(l.source[l.cursor]) {
-			l.cursor += 1
-		}
+		l.cursor = find_token_start(l.source, l.cursor)
 		if l.cursor >= n {
 			break scan
 		}
@@ -92,6 +91,23 @@ is_token_start_byte :: proc(b: byte) -> bool {
 		return true
 	}
 	return false
+}
+
+// find_token_start returns the index of the first byte at or after `from`
+// that can begin a token, or len(source) if there is none.
+@(private = "file")
+find_token_start :: proc(source: string, from: u32) -> u32 {
+	seg := source[from:]
+	limit := len(seg)
+	if lt := strings.index_byte(seg, '<'); lt >= 0 {
+		limit = lt
+	}
+	for i in 0 ..< limit {
+		if is_token_start_byte(seg[i]) {
+			return from + u32(i)
+		}
+	}
+	return from + u32(limit)
 }
 
 // is_name_start_byte matches the original tag-name-start test:
@@ -207,18 +223,16 @@ advance :: proc(l: ^Lexer, step: u32 = 1) -> (ok: bool) {
 // advance_until advances the cursor until the source at the cursor
 // matches `target`. Returns true if a match was found, false on EOF.
 advance_until :: proc(l: ^Lexer, target: string) -> bool {
-	// Single-byte targets (quotes, '>') are the common case: scan bytes
-	// directly instead of constructing a slice per position.
+	// Single-byte targets (quotes, '>') are the common case:
+	// index_byte is SIMD-accelerated in core.
 	if len(target) == 1 {
-		c := target[0]
-		n := u32(len(l.source))
-		for l.cursor < n {
-			if l.source[l.cursor] == c {
-				return true
-			}
-			l.cursor += 1
+		rel := strings.index_byte(l.source[l.cursor:], target[0])
+		if rel < 0 {
+			l.cursor = u32(len(l.source))
+			return false
 		}
-		return false
+		l.cursor += u32(rel)
+		return true
 	}
 
 	for {
@@ -336,3 +350,4 @@ token_kind :: proc(t: Token) -> Token_Kind {
 token_lookup :: proc(t: Token, text: string) -> string {
 	return text[t.start:t.end + 1]
 }
+
