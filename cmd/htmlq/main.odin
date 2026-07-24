@@ -4,23 +4,45 @@ import html "../../html"
 import "core:fmt"
 import "core:os"
 import "core:strings"
+import "core:sys/posix"
 
-USAGE :: `usage: htmlq [--json] SELECTOR [file]
+USAGE :: `usage: htmlq [-q SELECTOR] [-i] [--json] [file]
 
-Reads HTML from file (or stdin) and prints each node matching the CSS
-selector, one per line.
+Reads HTML from file (or stdin). Interactive by default: type the selector
+and see matches live; Enter prints the final matches to stdout, Esc/Ctrl-C
+aborts.
 
+  -q, --query SELECTOR
+           print nodes matching SELECTOR and exit (disables interactive);
+           combined with -i, seeds the interactive prompt instead
+  -i, --interactive
+           stay interactive even when -q is given
   --json   emit each match as a JSON object {"name", "attrs", "text", "html"}
            instead of raw HTML
 `
 
 main :: proc() {
 	json_mode := false
+	force_interactive := false
+	has_query := false
+	selector := ""
 	positionals: [dynamic]string
 	defer delete(positionals)
 
-	for arg in os.args[1:] {
+	args := os.args[1:]
+	for i := 0; i < len(args); i += 1 {
+		arg := args[i]
 		switch arg {
+		case "-q", "--query":
+			if i + 1 >= len(args) {
+				fmt.eprintln("htmlq: -q requires a selector argument")
+				os.exit(2)
+			}
+			i += 1
+			selector = args[i]
+			has_query = true
+		case "-i", "--interactive":
+			force_interactive = true
 		case "--json":
 			json_mode = true
 		case "-h", "--help":
@@ -35,12 +57,22 @@ main :: proc() {
 		}
 	}
 
-	if len(positionals) < 1 || len(positionals) > 2 {
+	// Interactive unless -q alone asks for a one-shot query;
+	// -q with -i seeds the interactive prompt.
+	interactive := force_interactive || !has_query
+
+	if len(positionals) > 1 {
 		fmt.eprint(USAGE)
 		os.exit(2)
 	}
-	selector := positionals[0]
-	path := positionals[1] if len(positionals) == 2 else ""
+	path := positionals[0] if len(positionals) == 1 else ""
+
+	// Without a file and with a terminal on stdin there is no HTML to read.
+	if path == "" && posix.isatty(posix.STDIN_FILENO) {
+		fmt.eprintln("htmlq: no input: provide a file or pipe HTML to stdin")
+		fmt.eprint(USAGE)
+		os.exit(2)
+	}
 
 	input, input_ok := read_input(path)
 	if !input_ok {
@@ -51,10 +83,48 @@ main :: proc() {
 	doc := html.parse(string(input))
 	defer html.document_delete(&doc)
 
-	it, selector_ok := html.query_iter(&doc, selector)
+	// Owns the selector accepted interactively; "" (a no-op delete) otherwise.
+	accepted_selector: string
+	defer delete(accepted_selector)
+
+	if interactive {
+		when TERM_SUPPORTED {
+			accepted, term_ok: bool
+			accepted_selector, accepted, term_ok = run_interactive(&doc, selector)
+			if !term_ok {
+				fmt.eprintln("htmlq: interactive mode needs a terminal (cannot open /dev/tty)")
+				os.exit(1)
+			}
+			if !accepted {
+				os.exit(130)
+			}
+			selector = accepted_selector
+		} else {
+			fmt.eprintln("htmlq: interactive mode is not supported on this platform")
+			os.exit(1)
+		}
+	}
+
+	// Interactive emits with the same prefix semantics the preview showed —
+	// Enter must print exactly what was on screen. One-shot -q stays exact.
+	mode := html.Match_Mode.Prefix if interactive else html.Match_Mode.Exact
+	if !emit_matches(&doc, selector, json_mode, mode) {
+		os.exit(2)
+	}
+}
+
+// emit_matches prints every node matching `selector` to stdout, one per
+// line, raw or JSON. Returns false if the selector fails to parse.
+emit_matches :: proc(
+	doc: ^html.Document,
+	selector: string,
+	json_mode: bool,
+	mode: html.Match_Mode,
+) -> bool {
+	it, selector_ok := html.query_iter(doc, selector, mode)
 	if !selector_ok {
 		fmt.eprintfln("htmlq: invalid selector: %q", selector)
-		os.exit(2)
+		return false
 	}
 
 	out: strings.Builder
@@ -63,12 +133,13 @@ main :: proc() {
 	for ref in html.next(&it) {
 		strings.builder_reset(&out)
 		if json_mode {
-			write_json(&doc, ref, &out)
+			write_json(doc, ref, &out)
 		} else {
-			html.render_html(&doc, ref, &out)
+			html.render_html(doc, ref, &out)
 		}
 		fmt.println(strings.to_string(out))
 	}
+	return true
 }
 
 // read_input reads the file at `path`, or stdin when path is empty.
