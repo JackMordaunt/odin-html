@@ -34,29 +34,40 @@ Lexer :: struct {
 }
 
 next :: proc(l: ^Lexer) -> (t: Token, ok: bool) {
-	if peek := peek(l, len(DOCTYPE_LITERAL)); peek == DOCTYPE_LITERAL {
-		start := l.cursor
-		if !advance_until(l, `>`) do return t, false
-		end := l.cursor
-		defer advance(l)
-		return Token{kind = .Doctype, start = start, end = end}, true
+	first, has := peek_byte(l)
+	if !has {
+		return t, false
 	}
 
-	peek := peek(l)
-	if peek == "" {
-		return t, false
+	if first == '<' {
+		if peek := peek(l, len(DOCTYPE_LITERAL)); peek == DOCTYPE_LITERAL {
+			start := l.cursor
+			if !advance_until(l, `>`) do return t, false
+			end := l.cursor
+			defer advance(l)
+			return Token{kind = .Doctype, start = start, end = end}, true
+		}
 	}
 
 	if tok, found := lex_token(l); found {
 		return tok, true
 	}
 
-	// Advance until we find an interesting token.
-	// The cursor is reset to undo the advancing that occurs within lex_token.
+	// Raw text: scan forward to the next position where a token starts.
+	// The skip loop hops over bytes that cannot begin any token (letters,
+	// spaces — the bulk of a document), only running the full lex_token
+	// cascade at candidate bytes.
+	n := u32(len(l.source))
 	start := l.cursor
-	for {
+	scan: for {
 		if !advance(l) {
-			break
+			break scan
+		}
+		for l.cursor < n && !is_token_start_byte(l.source[l.cursor]) {
+			l.cursor += 1
+		}
+		if l.cursor >= n {
+			break scan
 		}
 
 		probe := l.cursor
@@ -64,7 +75,7 @@ next :: proc(l: ^Lexer) -> (t: Token, ok: bool) {
 		l.cursor = probe
 
 		if found {
-			break
+			break scan
 		}
 	}
 	end := l.cursor - 1
@@ -72,61 +83,106 @@ next :: proc(l: ^Lexer) -> (t: Token, ok: bool) {
 	return Token{kind = .Raw_Text, start = start, end = end}, true
 }
 
+// is_token_start_byte reports whether a byte can begin any token: every
+// arm of lex_token starts with one of these.
+@(private = "file")
+is_token_start_byte :: proc(b: byte) -> bool {
+	switch b {
+	case '<', '>', '=', '"', '\'', '-', '/':
+		return true
+	}
+	return false
+}
+
+// is_name_start_byte matches the original tag-name-start test:
+// unicode.is_letter over the single byte (Latin-1 range included).
+@(private = "file")
+is_name_start_byte :: proc(b: byte) -> bool {
+	switch b {
+	case 'a' ..= 'z', 'A' ..= 'Z':
+		return true
+	}
+	return b >= 0x80 && unicode.is_letter(rune(b))
+}
+
+// is_name_byte matches the original tag-name-continuation test:
+// letter, digit, hyphen, or underscore.
+@(private = "file")
+is_name_byte :: proc(b: byte) -> bool {
+	switch b {
+	case 'a' ..= 'z', 'A' ..= 'Z', '0' ..= '9', '-', '_':
+		return true
+	}
+	return b >= 0x80 && (unicode.is_letter(rune(b)) || unicode.is_digit(rune(b)))
+}
+
 @(private = "file")
 lex_token :: proc(l: ^Lexer) -> (t: Token, ok: bool) {
-	if peek := peek(l, 4); peek == "<!--" {
-		defer advance(l, 4)
-		return Token{kind = .Comment_Start, start = l.cursor, end = l.cursor + 3}, true
+	b, has := peek_byte(l)
+	if !has {
+		return
 	}
 
-	if peek := peek(l, 3); peek == "-->" {
-		defer advance(l, 3)
-		return Token{kind = .Comment_End, start = l.cursor, end = l.cursor + 2}, true
-	}
+	switch b {
+	case '<':
+		if peek := peek(l, 4); peek == "<!--" {
+			defer advance(l, 4)
+			return Token{kind = .Comment_Start, start = l.cursor, end = l.cursor + 3}, true
+		}
 
-	if peek := peek(l, 2); peek != "" && peek[0] == '<' && unicode.is_letter(rune(peek[1])) {
-		advance(l)
-		start := l.cursor
-		if !advance_while_letters(l) do return
-		end := l.cursor
-		defer advance(l)
-		return Token{kind = .Open_Tag_Start, start = start, end = end}, true
-	}
+		next_b, next_has := peek_byte(l, 1)
+		if !next_has {
+			return
+		}
+		if is_name_start_byte(next_b) {
+			advance(l)
+			start := l.cursor
+			if !advance_while_letters(l) do return
+			end := l.cursor
+			defer advance(l)
+			return Token{kind = .Open_Tag_Start, start = start, end = end}, true
+		}
+		if next_b == '/' {
+			advance(l, 2)
+			start := l.cursor
+			if !advance_while_letters(l) do return
+			end := l.cursor
+			defer advance(l)
+			return Token{kind = .Close_Tag_Start, start = start, end = end}, true
+		}
+		return
 
-	if peek := peek(l, 2); peek == "</" {
-		advance(l, 2)
-		start := l.cursor
-		if !advance_while_letters(l) do return
-		end := l.cursor
-		defer advance(l)
-		return Token{kind = .Close_Tag_Start, start = start, end = end}, true
-	}
+	case '-':
+		if peek := peek(l, 3); peek == "-->" {
+			defer advance(l, 3)
+			return Token{kind = .Comment_End, start = l.cursor, end = l.cursor + 2}, true
+		}
+		return
 
-	if peek := peek(l, 2); peek == "/>" {
-		defer advance(l, 2)
-		return Token{kind = .Self_Closing_Tag_End, start = l.cursor, end = l.cursor + 1}, true
-	}
+	case '/':
+		if next_b, next_has := peek_byte(l, 1); next_has && next_b == '>' {
+			defer advance(l, 2)
+			return Token{kind = .Self_Closing_Tag_End, start = l.cursor, end = l.cursor + 1}, true
+		}
+		return
 
-	if peek := peek(l, 1); peek == ">" {
+	case '>':
 		defer advance(l, 1)
 		return Token{kind = .Tag_End, start = l.cursor, end = l.cursor}, true
-	}
 
-	if peek := peek(l, 1); peek == "=" {
+	case '=':
 		defer advance(l, 1)
 		return Token{kind = .Assign, start = l.cursor, end = l.cursor}, true
-	}
 
-	if peek := peek(l, 1); peek == `"` {
+	case '"':
 		start := l.cursor
 		advance(l, 1)
 		if !advance_until(l, `"`) do return t, false
 		end := l.cursor
 		defer advance(l, 1)
 		return Token{kind = .Double_Quote_String_Literal, start = start, end = end}, true
-	}
 
-	if peek := peek(l, 1); peek == `'` {
+	case '\'':
 		start := l.cursor
 		advance(l, 1)
 		if !advance_until(l, `'`) do return t, false
@@ -136,7 +192,6 @@ lex_token :: proc(l: ^Lexer) -> (t: Token, ok: bool) {
 	}
 
 	return
-
 }
 
 expect :: proc(l: ^Lexer, kind: Token_Kind) -> (t: Token, ok: bool) {
@@ -152,6 +207,20 @@ advance :: proc(l: ^Lexer, step: u32 = 1) -> (ok: bool) {
 // advance_until advances the cursor until the source at the cursor
 // matches `target`. Returns true if a match was found, false on EOF.
 advance_until :: proc(l: ^Lexer, target: string) -> bool {
+	// Single-byte targets (quotes, '>') are the common case: scan bytes
+	// directly instead of constructing a slice per position.
+	if len(target) == 1 {
+		c := target[0]
+		n := u32(len(l.source))
+		for l.cursor < n {
+			if l.source[l.cursor] == c {
+				return true
+			}
+			l.cursor += 1
+		}
+		return false
+	}
+
 	for {
 		if peek(l, u32(len(target))) == target {
 			return true
@@ -171,7 +240,7 @@ advance_while_letters :: proc(l: ^Lexer) -> bool {
 		if !ok {
 			return false
 		}
-		if !(unicode.is_letter(rune(b)) || unicode.is_digit(rune(b)) || b == '-' || b == '_') {
+		if !is_name_byte(b) {
 			return true
 		}
 		if !advance(l) {
