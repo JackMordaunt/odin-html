@@ -1,4 +1,5 @@
 *.bin
 /htmlq
 /bench-odin
-/dist
+*.dSYM/
+.DS_Store
