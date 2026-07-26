@@ -4,7 +4,7 @@ package html
 	Porcelain package: the ergonomic front door to the library.
 
 	Everything here is an alias into the lower layers. Import this package
-	for normal usage; import ../lexer or ../parser directly for low-level
+	for normal usage; import ../tokenizer or ../parser directly for low-level
 	control over tokenization or document construction.
 */
 
