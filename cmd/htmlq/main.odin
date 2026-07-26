@@ -1,6 +1,8 @@
 package main
 
 import html "../../html"
+import back "../../vendor/back"
+import "../../tracer"
 import "core:fmt"
 import "core:os"
 import "core:strings"
@@ -22,6 +24,21 @@ aborts.
 `
 
 main :: proc() {
+	tracer.zone_scoped("main")
+
+	back.register_segfault_handler()
+	context.assertion_failure_proc = back.assertion_failure_proc
+
+	// Route every allocation through Tracy so the Memory tab in the
+	// profiler shows real data instead of being empty.
+	alloc_data: tracer.Profiled_Allocator_Data
+	context.allocator = tracer.make_profiled_allocator(
+		self              = &alloc_data,
+	
+	
+		backing = context.allocator,
+	)
+
 	json_mode := false
 	force_interactive := false
 	has_query := false
@@ -121,6 +138,9 @@ emit_matches :: proc(
 	json_mode: bool,
 	mode: html.Match_Mode,
 ) -> bool {
+	ctx := tracer.zone_scoped("htmlq.emit_matches")
+	tracer.zone_text(ctx, selector)
+
 	it, selector_ok := html.query_iter(doc, selector, mode)
 	if !selector_ok {
 		fmt.eprintfln("htmlq: invalid selector: %q", selector)
@@ -130,6 +150,7 @@ emit_matches :: proc(
 	out: strings.Builder
 	defer strings.builder_destroy(&out)
 
+	count := 0
 	for ref in html.next(&it) {
 		strings.builder_reset(&out)
 		if json_mode {
@@ -138,18 +159,23 @@ emit_matches :: proc(
 			html.render_html(doc, ref, &out)
 		}
 		fmt.println(strings.to_string(out))
+		count += 1
 	}
+	tracer.zone_value(ctx, u64(count))
 	return true
 }
 
 // read_input reads the file at `path`, or stdin when path is empty.
 read_input :: proc(path: string) -> (data: []byte, ok: bool) {
+	ctx := tracer.zone_scoped("htmlq.read_input")
+
 	if path != "" {
 		bytes, err := os.read_entire_file_from_path(path, context.allocator)
 		if err != nil {
 			fmt.eprintfln("htmlq: cannot read file %s: %v", path, err)
 			return nil, false
 		}
+		tracer.zone_value(ctx, u64(len(bytes)))
 		return bytes, true
 	}
 
@@ -158,6 +184,7 @@ read_input :: proc(path: string) -> (data: []byte, ok: bool) {
 		fmt.eprintfln("htmlq: cannot read stdin: %v", err)
 		return nil, false
 	}
+	tracer.zone_value(ctx, u64(len(bytes)))
 	return bytes, true
 }
 
@@ -220,3 +247,4 @@ write_json_string :: proc(sb: ^strings.Builder, s: string) {
 	}
 	strings.write_byte(sb, '"')
 }
+

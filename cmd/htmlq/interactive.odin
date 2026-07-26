@@ -8,6 +8,7 @@ package main
 	with no output. Empty input behaves like "*".
 */
 
+import "../../tracer"
 import html "../../html"
 import "core:fmt"
 import "core:strings"
@@ -20,6 +21,8 @@ when TERM_SUPPORTED {
 		doc: ^html.Document,
 		initial: string,
 	) -> (selector: string, accepted: bool, term_ok: bool) {
+		tracer.zone_scoped("htmlq.interactive")
+
 		t, t_open_ok := term_open()
 		if !t_open_ok {
 			return "", false, false
@@ -55,19 +58,35 @@ when TERM_SUPPORTED {
 			// Recompute matches; on an invalid selector keep the last-good
 			// list visible (less flicker while typing). Prefix matching keeps
 			// matches alive while a name is mid-word.
-			sel := effective_selector(&input)
-			it, it_ok := html.query_iter(doc, sel, .Prefix)
-			valid = it_ok
-			if it_ok {
-				strings.builder_reset(&displayed)
-				strings.write_string(&displayed, sel)
-				clear(&matches)
-				for ref in html.next(&it) {
-					append(&matches, ref)
+			{
+				ctx := tracer.zone_scoped("htmlq.interactive.recompute")
+				sel := effective_selector(&input)
+				tracer.zone_text(ctx, sel)
+				it, it_ok := html.query_iter(doc, sel, .Prefix)
+				valid = it_ok
+				if it_ok {
+					strings.builder_reset(&displayed)
+					strings.write_string(&displayed, sel)
+					clear(&matches)
+					for ref in html.next(&it) {
+						append(&matches, ref)
+					}
 				}
+				tracer.zone_value(ctx, u64(len(matches)))
 			}
 
-			draw(&t, doc, strings.to_string(input), matches[:], valid, &scroll)
+			// Live match count as a plot — shows how narrowing/widening the
+			// selector affects the result set across the whole session.
+			tracer.plot_int("htmlq.matches", i64(len(matches)))
+
+			{
+				tracer.zone_scoped("htmlq.interactive.draw")
+				draw(&t, doc, strings.to_string(input), matches[:], valid, &scroll)
+			}
+
+			// One frame per input/redraw cycle — gives a frame-time graph
+			// of interactive responsiveness across the session.
+			tracer.frame_mark()
 
 			key := term_read_key(&t)
 			switch key.kind {
