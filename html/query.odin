@@ -67,6 +67,16 @@ first :: proc(
 	}
 	defer query_iter_delete(&it)
 	return query_iter_next(&it)
+
+
+// Fast_Kind identifies which single-simple fast path the iterator
+// uses, avoiding the general matcher dispatch (matches_selector →
+// matches_complex → matches_compound → matches_simple) per candidate.
+Fast_Kind :: enum u8 {
+	None,  // general matcher
+	Tag,   // bare tag: integer scan of name_id column
+	Class, // bare .class: integer scan of class-id runs
+	Id,    // bare #id: inline node_attr("id") scan
 }
 
 // Query_Iterator yields matching element refs lazily in document order.
@@ -74,12 +84,13 @@ first :: proc(
 // when the iterator is exhausted; call query_iter_delete if you abandon
 // iteration early (safe to call unconditionally — it is idempotent).
 Query_Iterator :: struct {
-	doc:      ^Document,
-	sel:      Selector,
-	mode:     Match_Mode,
-	cursor:   Node_Ref, // next candidate to test
-	fast_tag: bool, // selector is a single bare tag: scan name_id directly
-	fast_id:  u32,
+	doc:       ^Document,
+	sel:       Selector,
+	mode:      Match_Mode,
+	cursor:    Node_Ref, // next candidate to test
+	fast_kind: Fast_Kind,
+	fast_id:   u32,    // resolved interned id (Tag, Class)
+	fast_name: string, // selector name (Id; slices the selector source)
 }
 
 // query_iter compiles the CSS selector and returns a lazy iterator over
@@ -103,27 +114,40 @@ query_iter :: proc(
 		mode = mode,
 	}
 
-	// Bare tag selectors ("li") reduce to an integer scan of the name_id
-	// column — no per-candidate matcher dispatch.
+	// Single-simple selectors (bare tag, .class, #id) reduce to a direct
+	// scan of a single SOA column — no per-candidate matcher dispatch.
+	// Only Exact mode qualifies; Prefix mode needs string comparisons.
 	if mode == .Exact {
-		if id, single := single_tag_selector(sel); single {
-			if id == parser.NO_NAME_ID {
-				// Tag absent from the document: nothing can match.
-				it.cursor = len(doc.nodes)
-			} else {
-				it.fast_tag = true
-				it.fast_id = id
+		if s, single := single_simple(sel); single {
+			#partial switch s.kind {
+			case .Tag:
+				if s.id == parser.NO_NAME_ID {
+					it.cursor = len(doc.nodes)
+				} else {
+					it.fast_kind = .Tag
+					it.fast_id = s.id
+				}
+			case .Class:
+				if s.id == parser.NO_NAME_ID {
+					it.cursor = len(doc.nodes)
+				} else {
+					it.fast_kind = .Class
+					it.fast_id = s.id
+				}
+			case .Id:
+				it.fast_kind = .Id
+				it.fast_name = s.name
 			}
 		}
 	}
 	return it, true
 }
 
-// single_tag_selector reports whether the selector is exactly one bare tag
-// simple ("li" — no compound parts, combinators, or grouping) and returns
-// its resolved id.
+// single_simple reports whether the selector is exactly one bare simple
+// (a single tag, class, or id — no compound parts, combinators, or
+// grouping) and returns that simple.
 @(private = "file")
-single_tag_selector :: proc(sel: Selector) -> (id: u32, ok: bool) {
+single_simple :: proc(sel: Selector) -> (s: Simple, ok: bool) {
 	if len(sel.complexes) != 1 {
 		return
 	}
@@ -131,11 +155,12 @@ single_tag_selector :: proc(sel: Selector) -> (id: u32, ok: bool) {
 	if len(cx.compounds) != 1 || len(cx.compounds[0].simples) != 1 {
 		return
 	}
-	s := cx.compounds[0].simples[0]
-	if s.kind != .Tag {
-		return
+	s = cx.compounds[0].simples[0]
+	#partial switch s.kind {
+	case .Tag, .Class, .Id:
+		return s, true
 	}
-	return s.id, true
+	return
 }
 
 // resolve_ids binds every Tag and Class simple to the document's interned
@@ -163,7 +188,8 @@ resolve_ids :: proc(doc: ^Document, sel: ^Selector) {
 query_iter_next :: proc(it: ^Query_Iterator) -> (ref: Node_Ref, ok: bool) {
 	n := len(it.doc.nodes)
 
-	if it.fast_tag {
+	switch it.fast_kind {
+	case .Tag:
 		// Tight integer scan; a name_id match implies Element (non-elements
 		// carry NO_NAME_ID, which fast_id never is).
 		name_ids := it.doc.nodes.name_id
@@ -176,6 +202,54 @@ query_iter_next :: proc(it: ^Query_Iterator) -> (ref: Node_Ref, ok: bool) {
 		}
 		query_iter_delete(it)
 		return -1, false
+
+	case .Class:
+		// Direct scan of the class-id runs in the SOA columns. Avoids the
+		// 4-level matcher dispatch (matches_selector → matches_complex →
+		// matches_compound → matches_simple) per candidate.
+		kinds := it.doc.nodes.kind
+		class_offsets := it.doc.nodes.class_offset
+		class_counts := it.doc.nodes.class_count
+		class_ids := it.doc.class_ids
+		for it.cursor < n {
+			candidate := it.cursor
+			it.cursor += 1
+			if kinds[candidate] != .Element {
+				continue
+			}
+			offset := class_offsets[candidate]
+			if offset < 0 {
+				continue
+			}
+			count := int(class_counts[candidate])
+			for k in 0 ..< count {
+				if class_ids[offset + k] == it.fast_id {
+					return candidate, true
+				}
+			}
+		}
+		query_iter_delete(it)
+		return -1, false
+
+	case .Id:
+		// Inline node_attr("id") scan: still O(n×attrs) but avoids the
+		// matcher call chain overhead per candidate.
+		kinds := it.doc.nodes.kind
+		for it.cursor < n {
+			candidate := it.cursor
+			it.cursor += 1
+			if kinds[candidate] != .Element {
+				continue
+			}
+			val, has := node_attr(it.doc, candidate, "id")
+			if has && val == it.fast_name {
+				return candidate, true
+			}
+		}
+		query_iter_delete(it)
+		return -1, false
+
+	case .None:
 	}
 
 	for it.cursor < n {
