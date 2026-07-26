@@ -5,6 +5,20 @@ import "core:unicode"
 
 DOCTYPE_LITERAL :: "<!DOCTYPE"
 
+// Pre-computed bit-set of all bytes that can begin a token (the switch
+// arms of lex_token). Used by find_token_start for a branch-free scan
+// instead of calling is_token_start_byte (a function + switch per byte).
+// Real HTML is dominated by long text runs where >99% of bytes are
+// prose (letters, spaces, punctuation) — none of which are in this set —
+// so the scan skips them in one bit-test per byte.
+//
+// Ascii_Set is [8]u32 where bit (c&31) of word (c>>5) is set. The
+// token-start bytes are: '<'(0x3C) '>'(0x3E) '='(0x3D) '"'(0x22)
+// '\''(0x27) '-'(0x2D) '/'(0x2F). All are in word 1 (0x20-0x3F).
+// Word 0 (0x00-0x1F) is all-zero.
+@(private = "file")
+TOKEN_START_SET := strings.Ascii_Set{0, 0x7000_A084, 0, 0, 0, 0, 0, 0}
+
 // Token is a flat descriptor of a lexical token.
 //
 // `start` and `end` are inclusive byte offsets into the source string.
@@ -83,14 +97,11 @@ next :: proc(l: ^Lexer) -> (t: Token, ok: bool) {
 }
 
 // is_token_start_byte reports whether a byte can begin any token: every
-// arm of lex_token starts with one of these.
+// arm of lex_token starts with one of these. Kept for reference; the hot
+// path uses find_token_start with TOKEN_START_SET instead.
 @(private = "file")
 is_token_start_byte :: proc(b: byte) -> bool {
-	switch b {
-	case '<', '>', '=', '"', '\'', '-', '/':
-		return true
-	}
-	return false
+	return strings.ascii_set_contains(TOKEN_START_SET, b)
 }
 
 // find_token_start returns the index of the first byte at or after `from`
@@ -98,16 +109,12 @@ is_token_start_byte :: proc(b: byte) -> bool {
 @(private = "file")
 find_token_start :: proc(source: string, from: u32) -> u32 {
 	seg := source[from:]
-	limit := len(seg)
-	if lt := strings.index_byte(seg, '<'); lt >= 0 {
-		limit = lt
-	}
-	for i in 0 ..< limit {
-		if is_token_start_byte(seg[i]) {
+	for i in 0 ..< len(seg) {
+		if strings.ascii_set_contains(TOKEN_START_SET, seg[i]) {
 			return from + u32(i)
 		}
 	}
-	return from + u32(limit)
+	return from + u32(len(seg))
 }
 
 // is_name_start_byte matches the original tag-name-start test:
@@ -350,4 +357,3 @@ token_kind :: proc(t: Token) -> Token_Kind {
 token_lookup :: proc(t: Token, text: string) -> string {
 	return text[t.start:t.end + 1]
 }
-
