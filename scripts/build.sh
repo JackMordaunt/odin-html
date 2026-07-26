@@ -23,7 +23,7 @@ build_release() {
 
 build_tracy() {
 	echo "Building with Tracy enabled..."
-	TRACY_FLAGS=(-define:TRACY_ENABLE=true -define:TRACY_HAS_CALLSTACK=false)
+	TRACY_FLAGS=(-define:TRACY_ENABLE=true)
 	odin build ./cmd/htmlq -o:speed -debug "${TRACY_FLAGS[@]}" -extra-linker-flags:"$RPATH"
 	odin build ./bench -o:speed -debug "${TRACY_FLAGS[@]}" -extra-linker-flags:"$RPATH" -out:bench-odin
 }
