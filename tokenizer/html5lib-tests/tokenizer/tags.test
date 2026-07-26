@@ -1,0 +1,98 @@
+#data
+<p>
+#errors
+#output
+["StartTag", "p", {}, false]
+["EOF"]
+
+#data
+<div id="main" class="container">
+#errors
+#output
+["StartTag", "div", {"id": "main", "class": "container"}, false]
+["EOF"]
+
+#data
+<br />
+#errors
+#output
+["StartTag", "br", {}, true]
+["EOF"]
+
+#data
+<input type="text" disabled>
+#errors
+#output
+["StartTag", "input", {"type": "text", "disabled": ""}, false]
+["EOF"]
+
+#data
+<P>
+#errors
+#output
+["StartTag", "p", {}, false]
+["EOF"]
+
+#data
+<img src="test.png" alt="test">
+#errors
+#output
+["StartTag", "img", {"src": "test.png", "alt": "test"}, false]
+["EOF"]
+
+#data
+</div>
+#errors
+#output
+["EndTag", "div"]
+["EOF"]
+
+#data
+<span data-value="hello world">
+#errors
+#output
+["StartTag", "span", {"data-value": "hello world"}, false]
+["EOF"]
+
+#data
+<a href='http://example.com'>
+#errors
+#output
+["StartTag", "a", {"href": "http://example.com"}, false]
+["EOF"]
+
+#data
+<div attr=value>
+#errors
+#output
+["StartTag", "div", {"attr": "value"}, false]
+["EOF"]
+
+#data
+<input checked>
+#errors
+#output
+["StartTag", "input", {"checked": ""}, false]
+["EOF"]
+
+#data
+<button disabled="">
+#errors
+#output
+["StartTag", "button", {"disabled": ""}, false]
+["EOF"]
+
+#data
+<div id="test" id="dup">
+#errors
+duplicate-attribute
+#output
+["StartTag", "div", {"id": "test"}, false]
+["EOF"]
+
+#data
+<script>
+#errors
+#output
+["StartTag", "script", {}, false]
+["EOF"]

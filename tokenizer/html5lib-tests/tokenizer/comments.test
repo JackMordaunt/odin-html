@@ -1,0 +1,85 @@
+#data
+<!-- simple comment -->
+#errors
+#output
+["Comment", " simple comment "]
+["EOF"]
+
+#data
+<!---->
+#errors
+#output
+["Comment", ""]
+["EOF"]
+
+#data
+<!-- comment with -- dashes -->
+#errors
+#output
+["Comment", " comment with -- dashes "]
+["EOF"]
+
+#data
+<!-- comment - single dash -->
+#errors
+#output
+["Comment", " comment - single dash "]
+["EOF"]
+
+#data
+<!--comment-->
+#errors
+#output
+["Comment", "comment"]
+["EOF"]
+
+#data
+<!-- comment with > bracket -->
+#errors
+#output
+["Comment", " comment with > bracket "]
+["EOF"]
+
+#data
+<!-- -->
+#errors
+#output
+["Comment", " "]
+["EOF"]
+
+#data
+<?bogus comment>
+#errors
+expected-closing-tag-but-got-eof
+#output
+["Comment", "bogus comment"]
+["EOF"]
+
+#data
+<!-->
+#errors
+#output
+["Comment", ""]
+["EOF"]
+
+#data
+<!-- comment
+with newline -->
+#errors
+#output
+["Comment", " comment\nwith newline "]
+["EOF"]
+
+#data
+<!-- comment with <tag> inside -->
+#errors
+#output
+["Comment", " comment with <tag> inside "]
+["EOF"]
+
+#data
+<!-- -- -->
+#errors
+#output
+["Comment", " -- "]
+["EOF"]

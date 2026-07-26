@@ -1,0 +1,127 @@
+#data
+&amp;
+#errors
+#output
+["Character", "&"]
+["EOF"]
+
+#data
+&lt;
+#errors
+#output
+["Character", "<"]
+["EOF"]
+
+#data
+&gt;
+#errors
+#output
+["Character", ">"]
+["EOF"]
+
+#data
+&quot;
+#errors
+#output
+["Character", "\""]
+["EOF"]
+
+#data
+&#65;
+#errors
+#output
+["Character", "A"]
+["EOF"]
+
+#data
+&#x41;
+#errors
+#output
+["Character", "A"]
+["EOF"]
+
+#data
+&#x61;
+#errors
+#output
+["Character", "a"]
+["EOF"]
+
+#data
+&nbsp;
+#errors
+#output
+["Character", "\u00A0"]
+["EOF"]
+
+#data
+&copy;
+#errors
+#output
+["Character", "©"]
+["EOF"]
+
+#data
+<div title="&lt;test&gt;">
+#errors
+#output
+["StartTag", "div", {"title": "<test>"}, false]
+["EOF"]
+
+#data
+<div data-value="&#65;B&#x43;">
+#errors
+#output
+["StartTag", "div", {"data-value": "ABC"}, false]
+["EOF"]
+
+#data
+&unknown;
+#errors
+#output
+["Character", "&unknown;"]
+["EOF"]
+
+#data
+&#;
+#errors
+#output
+["Character", "&#;"]
+["EOF"]
+
+#data
+&#x;
+#errors
+#output
+["Character", "&#x;"]
+["EOF"]
+
+#data
+&notin;
+#errors
+#output
+["Character", "∉"]
+["EOF"]
+
+#data
+&notit;
+#errors
+#output
+["Character", "&notit;"]
+["EOF"]
+
+#data
+text &amp; more
+#errors
+#output
+["Character", "text & more"]
+["EOF"]
+
+#data
+<p>&quot;quoted&quot;</p>
+#errors
+#output
+["StartTag", "p", {}, false]
+["Character", "\"quoted\""]
+["EndTag", "p"]
+["EOF"]
