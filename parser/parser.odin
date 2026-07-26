@@ -2,7 +2,7 @@ package parser
 
 /*
 	The parser builds an immutable, DOD-stored document tree from a token
-	stream produced by the lexer.
+	stream produced by the tokenizer.
 
 	Nodes are appended to a #soa[dynamic]Node arena and attributes to a flat
 	[dynamic]Attribute array. On return the arenas are frozen to slices.
@@ -12,15 +12,15 @@ package parser
 
 	Spec-awareness is limited to what improves real-world results:
 	  - void elements (br, img, ...) are treated as self-closing
-	  - raw-text elements (script, style, textarea, title) scan to their
-	    matching close tag without tokenizing the body
 	  - comments become Comment nodes
+	  - raw-text content-model switching (script, style, textarea, title)
+	    is handled by the tokenizer, which emits Character tokens for the
+	    raw body; the parser treats them like any other text
 */
 
-import "../lexer"
+import "../tokenizer"
 import "../tracer"
 import "base:runtime"
-import "core:log"
 import "core:strings"
 import "core:time"
 
@@ -68,10 +68,12 @@ parse :: proc(text: string, allocator := context.allocator) -> Document {
 	defer delete(b.tag_ids)
 	defer delete(b.class_map)
 
-	l: lexer.Lexer
+	l: tokenizer.Tokenizer
 	l.source = b.source
+	l.state = .Data
 
 	parse_document(&b, &l)
+	defer tokenizer.tokenizer_delete(&l)
 
 	freeze_start := timer_start()
 	soa_nodes := make(#soa[dynamic]Node, len(b.nodes), allocator)
@@ -125,17 +127,6 @@ is_void_element :: proc(name: string) -> bool {
 	return false
 }
 
-// Raw-text elements: their content is scanned verbatim to the matching
-// close tag, not tokenized as HTML.
-@(private = "file")
-is_raw_text_element :: proc(name: string) -> bool {
-	switch name {
-	case "script", "style", "textarea", "title":
-		return true
-	}
-	return false
-}
-
 
 @(private = "file")
 Builder :: struct {
@@ -150,8 +141,8 @@ Builder :: struct {
 	preamble:    string,
 	allocator:   runtime.Allocator,
 	alloc_ns:    i64, // alloc_node: node append + sibling/parent wiring + tag interning
-	attrs_ns:    i64, // parse_attributes: attribute scan + class interning
-	raw_text_ns: i64, // parse_raw_text_child: script/style/textarea/title body scan
+	attrs_ns:    i64, // set_attrs_from_token: attribute copy + class interning
+	raw_text_ns: i64, // (unused; raw-text scanning now lives in the tokenizer)
 	freeze_ns:   i64, // transpose AoS builder -> #soa[] for the final Document
 }
 
@@ -198,8 +189,12 @@ alloc_node :: proc(b: ^Builder, n: Node, parent: Node_Ref) -> Node_Ref {
 	node := n
 	if node.kind == .Element {
 		node.name_id = intern_tag(b, node.name)
+		// Share the interned name (owned by doc.names) instead of the
+		// token's clone; document_delete frees doc.names entries.
+		node.name = b.names[node.name_id]
 	} else {
 		node.name_id = NO_NAME_ID
+		node.name = ""
 	}
 	node.parent = parent
 	node.first_child = -1
@@ -227,101 +222,83 @@ alloc_node :: proc(b: ^Builder, n: Node, parent: Node_Ref) -> Node_Ref {
 }
 
 // parse_document creates the root html node and parses its children.
+// Leading Doctype and Character tokens (whitespace/text before the first
+// tag) are consumed as the document preamble.
 @(private = "file")
-parse_document :: proc(b: ^Builder, l: ^lexer.Lexer) {
-	b.preamble = parse_preamble(l)
+parse_document :: proc(b: ^Builder, l: ^tokenizer.Tokenizer) {
+	first, has_first := parse_preamble(b, l)
 
 	// Root is always <html>.
 	root_idx := alloc_node(b, Node{kind = .Element, name = "html"}, -1)
 
-	// If the first token is an explicit <html>, consume its open tag so we
-	// don't nest it under the synthetic root.
-	if t, ok := lexer.peek_token(l); ok && lexer.token_kind(t) == .Open_Tag_Start {
-		if lexer.token_lookup(t, l.source) == "html" {
-			lexer.next(l) // consume Open_Tag_Start
-			parse_attributes(b, l, root_idx)
+	if !has_first {
+		return
+	}
+	defer tokenizer.token_delete(&first)
+
+	// If the first structural token is an explicit <html>, consume it as
+	// the root so we don't nest it under the synthetic root.
+	if first.kind == .Start_Tag && first.name == "html" {
+		if len(first.attrs) > 0 {
+			set_attrs_from_token(b, root_idx, first.attrs)
 		}
+		if is_void_element("html") || first.self_closing {
+			return
+		}
+		parse_children(b, l, root_idx)
+		return
 	}
 
+	// Otherwise, treat the first token as the first child of the synthetic
+	// root and continue parsing siblings.
+	if dispatch_token(b, l, root_idx, &first) {
+		return
+	}
 	parse_children(b, l, root_idx)
 }
 
-// parse_preamble consumes any leading text/doctype before the first tag.
+// parse_preamble consumes any leading Doctype and Character tokens before
+// the first structural token (Start_Tag, End_Tag, or Comment). It records
+// the last such token's text/name as the document preamble and returns the
+// first structural token (or ok=false at EOF).
 @(private = "file")
-parse_preamble :: proc(l: ^lexer.Lexer) -> (s: string) {
+parse_preamble :: proc(b: ^Builder, l: ^tokenizer.Tokenizer) -> (tok: tokenizer.Token, ok: bool) {
 	for {
-		t, ok := lexer.peek_token(l)
-		if !ok {
-			break
+		token, got := tokenizer.next(l)
+		if !got {
+			return {}, false
 		}
-		if lexer.token_kind(t) == .Open_Tag_Start {
-			break
+		switch token.kind {
+		case .Character:
+			b.preamble = strings.clone(token.text, b.allocator) or_else ""
+			tokenizer.token_delete(&token)
+			continue
+		case .Doctype:
+			b.preamble = strings.clone(token.name, b.allocator) or_else ""
+			tokenizer.token_delete(&token)
+			continue
+		case .Start_Tag, .End_Tag, .Comment, .EOF:
+			return token, true
 		}
-		s = l.source[0:t.end + 1]
-		lexer.next(l)
 	}
-	return
 }
 
-// parse_attributes parses attributes into the node at `parent_idx` until Tag_End
-// or Self_Closing_Tag_End. Returns true if the tag was self-closing.
+// set_attrs_from_token copies the attributes carried by a Start_Tag token
+// into the builder's attribute arena and wires them onto the node. The
+// tokenizer already deduplicates attributes (first occurrence wins), so no
+// duplicate check is needed here.
 @(private = "file")
-parse_attributes :: proc(
-	b: ^Builder,
-	l: ^lexer.Lexer,
-	parent_idx: Node_Ref,
-) -> (
-	self_closing: bool,
-) {
+set_attrs_from_token :: proc(b: ^Builder, node_idx: Node_Ref, attrs: []tokenizer.Attribute) {
 	attrs_start_time := timer_start()
 	defer timer_add(&b.attrs_ns, attrs_start_time)
 
-	attrs_start := len(b.attrs)
-
-	for token in lexer.next(l) {
-		#partial switch lexer.token_kind(token) {
-		case .Tag_End:
-			set_attrs(b, parent_idx, attrs_start)
-			return false
-		case .Self_Closing_Tag_End:
-			set_attrs(b, parent_idx, attrs_start)
-			return true
-		case .Raw_Text:
-			source := lexer.token_lookup(token, l.source)
-			for field in strings.fields_iterator(&source) {
-				append(&b.attrs, Attribute{name = field})
-			}
-		case .Assign:
-			t, ok := lexer.next(l)
-			if !ok {
-				set_attrs(b, parent_idx, attrs_start)
-				return false
-			}
-			#partial switch lexer.token_kind(t) {
-			case .Double_Quote_String_Literal, .Single_Quote_String_Literal:
-				if len(b.attrs) == 0 || len(b.attrs) <= attrs_start {
-					log.errorf(
-						"skipping unexpected string literal (missing applicable attribute): %q",
-						lexer.token_lookup(t, l.source),
-					)
-					continue
-				}
-				// Strip the surrounding quotes.
-				val := lexer.token_lookup(t, l.source)
-				if len(val) >= 2 {
-					val = val[1:len(val) - 1]
-				}
-				b.attrs[len(b.attrs) - 1].value = val
-			case:
-				log.errorf("expecting string literal after assign")
-				continue
-			}
-		}
+	attrs_start := Attribute_Ref(len(b.attrs))
+	for i in 0 ..< len(attrs) {
+		name := strings.clone(attrs[i].name, b.allocator) or_else ""
+		value := strings.clone(attrs[i].value, b.allocator) or_else ""
+		append(&b.attrs, Attribute{name = name, value = value})
 	}
-
-	// EOF inside a tag: finalize what was collected.
-	set_attrs(b, parent_idx, attrs_start)
-	return false
+	set_attrs(b, node_idx, attrs_start)
 }
 
 // set_attrs records the attribute offset/count on the node and interns the
@@ -343,7 +320,7 @@ set_attrs :: proc(b: ^Builder, parent_idx: Node_Ref, attrs_start: Attribute_Ref)
 
 // intern_classes splits a class attribute value on whitespace and records
 // the run of interned ids on the node. Class names are case-sensitive and
-// stored as slices of the document source — no copies.
+// stored as slices of the attribute value string — no copies.
 @(private = "file")
 intern_classes :: proc(b: ^Builder, node_idx: Node_Ref, value: string) {
 	start := len(b.class_ids)
@@ -364,192 +341,99 @@ intern_classes :: proc(b: ^Builder, node_idx: Node_Ref, value: string) {
 	}
 }
 
-// parse_children parses nodes into `parent_idx` until EOF or Close_Tag_Start.
+// dispatch_token processes a single token as a child of `parent_idx`.
+// Returns true if the token closes the current scope (an End_Tag), which
+// signals parse_children to return.
+//
+// Takes a pointer so it can nullify fields whose ownership transfers to
+// the Document (Start_Tag name/attrs), preventing token_delete from
+// double-freeing them. Character/Comment/Doctype text is always cloned
+// into the builder's allocator so token_delete can unconditionally free
+// the token's copy.
 @(private = "file")
-parse_children :: proc(b: ^Builder, l: ^lexer.Lexer, parent_idx: Node_Ref) {
-	for token in lexer.next(l) {
-		#partial switch lexer.token_kind(token) {
-		case .Raw_Text:
-			text := lexer.token_lookup(token, l.source)
+dispatch_token :: proc(
+	b: ^Builder,
+	l: ^tokenizer.Tokenizer,
+	parent_idx: Node_Ref,
+	token: ^tokenizer.Token,
+) -> (stop: bool) {
+	switch token.kind {
+	case .Character:
+		if len(token.text) == 0 {
+			return false
+		}
+		// Clone the text: it may be a source slice (zero-copy, freed by
+		// document_delete via doc.source) or an owned clone (freed by
+		// token_delete). Either way, the Document needs its own copy so
+		// that document_delete can unconditionally free Node.text.
+		text := strings.clone(token.text, b.allocator) or_else ""
+		// Merge consecutive Character tokens into the last text node so
+		// that adjacent text runs (e.g. "a" + "<" + "b") coalesce into a
+		// single Text node.
+		last := b.nodes[parent_idx].last_child
+		if last >= 0 && b.nodes[last].kind == .Text {
+			b.nodes[last].text = concat_text(b, b.nodes[last].text, text)
+		} else {
 			alloc_node(b, Node{kind = .Text, text = text}, parent_idx)
+		}
+	case .Start_Tag:
+		name := token.name
+		token.name = "" // ownership stays with the token; alloc_node uses interned name
+		elem_idx := alloc_node(b, Node{kind = .Element, name = name}, parent_idx)
+		if len(token.attrs) > 0 {
+			set_attrs_from_token(b, elem_idx, token.attrs)
+		}
+		// Void elements and self-closing tags have no children.
+		if is_void_element(name) || token.self_closing {
+			return false
+		}
+		// Content-model switching (RCDATA/RAWTEXT/Script_Data) is handled
+		// by the tokenizer; the parser just continues parsing children.
+		parse_children(b, l, elem_idx)
+	case .End_Tag:
+		// Close tag — close the current scope.
+		return true
+	case .Comment:
+		text := strings.clone(token.text, b.allocator) or_else ""
+		alloc_node(b, Node{kind = .Comment, text = text}, parent_idx)
+	case .Doctype:
+		text := strings.clone(token.name, b.allocator) or_else ""
+		alloc_node(b, Node{kind = .Doctype, text = text}, parent_idx)
+	case .EOF:
+		return true
+	}
+	return false
+}
 
-		case .Comment_Start:
-			// Consume comment body until Comment_End.
-			body := parse_comment_body(b, l)
-			alloc_node(b, Node{kind = .Comment, text = body}, parent_idx)
-
-		case .Doctype:
-			// Doctype is recorded as a child node.
-			alloc_node(
-				b,
-				Node{kind = .Doctype, text = lexer.token_lookup(token, l.source)},
-				parent_idx,
-			)
-
-		case .Open_Tag_Start:
-			name := lexer.token_lookup(token, l.source)
-
-			// Explicit </html> or close of parent: the close tag will be handled below.
-			// Create the element node.
-			elem_idx := alloc_node(b, Node{kind = .Element, name = name}, parent_idx)
-
-			// Parse attributes (consumes through Tag_End or Self_Closing_Tag_End).
-			self_closing := parse_attributes(b, l, elem_idx)
-
-			// Void elements and self-closing tags have no children.
-			if is_void_element(name) || self_closing {
-				continue
-			}
-
-			// Raw-text elements: scan verbatim to matching close tag.
-			if is_raw_text_element(name) {
-				parse_raw_text_child(b, l, elem_idx, name)
-				continue
-			}
-
-			// Recurse into children.
-			parse_children(b, l, elem_idx)
-
-		case .Close_Tag_Start:
-			if _, ok := lexer.expect(l, .Tag_End); !ok {
-				log.errorf("expected tag end after close tag identifier")
-			}
+// parse_children parses nodes into `parent_idx` until EOF or an End_Tag.
+// The End_Tag closes this scope (dispatch_token returns true); the tag
+// name is not matched against the opener — the tokenizer's content-model
+// switching ensures raw-text end tags are emitted at the right time, and
+// for normal elements any close tag simply pops one level.
+@(private = "file")
+parse_children :: proc(b: ^Builder, l: ^tokenizer.Tokenizer, parent_idx: Node_Ref) {
+	for {
+		token, ok := tokenizer.next(l)
+		if !ok {
+			break
+		}
+		stop := dispatch_token(b, l, parent_idx, &token)
+		tokenizer.token_delete(&token)
+		if stop {
 			return
-
-		case .Tag_End, .Self_Closing_Tag_End:
-		// Stray tag-end tokens outside attributes; ignore.
-		case:
-			log.errorf("unexpected token while parsing children: %v", token)
 		}
 	}
 }
 
-// parse_comment_body consumes tokens until Comment_End, returning the body text.
+// concat_text allocates a new string holding the concatenation of `a` and
+// `c`, then frees both inputs (they are owned clones allocated by
+// b.allocator). Used to merge adjacent Character tokens into a single Text
+// node; the result is owned by the builder's allocator.
 @(private = "file")
-parse_comment_body :: proc(b: ^Builder, l: ^lexer.Lexer) -> string {
-	parts: [dynamic]string
-	defer delete(parts)
-
-	for token in lexer.next(l) {
-		#partial switch lexer.token_kind(token) {
-		case .Comment_End:
-			if len(parts) == 0 {
-				return ""
-			}
-			if len(parts) == 1 {
-				return parts[0]
-			}
-			return strings.join(parts[:], "")
-		case .Raw_Text:
-			append(&parts, lexer.token_lookup(token, l.source))
-		}
-	}
-
-	// EOF without Comment_End; return whatever we collected.
-	if len(parts) == 0 {
-		return ""
-	}
-	if len(parts) == 1 {
-		return parts[0]
-	}
-	return strings.join(parts[:], "")
-}
-
-// parse_raw_text_child scans the source from the current cursor for the
-// matching close tag </name>, creating a single Text child.
-@(private = "file")
-parse_raw_text_child :: proc(b: ^Builder, l: ^lexer.Lexer, parent_idx: Node_Ref, name: string) {
-	raw_text_start := timer_start()
-	defer timer_add(&b.raw_text_ns, raw_text_start)
-
-	// The lexer cursor is positioned right after the open tag's Tag_End.
-	// We scan the raw source for </name>.
-	src := l.source
-	start := l.cursor
-
-	// Search case-insensitively for </name.
-	idx := find_close_tag(src, int(start), name)
-	if idx < 0 {
-		// No close tag found; consume rest as text.
-		text := src[start:]
-		if len(text) > 0 {
-			alloc_node(b, Node{kind = .Text, text = text}, parent_idx)
-		}
-		// Advance lexer to EOF.
-		l.cursor = u32(len(src))
-		return
-	}
-
-	text := src[start:idx]
-	if len(text) > 0 {
-		alloc_node(b, Node{kind = .Text, text = text}, parent_idx)
-	}
-
-	// Advance the lexer cursor past </name> and the closing >.
-	// idx points at '<' of </name>.
-	close_end := idx + 2 + len(name)
-	// Skip optional whitespace.
-	for close_end < len(src) &&
-	    (src[close_end] == ' ' ||
-			    src[close_end] == '\t' ||
-			    src[close_end] == '\n' ||
-			    src[close_end] == '\r') {
-		close_end += 1
-	}
-	if close_end < len(src) && src[close_end] == '>' {
-		close_end += 1
-	}
-	l.cursor = u32(close_end)
-}
-
-// find_close_tag searches src from `from` for a case-insensitive </name>
-// followed by optional whitespace and '>'. Returns the index of '<' or -1.
-@(private = "file")
-find_close_tag :: proc(src: string, from: int, name: string) -> int {
-	n := len(src)
-	name_len := len(name)
-	i := from
-	for i + 2 + name_len <= n {
-		// Hop straight to the next '<' (index_byte is SIMD in core).
-		rel := strings.index_byte(src[i:], '<')
-		if rel < 0 {
-			return -1
-		}
-		i += rel
-		if i + 2 + name_len > n {
-			return -1
-		}
-		if src[i + 1] == '/' {
-			// Check name (case-insensitive).
-			match := true
-			for k in 0 ..< name_len {
-				if to_lower(src[i + 2 + k]) != to_lower(name[k]) {
-					match = false
-					break
-				}
-			}
-			if match {
-				// Must be followed by whitespace or '>'.
-				after := i + 2 + name_len
-				if after < n &&
-				   (src[after] == '>' ||
-						   src[after] == ' ' ||
-						   src[after] == '\t' ||
-						   src[after] == '\n' ||
-						   src[after] == '\r') {
-					return i
-				}
-			}
-		}
-		i += 1
-	}
-	return -1
-}
-
-@(private = "file")
-to_lower :: proc(b: byte) -> byte {
-	if b >= 'A' && b <= 'Z' {
-		return b + 32
-	}
-	return b
+concat_text :: proc(b: ^Builder, a: string, c: string) -> string {
+	parts := [2]string{a, c}
+	result := strings.concatenate(parts[:], b.allocator) or_else ""
+	delete(a)
+	delete(c)
+	return result
 }

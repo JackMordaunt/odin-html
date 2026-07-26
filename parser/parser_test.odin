@@ -442,3 +442,78 @@ test_parse_node_children :: proc(t: ^testing.T) {
 	}
 	testing.expect_value(t, count, 2)
 }
+
+// --- new tests for tokenizer-driven behaviors --------------------------
+
+@(test)
+test_parse_unquoted_attribute :: proc(t: ^testing.T) {
+	text := `<input width=100>`
+	want := []Expected{
+		{kind = .Element, name = "html"},
+		{
+			kind = .Element, name = "input",
+			attrs = {
+				{name = "width", value = "100"},
+			},
+		},
+	}
+	defer free_all()
+
+	doc := parse(text)
+	defer document_delete(&doc)
+	assert_dfs(t, &doc, want)
+}
+
+@(test)
+test_parse_duplicate_attributes :: proc(t: ^testing.T) {
+	// The tokenizer drops duplicate attributes (first occurrence wins).
+	text := `<a x=1 x=2>`
+	want := []Expected{
+		{kind = .Element, name = "html"},
+		{
+			kind = .Element, name = "a",
+			attrs = {
+				{name = "x", value = "1"},
+			},
+		},
+	}
+	defer free_all()
+
+	doc := parse(text)
+	defer document_delete(&doc)
+	assert_dfs(t, &doc, want)
+}
+
+@(test)
+test_parse_entity_in_text :: proc(t: ^testing.T) {
+	// The tokenizer decodes named entities; &amp; becomes &.
+	text := "<p>&amp;</p>"
+	want := []Expected{
+		{kind = .Element, name = "html"},
+		{kind = .Element, name = "p"},
+		{kind = .Text, text = "&"},
+	}
+	defer free_all()
+
+	doc := parse(text)
+	defer document_delete(&doc)
+	assert_dfs(t, &doc, want)
+}
+
+@(test)
+test_parse_script_data_escape :: proc(t: ^testing.T) {
+	// The tokenizer's script-data states handle the <!--<script></script>-->
+	// escape mechanism: the entire body is emitted as a single Character
+	// token whose text is the raw script content.
+	text := "<script><!--<script></script>--></script>"
+	want := []Expected{
+		{kind = .Element, name = "html"},
+		{kind = .Element, name = "script"},
+		{kind = .Text, text = "<!--<script></script>-->"},
+	}
+	defer free_all()
+
+	doc := parse(text)
+	defer document_delete(&doc)
+	assert_dfs(t, &doc, want)
+}
