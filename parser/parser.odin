@@ -54,10 +54,15 @@ parse :: proc(text: string, allocator := context.allocator) -> Document {
 
 	b: Builder
 	b.allocator = allocator
-	b.nodes = make(#soa[dynamic]Node, 0, 64, allocator)
-	b.attrs = make([dynamic]Attribute, 0, 16, allocator)
+
+	n := len(text)
+	est_nodes := max(n / 30, 64)
+	est_attrs := max(n / 35, 16)
+	est_class_ids := max(n / 42, 32)
+	b.nodes = make([dynamic]Node, 0, est_nodes, allocator)
+	b.attrs = make([dynamic]Attribute, 0, est_attrs, allocator)
 	b.names = make([dynamic]string, 0, 32, allocator)
-	b.class_ids = make([dynamic]u32, 0, 32, allocator)
+	b.class_ids = make([dynamic]u32, 0, est_class_ids, allocator)
 	b.class_names = make([dynamic]string, 0, 32, allocator)
 	b.source = strings.clone(text, allocator) or_else ""
 	defer delete(b.tag_ids)
@@ -68,9 +73,17 @@ parse :: proc(text: string, allocator := context.allocator) -> Document {
 
 	parse_document(&b, &l)
 
+	freeze_start := timer_start()
+	soa_nodes := make(#soa[dynamic]Node, len(b.nodes), allocator)
+	for i in 0 ..< len(b.nodes) {
+		soa_nodes[i] = b.nodes[i]
+	}
+	delete(b.nodes)
+	timer_add(&b.freeze_ns, freeze_start)
+
 	doc: Document
 	doc.source = b.source
-	doc.nodes = b.nodes[:]
+	doc.nodes = soa_nodes[:]
 	doc.attrs = b.attrs[:]
 	doc.names = b.names[:]
 	doc.class_ids = b.class_ids[:]
@@ -126,7 +139,7 @@ is_raw_text_element :: proc(name: string) -> bool {
 
 @(private = "file")
 Builder :: struct {
-	nodes:       #soa[dynamic]Node,
+	nodes:       [dynamic]Node, // AoS during build; transposed to #soa[] at freeze
 	attrs:       [dynamic]Attribute,
 	names:       [dynamic]string, // interned lowercase tag names; becomes Document.names
 	tag_ids:     map[string]u32, // canonical name -> id; parse-time only
@@ -200,15 +213,15 @@ alloc_node :: proc(b: ^Builder, n: Node, parent: Node_Ref) -> Node_Ref {
 
 	// Wire sibling / child links on the parent.
 	if parent >= 0 {
-		if b.nodes.first_child[parent] == -1 {
-			b.nodes.first_child[parent] = idx
+		if b.nodes[parent].first_child == -1 {
+			b.nodes[parent].first_child = idx
 		} else {
-			prev := b.nodes.last_child[parent]
-			b.nodes.next_sibling[prev] = idx
-			b.nodes.prev_sibling[idx] = prev
+			prev := b.nodes[parent].last_child
+			b.nodes[prev].next_sibling = idx
+			b.nodes[idx].prev_sibling = prev
 		}
-		b.nodes.last_child[parent] = idx
-		b.nodes.child_count[parent] += 1
+		b.nodes[parent].last_child = idx
+		b.nodes[parent].child_count += 1
 	}
 	return idx
 }
@@ -317,8 +330,8 @@ parse_attributes :: proc(
 set_attrs :: proc(b: ^Builder, parent_idx: Node_Ref, attrs_start: Attribute_Ref) {
 	count := len(b.attrs) - attrs_start
 	if count > 0 {
-		b.nodes.attrs_offset[parent_idx] = attrs_start
-		b.nodes.attrs_count[parent_idx] = u16(count)
+		b.nodes[parent_idx].attrs_offset = attrs_start
+		b.nodes[parent_idx].attrs_count = u16(count)
 	}
 	for k in attrs_start ..< len(b.attrs) {
 		if b.attrs[k].name == "class" {
@@ -346,8 +359,8 @@ intern_classes :: proc(b: ^Builder, node_idx: Node_Ref, value: string) {
 	}
 	count := len(b.class_ids) - start
 	if count > 0 {
-		b.nodes.class_offset[node_idx] = start
-		b.nodes.class_count[node_idx] = u16(count)
+		b.nodes[node_idx].class_offset = start
+		b.nodes[node_idx].class_count = u16(count)
 	}
 }
 
@@ -367,7 +380,11 @@ parse_children :: proc(b: ^Builder, l: ^lexer.Lexer, parent_idx: Node_Ref) {
 
 		case .Doctype:
 			// Doctype is recorded as a child node.
-			alloc_node(b, Node{kind = .Doctype, text = lexer.token_lookup(token, l.source)}, parent_idx)
+			alloc_node(
+				b,
+				Node{kind = .Doctype, text = lexer.token_lookup(token, l.source)},
+				parent_idx,
+			)
 
 		case .Open_Tag_Start:
 			name := lexer.token_lookup(token, l.source)
