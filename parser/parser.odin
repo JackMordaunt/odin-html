@@ -18,12 +18,40 @@ package parser
 */
 
 import "../lexer"
+import "../tracer"
 import "base:runtime"
 import "core:log"
 import "core:strings"
+import "core:time"
+
+@(private = "file")
+timer_start :: #force_inline proc() -> (t: time.Tick) {
+	when tracer.TRACY_ENABLE {
+		t = time.tick_now()
+	}
+	return
+}
+
+@(private = "file")
+timer_add :: #force_inline proc(acc: ^i64, start: time.Tick) {
+	when tracer.TRACY_ENABLE {
+		acc^ += i64(time.tick_since(start))
+	}
+}
+
+@(private = "file")
+timer_elapsed :: #force_inline proc(start: time.Tick) -> (ns: i64) {
+	when tracer.TRACY_ENABLE {
+		ns = i64(time.tick_since(start))
+	}
+	return
+}
 
 // parse tokenizes and parses `text` into an immutable Document.
 parse :: proc(text: string, allocator := context.allocator) -> Document {
+	ctx := tracer.zone_scoped("parser.parse")
+	parse_start := timer_start()
+
 	b: Builder
 	b.allocator = allocator
 	b.nodes = make(#soa[dynamic]Node, 0, 64, allocator)
@@ -48,6 +76,16 @@ parse :: proc(text: string, allocator := context.allocator) -> Document {
 	doc.class_ids = b.class_ids[:]
 	doc.class_names = b.class_names[:]
 	doc.preamble = b.preamble
+	tracer.zone_value(ctx, u64(len(doc.nodes)))
+
+	total_ns := timer_elapsed(parse_start)
+	other_ns := total_ns - b.alloc_ns - b.attrs_ns - b.raw_text_ns - b.freeze_ns
+	tracer.plot_int("parse.alloc_ns", b.alloc_ns)
+	tracer.plot_int("parse.attrs_ns", b.attrs_ns)
+	tracer.plot_int("parse.raw_text_ns", b.raw_text_ns)
+	tracer.plot_int("parse.freeze_ns", b.freeze_ns)
+	tracer.plot_int("parse.other_ns (lexing + recursion)", other_ns)
+
 	return doc
 }
 
@@ -98,6 +136,10 @@ Builder :: struct {
 	source:      string,
 	preamble:    string,
 	allocator:   runtime.Allocator,
+	alloc_ns:    i64, // alloc_node: node append + sibling/parent wiring + tag interning
+	attrs_ns:    i64, // parse_attributes: attribute scan + class interning
+	raw_text_ns: i64, // parse_raw_text_child: script/style/textarea/title body scan
+	freeze_ns:   i64, // transpose AoS builder -> #soa[] for the final Document
 }
 
 // intern_tag returns the id for a tag name, case-normalized to lowercase.
@@ -137,6 +179,9 @@ intern_tag :: proc(b: ^Builder, name: string) -> u32 {
 // alloc_node appends a node and returns its index, then wires parent links.
 @(private = "file")
 alloc_node :: proc(b: ^Builder, n: Node, parent: Node_Ref) -> Node_Ref {
+	alloc_start := timer_start()
+	defer timer_add(&b.alloc_ns, alloc_start)
+
 	node := n
 	if node.kind == .Element {
 		node.name_id = intern_tag(b, node.name)
@@ -208,7 +253,16 @@ parse_preamble :: proc(l: ^lexer.Lexer) -> (s: string) {
 // parse_attributes parses attributes into the node at `parent_idx` until Tag_End
 // or Self_Closing_Tag_End. Returns true if the tag was self-closing.
 @(private = "file")
-parse_attributes :: proc(b: ^Builder, l: ^lexer.Lexer, parent_idx: Node_Ref) -> (self_closing: bool) {
+parse_attributes :: proc(
+	b: ^Builder,
+	l: ^lexer.Lexer,
+	parent_idx: Node_Ref,
+) -> (
+	self_closing: bool,
+) {
+	attrs_start_time := timer_start()
+	defer timer_add(&b.attrs_ns, attrs_start_time)
+
 	attrs_start := len(b.attrs)
 
 	for token in lexer.next(l) {
@@ -388,6 +442,9 @@ parse_comment_body :: proc(b: ^Builder, l: ^lexer.Lexer) -> string {
 // matching close tag </name>, creating a single Text child.
 @(private = "file")
 parse_raw_text_child :: proc(b: ^Builder, l: ^lexer.Lexer, parent_idx: Node_Ref, name: string) {
+	raw_text_start := timer_start()
+	defer timer_add(&b.raw_text_ns, raw_text_start)
+
 	// The lexer cursor is positioned right after the open tag's Tag_End.
 	// We scan the raw source for </name>.
 	src := l.source
