@@ -12,6 +12,7 @@ package html
 */
 
 import "../parser"
+import "../tracer"
 import "core:strings"
 
 // Match_Mode controls how name-bearing simple selectors (tag, class, id,
@@ -36,6 +37,9 @@ query :: proc(
 	mode := Match_Mode.Exact,
 	allocator := context.allocator,
 ) -> []Node_Ref {
+	ctx := tracer.zone_scoped("html.query")
+	tracer.zone_text(ctx, selector)
+
 	it, ok := query_iter(doc, selector, mode)
 	if !ok {
 		return nil
@@ -46,6 +50,7 @@ query :: proc(
 	for ref in query_iter_next(&it) {
 		append(&out, ref)
 	}
+	tracer.zone_value(ctx, u64(len(out)))
 
 	if len(out) == 0 {
 		delete(out)
@@ -61,13 +66,19 @@ first :: proc(
 	selector: string,
 	mode := Match_Mode.Exact,
 ) -> (ref: Node_Ref, ok: bool) {
+	ctx := tracer.zone_scoped("html.first")
+	tracer.zone_text(ctx, selector)
+
 	it, it_ok := query_iter(doc, selector, mode)
 	if !it_ok {
 		return -1, false
 	}
 	defer query_iter_delete(&it)
-	return query_iter_next(&it)
 
+	ref, ok = query_iter_next(&it)
+	tracer.zone_value(ctx, u64(1) if ok else u64(0))
+	return
+}
 
 // Fast_Kind identifies which single-simple fast path the iterator
 // uses, avoiding the general matcher dispatch (matches_selector →
@@ -101,6 +112,9 @@ query_iter :: proc(
 	selector: string,
 	mode := Match_Mode.Exact,
 ) -> (it: Query_Iterator, ok: bool) {
+	ctx := tracer.zone_scoped("html.query_iter")
+	tracer.zone_text(ctx, selector)
+
 	sel, sel_ok := selector_compile(selector)
 	if !sel_ok {
 		// Park the cursor at the end so iteration terminates immediately.
@@ -140,6 +154,8 @@ query_iter :: proc(
 			}
 		}
 	}
+	// Marks whether this query hit a fast path (1) or the general matcher (0).
+	tracer.zone_value(ctx, u64(1) if it.fast_kind != .None else u64(0))
 	return it, true
 }
 
@@ -169,6 +185,8 @@ single_simple :: proc(sel: Selector) -> (s: Simple, ok: bool) {
 // carries — the simple then matches nothing.
 @(private = "file")
 resolve_ids :: proc(doc: ^Document, sel: ^Selector) {
+	tracer.zone_scoped("html.resolve_ids")
+
 	for &cx in sel.complexes {
 		for &compound in cx.compounds {
 			for &s in compound.simples {

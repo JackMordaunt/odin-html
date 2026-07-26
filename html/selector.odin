@@ -13,6 +13,7 @@ package html
 */
 
 import "../parser"
+import "../tracer"
 
 @(private)
 Combinator :: enum u8 {
@@ -79,6 +80,12 @@ Selector_Parser :: struct {
 // The Selector's strings slice `src`; free it with selector_delete.
 @(private)
 selector_compile :: proc(src: string) -> (sel: Selector, ok: bool) {
+	ctx := tracer.zone_scoped("html.selector_compile")
+	// Called on every keystroke in interactive mode — attaching the actual
+	// selector text makes it possible to spot which query was slow to
+	// compile without cross-referencing timeline position.
+	tracer.zone_text(ctx, src)
+
 	p := Selector_Parser {
 		src = src,
 	}
