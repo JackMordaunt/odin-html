@@ -216,17 +216,39 @@ node_has_attr :: proc(doc: ^Document, ref: Node_Ref, name: string) -> bool {
 }
 
 // document_delete frees the arena, attribute array, name table, and owned
-// source.
+// source. Node.text and Attribute name/value strings are owned clones
+// (allocated by the parser from b.allocator); they are freed individually.
+// Node.name for Elements shares the interned name in doc.names (freed
+// below); for non-Elements it is empty.
 document_delete :: proc(doc: ^Document) {
+	// Free owned Node.text strings (Text/Comment/Doctype nodes).
+	for i in 0 ..< len(doc.nodes) {
+		if doc.nodes.text[i] != "" {
+			delete(doc.nodes.text[i])
+		}
+	}
+	// Free owned Attribute name/value strings.
+	for i in 0 ..< len(doc.attrs) {
+		if doc.attrs[i].name != "" {
+			delete(doc.attrs[i].name)
+		}
+		if doc.attrs[i].value != "" {
+			delete(doc.attrs[i].value)
+		}
+	}
 	delete(doc.nodes)
 	delete(doc.attrs)
+	// class_names entries slice the attribute values freed above; the
+	// array itself is freed here. Do not access entries after this.
+	delete(doc.class_names)
+	delete(doc.class_ids)
 	for name in doc.names {
 		delete(name)
 	}
 	delete(doc.names)
-	// class_names entries slice doc.source; only the slice itself is owned.
-	delete(doc.class_names)
-	delete(doc.class_ids)
+	if doc.preamble != "" {
+		delete(doc.preamble)
+	}
 	delete(doc.source)
 	doc.nodes = nil
 	doc.attrs = nil
