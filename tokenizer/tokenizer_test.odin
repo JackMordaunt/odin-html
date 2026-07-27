@@ -147,7 +147,6 @@ check_tokens :: proc(t: ^testing.T, source: string, want: []string, loc := #call
 		token, ok := next(&tok)
 		if !ok do break
 		append(&got, token_to_string(token))
-		token_delete(&token)
 	}
 	tokenizer_delete(&tok)
 

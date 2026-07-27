@@ -171,7 +171,6 @@ run_case :: proc(t: ^testing.T, path: string, idx: int, c: Case, loc := #caller_
 		token, ok := next(&tok)
 		if !ok do break
 		append(&got, token_to_string(token))
-		token_delete(&token)
 	}
 	tokenizer_delete(&tok)
 
