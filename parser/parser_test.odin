@@ -47,7 +47,7 @@ assert_dfs :: proc(t: ^testing.T, doc: ^Document, want: []Expected) {
 
 		testing.expect_value(t, k, w.kind)
 		if k == .Element {
-			testing.expect_value(t, doc.nodes.name[node_idx], w.name)
+			testing.expect_value(t, node_name(doc, node_idx), w.name)
 		} else {
 			testing.expect_value(t, doc.nodes.text[node_idx], w.text)
 		}
@@ -316,14 +316,14 @@ test_parse_sibling_links :: proc(t: ^testing.T) {
 	ul_idx := doc.nodes.first_child[0]
 
 	first := doc.nodes.first_child[ul_idx]
-	testing.expect_value(t, doc.nodes.name[first], "li")
+	testing.expect_value(t, node_name(&doc, first), "li")
 
 	second := doc.nodes.next_sibling[first]
-	testing.expect_value(t, doc.nodes.name[second], "li")
+	testing.expect_value(t, node_name(&doc, second), "li")
 	testing.expect_value(t, doc.nodes.prev_sibling[second], first)
 
 	third := doc.nodes.next_sibling[second]
-	testing.expect_value(t, doc.nodes.name[third], "li")
+	testing.expect_value(t, node_name(&doc, third), "li")
 	testing.expect_value(t, doc.nodes.prev_sibling[third], second)
 	testing.expect_value(t, doc.nodes.next_sibling[third], -1)
 	testing.expect_value(t, doc.nodes.last_child[ul_idx], third)
@@ -438,7 +438,7 @@ test_parse_node_children :: proc(t: ^testing.T) {
 	count := 0
 	for child in next(&it) {
 		count += 1
-		testing.expect_value(t, doc.nodes.name[child], "li")
+		testing.expect_value(t, node_name(&doc, child), "li")
 	}
 	testing.expect_value(t, count, 2)
 }
@@ -510,6 +510,90 @@ test_parse_script_data_escape :: proc(t: ^testing.T) {
 		{kind = .Element, name = "html"},
 		{kind = .Element, name = "script"},
 		{kind = .Text, text = "<!--<script></script>-->"},
+	}
+	defer free_all()
+
+	doc := parse(text)
+	defer document_delete(&doc)
+	assert_dfs(t, &doc, want)
+}
+
+// --- end-tag matching -------------------------------------------------------
+
+@(test)
+test_parse_stray_end_tag_ignored :: proc(t: ^testing.T) {
+	// </span> closes nothing, so it is a parse error and dropped. Popping a
+	// level for it would push the trailing content out of <div> and, in a
+	// real document, eventually pop the root and discard the remainder.
+	text := "<div>a</span>b</div><p>c</p>"
+	want := []Expected{
+		{kind = .Element, name = "html"},
+		{kind = .Element, name = "div"},
+		{kind = .Text, text = "ab"},
+		{kind = .Element, name = "p"},
+		{kind = .Text, text = "c"},
+	}
+	defer free_all()
+
+	doc := parse(text)
+	defer document_delete(&doc)
+	assert_dfs(t, &doc, want)
+}
+
+@(test)
+test_parse_end_tag_closes_through :: proc(t: ^testing.T) {
+	// </b> matches an ancestor, so it closes <i> on the way out; the now
+	// unmatched </i> is dropped and "y" lands beside <b>.
+	text := "<b><i>x</b></i>y"
+	want := []Expected{
+		{kind = .Element, name = "html"},
+		{kind = .Element, name = "b"},
+		{kind = .Element, name = "i"},
+		{kind = .Text, text = "x"},
+		{kind = .Text, text = "y"},
+	}
+	defer free_all()
+
+	doc := parse(text)
+	defer document_delete(&doc)
+	assert_dfs(t, &doc, want)
+}
+
+@(test)
+test_parse_content_after_html_end_tag :: proc(t: ^testing.T) {
+	// The root is never on the open-element stack, so </html> cannot close it
+	// and everything after it is still parsed.
+	text :=
+		"<html><body><p>one</p></body></html>" +
+		"<html><body><p>two</p></body></html>"
+	want := []Expected{
+		{kind = .Element, name = "html"},
+		{kind = .Element, name = "body"},
+		{kind = .Element, name = "p"},
+		{kind = .Text, text = "one"},
+		{kind = .Element, name = "html"},
+		{kind = .Element, name = "body"},
+		{kind = .Element, name = "p"},
+		{kind = .Text, text = "two"},
+	}
+	defer free_all()
+
+	doc := parse(text)
+	defer document_delete(&doc)
+	assert_dfs(t, &doc, want)
+}
+
+@(test)
+test_parse_unclosed_elements_at_eof :: proc(t: ^testing.T) {
+	// Missing end tags: everything stays nested and EOF closes the lot.
+	text := "<div><p>a<span>b"
+	want := []Expected{
+		{kind = .Element, name = "html"},
+		{kind = .Element, name = "div"},
+		{kind = .Element, name = "p"},
+		{kind = .Text, text = "a"},
+		{kind = .Element, name = "span"},
+		{kind = .Text, text = "b"},
 	}
 	defer free_all()
 

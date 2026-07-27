@@ -1,5 +1,8 @@
 package parser
 
+import "base:runtime"
+import "core:mem/virtual"
+
 // Node_Ref is an index into Document.nodes.
 // -1 means "none" (no parent, no child, no sibling).
 Node_Ref :: int
@@ -35,10 +38,10 @@ Node :: struct {
 	child_count:  u16,
 	attrs_offset: Attribute_Ref, // index into Document.attrs; -1 if none
 	attrs_count:  u16,
-	name:         string, // tag name for Element; "" otherwise (slices source)
 	name_id:      u32, // interned tag id for Element (indexes Document.names); NO_NAME_ID otherwise
 	class_offset: int, // index into Document.class_ids; -1 if no classes
 	class_count:  u16,
+	id_name_id:   u32, // interned id-attribute value; NO_NAME_ID when absent
 	text:         string, // text/comment body for Text/Comment (slices source)
 }
 
@@ -61,13 +64,28 @@ Document :: struct {
 	names:       []string, // interned tag names, canonical lowercase, owned; name_id indexes this
 	class_ids:   []u32, // flat runs of interned class ids; nodes reference [class_offset, +class_count)
 	class_names: []string, // interned class names, case-sensitive; entries slice source (not owned)
+	id_names:    []string, // interned id-attribute values; node_id_name_id indexes this
 	preamble:    string, // anything before the first tag (e.g. doctype), slices source
+	// Backing store for everything above. document_delete destroys it.
+	arena:           ^virtual.Arena,
+	arena_allocator: runtime.Allocator, // allocated the arena box itself
 }
 
 // class_id returns the interned id for a class name (case-sensitive, as
 // CSS classes are). ok=false when no element carries that class.
 class_id :: proc(doc: ^Document, name: string) -> (id: u32, ok: bool) {
 	for candidate, i in doc.class_names {
+		if candidate == name {
+			return u32(i), true
+		}
+	}
+	return NO_NAME_ID, false
+}
+
+// id_name_id returns the interned id for an id-attribute value
+// (case-sensitive, as ids are). ok=false when no element carries that id.
+id_name_id :: proc(doc: ^Document, name: string) -> (id: u32, ok: bool) {
+	for candidate, i in doc.id_names {
 		if candidate == name {
 			return u32(i), true
 		}
@@ -118,8 +136,13 @@ equal_fold_ascii :: proc(a: string, b: string) -> bool {
 }
 
 // node_name returns the tag name of an Element, or "" for other kinds.
+// The name lives in the interned table; nodes only carry its id.
 node_name :: proc(doc: ^Document, ref: Node_Ref) -> string {
-	return doc.nodes[ref].name
+	id := doc.nodes[ref].name_id
+	if id == NO_NAME_ID {
+		return ""
+	}
+	return doc.names[id]
 }
 
 // node_kind returns the Node_Kind of the node at ref.
@@ -215,45 +238,20 @@ node_has_attr :: proc(doc: ^Document, ref: Node_Ref, name: string) -> bool {
 	return ok
 }
 
-// document_delete frees the arena, attribute array, name table, and owned
-// source. Node.text and Attribute name/value strings are owned clones
-// (allocated by the parser from b.allocator); they are freed individually.
-// Node.name for Elements shares the interned name in doc.names (freed
-// below); for non-Elements it is empty.
+// document_delete releases the Document's arena, which backs the node
+// arena, attributes, name tables, source copy, and every string reachable
+// from them. Nothing is freed individually.
 document_delete :: proc(doc: ^Document) {
-	// Free owned Node.text strings (Text/Comment/Doctype nodes).
-	for i in 0 ..< len(doc.nodes) {
-		if doc.nodes.text[i] != "" {
-			delete(doc.nodes.text[i])
-		}
+	if doc.arena != nil {
+		virtual.arena_destroy(doc.arena)
+		free(doc.arena, doc.arena_allocator)
+		doc.arena = nil
 	}
-	// Free owned Attribute name/value strings.
-	for i in 0 ..< len(doc.attrs) {
-		if doc.attrs[i].name != "" {
-			delete(doc.attrs[i].name)
-		}
-		if doc.attrs[i].value != "" {
-			delete(doc.attrs[i].value)
-		}
-	}
-	delete(doc.nodes)
-	delete(doc.attrs)
-	// class_names entries slice the attribute values freed above; the
-	// array itself is freed here. Do not access entries after this.
-	delete(doc.class_names)
-	delete(doc.class_ids)
-	for name in doc.names {
-		delete(name)
-	}
-	delete(doc.names)
-	if doc.preamble != "" {
-		delete(doc.preamble)
-	}
-	delete(doc.source)
 	doc.nodes = nil
 	doc.attrs = nil
 	doc.names = nil
 	doc.class_names = nil
+	doc.id_names = nil
 	doc.class_ids = nil
 	doc.source = ""
 	doc.preamble = ""
