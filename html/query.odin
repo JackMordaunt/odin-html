@@ -84,11 +84,16 @@ first :: proc(
 // uses, avoiding the general matcher dispatch (matches_selector →
 // matches_complex → matches_compound → matches_simple) per candidate.
 Fast_Kind :: enum u8 {
-	None,  // general matcher
-	Tag,   // bare tag: integer scan of name_id column
+	None,  // general matcher, optionally seeded (see Query_Iterator.seeds)
+	Tag,   // bare tag(s): integer scan of the name_id column
 	Class, // bare .class: integer scan of class-id runs
 	Id,    // bare #id: inline node_attr("id") scan
 }
+
+// MAX_SEEDS caps how many distinct rightmost tag names a selector can be
+// prefiltered on. Selector groups are small in practice; a wider group just
+// falls back to testing every element.
+MAX_SEEDS :: 8
 
 // Query_Iterator yields matching element refs lazily in document order.
 // It owns a compiled selector: the allocation is released automatically
@@ -100,8 +105,13 @@ Query_Iterator :: struct {
 	mode:      Match_Mode,
 	cursor:    Node_Ref, // next candidate to test
 	fast_kind: Fast_Kind,
-	fast_id:   u32,    // resolved interned id (Tag, Class)
-	fast_name: string, // selector name (Id; slices the selector source)
+	fast_id:   u32,    // resolved interned id (Class, Id)
+	// Candidate prefilter: a node whose name_id is not in seeds[:seed_count]
+	// cannot match, so it is skipped without entering the matcher. Populated
+	// from the tag in each complex's rightmost compound; seed_count == 0
+	// means every element has to be tested.
+	seeds:      [MAX_SEEDS]u32,
+	seed_count: int,
 }
 
 // query_iter compiles the CSS selector and returns a lazy iterator over
@@ -134,13 +144,6 @@ query_iter :: proc(
 	if mode == .Exact {
 		if s, single := single_simple(sel); single {
 			#partial switch s.kind {
-			case .Tag:
-				if s.id == parser.NO_NAME_ID {
-					it.cursor = len(doc.nodes)
-				} else {
-					it.fast_kind = .Tag
-					it.fast_id = s.id
-				}
 			case .Class:
 				if s.id == parser.NO_NAME_ID {
 					it.cursor = len(doc.nodes)
@@ -149,14 +152,110 @@ query_iter :: proc(
 					it.fast_id = s.id
 				}
 			case .Id:
-				it.fast_kind = .Id
-				it.fast_name = s.name
+				if s.id == parser.NO_NAME_ID {
+					it.cursor = len(doc.nodes)
+				} else {
+					it.fast_kind = .Id
+					it.fast_id = s.id
+				}
 			}
+		}
+		collect_seeds(&it, sel)
+		if it.fast_kind == .None && it.seed_count > 0 && all_bare_tags(sel) {
+			// `a`, or a group like `h1, h2, h3`: the seed set alone decides.
+			it.fast_kind = .Tag
+		}
+		if it.seed_count < 0 {
+			// Every branch names a tag the document does not contain.
+			it.cursor = len(doc.nodes)
 		}
 	}
 	// Marks whether this query hit a fast path (1) or the general matcher (0).
 	tracer.zone_value(ctx, u64(1) if it.fast_kind != .None else u64(0))
 	return it, true
+}
+
+// collect_seeds fills the iterator's candidate prefilter with the tag ids of
+// every complex's rightmost compound. A complex whose rightmost compound has
+// no tag makes prefiltering impossible (seed_count = 0); a complex naming an
+// absent tag can never match and is simply left out. seed_count = -1 reports
+// that every complex named an absent tag.
+@(private = "file")
+collect_seeds :: proc(it: ^Query_Iterator, sel: Selector) {
+	dropped := 0
+	for cx in sel.complexes {
+		compound := cx.compounds[len(cx.compounds) - 1]
+		id, has := compound_tag_id(compound)
+		if !has {
+			it.seed_count = 0
+			return
+		}
+		if id == parser.NO_NAME_ID {
+			dropped += 1
+			continue
+		}
+		if !seed_add(it, id) {
+			it.seed_count = 0
+			return
+		}
+	}
+	if it.seed_count == 0 && dropped > 0 {
+		it.seed_count = -1
+	}
+}
+
+// compound_tag_id returns the resolved tag id of a compound's tag simple.
+@(private = "file")
+compound_tag_id :: proc(c: Compound) -> (id: u32, ok: bool) {
+	for s in c.simples {
+		if s.kind == .Tag {
+			return s.id, true
+		}
+	}
+	return parser.NO_NAME_ID, false
+}
+
+// seed_add records a tag id, ignoring duplicates. Returns false when the
+// prefilter is full.
+@(private = "file")
+seed_add :: proc(it: ^Query_Iterator, id: u32) -> bool {
+	for i in 0 ..< it.seed_count {
+		if it.seeds[i] == id {
+			return true
+		}
+	}
+	if it.seed_count == MAX_SEEDS {
+		return false
+	}
+	it.seeds[it.seed_count] = id
+	it.seed_count += 1
+	return true
+}
+
+// seed_hit reports whether a name_id is in the prefilter.
+@(private = "file")
+seed_hit :: #force_inline proc(it: ^Query_Iterator, name_id: u32) -> bool {
+	for i in 0 ..< it.seed_count {
+		if it.seeds[i] == name_id {
+			return true
+		}
+	}
+	return false
+}
+
+// all_bare_tags reports whether every branch of the selector is a single
+// bare tag, so matching reduces to the seed set (no matcher needed).
+@(private = "file")
+all_bare_tags :: proc(sel: Selector) -> bool {
+	for cx in sel.complexes {
+		if len(cx.compounds) != 1 || len(cx.compounds[0].simples) != 1 {
+			return false
+		}
+		if cx.compounds[0].simples[0].kind != .Tag {
+			return false
+		}
+	}
+	return true
 }
 
 // single_simple reports whether the selector is exactly one bare simple
@@ -195,6 +294,8 @@ resolve_ids :: proc(doc: ^Document, sel: ^Selector) {
 					s.id, _ = parser.tag_id(doc, s.name)
 				case .Class:
 					s.id, _ = parser.class_id(doc, s.name)
+				case .Id:
+					s.id, _ = parser.id_name_id(doc, s.name)
 				}
 			}
 		}
@@ -209,12 +310,24 @@ query_iter_next :: proc(it: ^Query_Iterator) -> (ref: Node_Ref, ok: bool) {
 	switch it.fast_kind {
 	case .Tag:
 		// Tight integer scan; a name_id match implies Element (non-elements
-		// carry NO_NAME_ID, which fast_id never is).
+		// carry NO_NAME_ID, which is never a seed).
 		name_ids := it.doc.nodes.name_id
+		if it.seed_count == 1 {
+			want := it.seeds[0]
+			for it.cursor < n {
+				candidate := it.cursor
+				it.cursor += 1
+				if name_ids[candidate] == want {
+					return candidate, true
+				}
+			}
+			query_iter_delete(it)
+			return -1, false
+		}
 		for it.cursor < n {
 			candidate := it.cursor
 			it.cursor += 1
-			if name_ids[candidate] == it.fast_id {
+			if seed_hit(it, name_ids[candidate]) {
 				return candidate, true
 			}
 		}
@@ -250,17 +363,13 @@ query_iter_next :: proc(it: ^Query_Iterator) -> (ref: Node_Ref, ok: bool) {
 		return -1, false
 
 	case .Id:
-		// Inline node_attr("id") scan: still O(n×attrs) but avoids the
-		// matcher call chain overhead per candidate.
-		kinds := it.doc.nodes.kind
+		// Integer scan of the interned id column; NO_NAME_ID (no id
+		// attribute) is never fast_id.
+		id_name_ids := it.doc.nodes.id_name_id
 		for it.cursor < n {
 			candidate := it.cursor
 			it.cursor += 1
-			if kinds[candidate] != .Element {
-				continue
-			}
-			val, has := node_attr(it.doc, candidate, "id")
-			if has && val == it.fast_name {
+			if id_name_ids[candidate] == it.fast_id {
 				return candidate, true
 			}
 		}
@@ -270,9 +379,14 @@ query_iter_next :: proc(it: ^Query_Iterator) -> (ref: Node_Ref, ok: bool) {
 	case .None:
 	}
 
+	// General matcher, skipping candidates the prefilter rules out.
+	name_ids := it.doc.nodes.name_id
 	for it.cursor < n {
 		candidate := it.cursor
 		it.cursor += 1
+		if it.seed_count > 0 && !seed_hit(it, name_ids[candidate]) {
+			continue
+		}
 		if matches_selector(it.doc, candidate, it.sel, it.mode) {
 			return candidate, true
 		}
@@ -397,6 +511,10 @@ matches_simple :: proc(doc: ^Document, ref: Node_Ref, s: Simple, mode: Match_Mod
 		}
 		return false
 	case .Id:
+		if mode == .Exact {
+			// Interned: one integer compare.
+			return doc.nodes.id_name_id[ref] == s.id
+		}
 		id, has := node_attr(doc, ref, "id")
 		return has && name_matches(id, s.name, mode)
 	case .Attr_Exists:
