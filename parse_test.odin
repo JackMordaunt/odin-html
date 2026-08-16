@@ -368,3 +368,19 @@ test_parse_node_children :: proc(t: ^testing.T) {
 	}
 	testing.expect_value(t, count, 2)
 }
+
+@(test)
+test_parse_header :: proc(t: ^testing.T) {
+	text := "<h1>My header</h1>"
+	want := []Expected{
+		{kind = .Element, name = "html"},
+		{kind = .Element, name = "h1"},
+		{kind = .Text, text = "My header"},
+	}
+	defer free_all()
+
+	doc := parse(text)
+	defer document_delete(&doc)
+	assert_dfs(t, &doc, want)
+}
+
