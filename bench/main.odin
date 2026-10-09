@@ -12,9 +12,9 @@ package main
 	comparisons can verify they are measuring the same work.
 */
 
-import back "../vendor/back"
 import "../tracer"
 import html "../html"
+import "core:debug/trace"
 import "core:fmt"
 import "core:os"
 import "core:time"
@@ -63,8 +63,7 @@ REAL_SELECTORS :: []string {
 main :: proc() {
 	tracer.zone_scoped("main")
 
-	back.register_segfault_handler()
-	context.assertion_failure_proc = back.assertion_failure_proc
+	context.assertion_failure_proc = trace.assertion_failure_proc
 
 	// Route every allocation through Tracy so the Memory tab in the
 	// profiler shows real data instead of being empty. Wraps whatever
@@ -127,7 +126,7 @@ main :: proc() {
 		count := 0
 		start := time.tick_now()
 		for _ in 0 ..< query_iters {
-			refs := html.query(&doc, selector)
+			refs, _ := html.query(&doc, selector)
 			count = len(refs)
 			delete(refs)
 		}

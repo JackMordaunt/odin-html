@@ -1,8 +1,8 @@
 package main
 
 import html "../../html"
-import back "../../vendor/back"
 import "../../tracer"
+import "core:debug/trace"
 import "core:fmt"
 import "core:os"
 import "core:strings"
@@ -26,8 +26,7 @@ aborts.
 main :: proc() {
 	tracer.zone_scoped("main")
 
-	back.register_segfault_handler()
-	context.assertion_failure_proc = back.assertion_failure_proc
+	context.assertion_failure_proc = trace.assertion_failure_proc
 
 	// Route every allocation through Tracy so the Memory tab in the
 	// profiler shows real data instead of being empty.
@@ -97,7 +96,10 @@ main :: proc() {
 	}
 	defer delete(input)
 
-	doc := html.parse(string(input))
+	// spec 13.2.3.2: sniff the byte stream (BOM, <meta charset>, then a
+	// default). Local files are very often undeclared UTF-8, which the spec
+	// singles out as worth autodetecting.
+	doc := html.parse_bytes(input, options = html.Parse_Options{sniff = {autodetect_utf8 = true}})
 	defer html.document_delete(&doc)
 
 	// Owns the selector accepted interactively; "" (a no-op delete) otherwise.
@@ -141,9 +143,9 @@ emit_matches :: proc(
 	ctx := tracer.zone_scoped("htmlq.emit_matches")
 	tracer.zone_text(ctx, selector)
 
-	it, selector_ok := html.query_iter(doc, selector, mode)
-	if !selector_ok {
-		fmt.eprintfln("htmlq: invalid selector: %q", selector)
+	it, sel_err := html.query_iter(doc, selector, mode)
+	if sel_err.message != "" {
+		fmt.eprintfln("htmlq: invalid selector: %s at offset %d", sel_err.message, sel_err.offset)
 		return false
 	}
 

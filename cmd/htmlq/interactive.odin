@@ -35,9 +35,9 @@ when TERM_SUPPORTED {
 
 		// A seed that doesn't compile would leave nothing valid to display;
 		// drop it and start from the match-everything prompt.
-		seed_it, seed_ok := html.query_iter(doc, effective_selector(&input), .Prefix)
+		seed_it, seed_err := html.query_iter(doc, effective_selector(&input), .Prefix)
 		html.query_iter_delete(&seed_it)
-		if !seed_ok {
+		if seed_err.message != "" {
 			strings.builder_reset(&input)
 		}
 
@@ -62,9 +62,9 @@ when TERM_SUPPORTED {
 				ctx := tracer.zone_scoped("htmlq.interactive.recompute")
 				sel := effective_selector(&input)
 				tracer.zone_text(ctx, sel)
-				it, it_ok := html.query_iter(doc, sel, .Prefix)
-				valid = it_ok
-				if it_ok {
+				it, it_err := html.query_iter(doc, sel, .Prefix)
+				valid = it_err.message == ""
+				if it_err.message == "" {
 					strings.builder_reset(&displayed)
 					strings.write_string(&displayed, sel)
 					clear(&matches)
@@ -215,6 +215,11 @@ when TERM_SUPPORTED {
 			return
 		}
 		switch html.node_kind(doc, ref) {
+		case .Document, .Fragment:
+			it := html.node_children(doc, ref)
+			for child in html.next(&it) {
+				render_preview(doc, child, sb, limit)
+			}
 		case .Text:
 			write_clipped(sb, html.node_text(doc, ref), limit)
 		case .Comment:
@@ -223,6 +228,12 @@ when TERM_SUPPORTED {
 			write_clipped(sb, "-->", limit)
 		case .Doctype:
 			write_clipped(sb, html.node_text(doc, ref), limit)
+		case .Processing_Instruction:
+			write_clipped(sb, "<?", limit)
+			write_clipped(sb, html.node_name(doc, ref), limit)
+			write_clipped(sb, " ", limit)
+			write_clipped(sb, html.node_text(doc, ref), limit)
+			write_clipped(sb, "?>", limit)
 		case .Element:
 			name := html.node_name(doc, ref)
 			write_clipped(sb, "<", limit)
