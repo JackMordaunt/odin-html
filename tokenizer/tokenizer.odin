@@ -33,6 +33,7 @@ State :: enum u16 {
 	Comment_End,
 	Comment_End_Bang,
 	// Doctype states
+	DOCTYPE,
 	Before_DOCTYPE_Name,
 	DOCTYPE_Name,
 	After_DOCTYPE_Name,
@@ -73,13 +74,13 @@ State :: enum u16 {
 	Script_Data_Double_Escaped,
 	Script_Data_Double_Escaped_Dash,
 	Script_Data_Double_Escaped_Dash_Dash,
+	Script_Data_Double_Escaped_Less_Than_Sign,
 	Script_Data_Double_Escape_End,
 	// Character reference states
 	Character_Reference,
 	Named_Character_Reference,
 	Ambiguous_Ampersand,
 	Numeric_Character_Reference,
-	Decimal_Character_Reference_Start,
 	Decimal_Character_Reference,
 	Hexadecimal_Character_Reference_Start,
 	Hexadecimal_Character_Reference,
@@ -88,16 +89,12 @@ State :: enum u16 {
 	CDATA_Section,
 	CDATA_Section_Bracket,
 	CDATA_Section_End,
-}
-
-// Content_Model selects which raw-text state the tokenizer should re-enter
-// after emitting a start tag (e.g. <textarea> -> RCDATA, <script> -> Script_Data).
-Content_Model :: enum u8 {
-	Data,
-	RCDATA,
-	Raw_Text,
-	Script_Data,
-	PLAINTEXT,
+	// Processing instruction states
+	Processing_Instruction_Open,
+	Processing_Instruction_Target,
+	After_Processing_Instruction_Target,
+	Processing_Instruction_Data,
+	Processing_Instruction_Questionable,
 }
 
 // Tokenizer is the stateful HTML5 tokenizer. Dynamic buffers are owned
@@ -128,16 +125,48 @@ Tokenizer :: struct {
 	char_owned:       bool, // text is from char_buf, not a source slice
 	// Comment construction (accumulated comment data):
 	comment_data:     [dynamic]byte,
-	// Raw-text end-tag matching:
+	// Raw-text end-tag matching. `last_start_tag` is the name of the last
+	// start tag emitted; an end tag in RCDATA/RAWTEXT/script data is
+	// "appropriate" only when it matches it (spec 13.2.5 "appropriate end
+	// tag token").
 	pending_end_tag:  [dynamic]byte,
-	rawtext_tag_name: [dynamic]byte,
+	last_start_tag:   [dynamic]byte,
+	// Processing instruction target (data accumulates in comment_data):
+	pi_target:        [dynamic]byte,
+	// spec: 13.2.5.42 — `<![CDATA[` is a CDATA section only when the tree
+	// builder's adjusted current node is a foreign element; the tree builder
+	// keeps this current. Standalone, it is a bogus comment.
+	cdata_allowed:    bool,
 	// Doctype construction:
 	doctype_name:     [dynamic]byte,
 	public_id:        [dynamic]byte,
 	system_id:        [dynamic]byte,
+	has_public_id:    bool, // identifier present (possibly empty) vs missing
+	has_system_id:    bool,
 	force_quirks:     bool,
-	// Content model: which raw-text state to enter after a start tag
-	content_model:    Content_Model,
+	// The spec makes the tree builder switch the tokenizer into RCDATA /
+	// RAWTEXT / script data / PLAINTEXT when it inserts the element
+	// (13.2.6.4.4 "in head", 13.2.6.4.7 "in body"). A standalone tokenizer
+	// has no tree builder, so by default it switches itself by tag name; a
+	// tree builder sets this flag and assigns `state` after each start tag.
+	tree_builder_sets_state: bool,
+	// spec: 13.2.9 "Coercing an HTML DOM into an infoset" — when set,
+	// character data, attribute values, and comments are rewritten so an XML
+	// tool chain accepts them: U+000C becomes a space, other non-XML
+	// characters become U+FFFD, "--" in a comment becomes "- -", and a
+	// comment ending in "-" gets a trailing space. Off by default; the
+	// section is optional ("may") and only tokenizer output changes.
+	coerce_to_xml:    bool,
+	xml_buf:          [dynamic]byte, // coerced copies when coerce_to_xml rewrites
+	// spec: 13.2.2 — parse errors. Recorded only when record_errors is set;
+	// the hot path pays one predictable branch at each error site.
+	record_errors:    bool,
+	errors:           [dynamic]Parse_Error,
+	// last_pos is the offset of the byte consume() last returned, i.e. the
+	// spec's "current input character"; error positions are taken from it.
+	last_pos:         u32,
+	// token_start is the offset of the '<' that began the current tag.
+	token_start:      u32,
 	// True when script-data end-tag matching was entered from the escaped
 	// less-than-sign state (so a failed match returns to Script_Data_Escaped
 	// rather than Script_Data).
@@ -163,8 +192,11 @@ tokenizer_delete :: proc(t: ^Tokenizer) {
 	delete(t.char_buf)
 	delete(t.comment_data)
 	delete(t.pending_end_tag)
-	delete(t.rawtext_tag_name)
+	delete(t.last_start_tag)
 	delete(t.doctype_name)
+	delete(t.pi_target)
+	delete(t.xml_buf)
+	delete(t.errors)
 	delete(t.public_id)
 	delete(t.system_id)
 }
@@ -238,6 +270,8 @@ next :: proc(t: ^Tokenizer) -> (tok: Token, ok: bool) {
 			emitted, has_token, continue_loop = state_comment_end(t)
 		case .Comment_End_Bang:
 			emitted, has_token, continue_loop = state_comment_end_bang(t)
+		case .DOCTYPE:
+			emitted, has_token, continue_loop = state_doctype(t)
 		case .Before_DOCTYPE_Name:
 			emitted, has_token, continue_loop = state_before_doctype_name(t)
 		case .DOCTYPE_Name:
@@ -315,6 +349,8 @@ next :: proc(t: ^Tokenizer) -> (tok: Token, ok: bool) {
 			emitted, has_token, continue_loop = state_script_data_double_escaped_dash(t)
 		case .Script_Data_Double_Escaped_Dash_Dash:
 			emitted, has_token, continue_loop = state_script_data_double_escaped_dash_dash(t)
+		case .Script_Data_Double_Escaped_Less_Than_Sign:
+			emitted, has_token, continue_loop = state_script_data_double_escaped_less_than_sign(t)
 		case .Script_Data_Double_Escape_End:
 			emitted, has_token, continue_loop = state_script_data_double_escape_end(t)
 		case .Character_Reference:
@@ -325,8 +361,6 @@ next :: proc(t: ^Tokenizer) -> (tok: Token, ok: bool) {
 			emitted, has_token, continue_loop = state_ambiguous_ampersand(t)
 		case .Numeric_Character_Reference:
 			emitted, has_token, continue_loop = state_numeric_character_reference(t)
-		case .Decimal_Character_Reference_Start:
-			emitted, has_token, continue_loop = state_decimal_character_reference_start(t)
 		case .Decimal_Character_Reference:
 			emitted, has_token, continue_loop = state_decimal_character_reference(t)
 		case .Hexadecimal_Character_Reference_Start:
@@ -341,9 +375,16 @@ next :: proc(t: ^Tokenizer) -> (tok: Token, ok: bool) {
 			emitted, has_token, continue_loop = state_cdata_section_bracket(t)
 		case .CDATA_Section_End:
 			emitted, has_token, continue_loop = state_cdata_section_end(t)
-		case:
-			// Unimplemented states: report EOF.
-			return {}, false
+		case .Processing_Instruction_Open:
+			emitted, has_token, continue_loop = state_processing_instruction_open(t)
+		case .Processing_Instruction_Target:
+			emitted, has_token, continue_loop = state_processing_instruction_target(t)
+		case .After_Processing_Instruction_Target:
+			emitted, has_token, continue_loop = state_after_processing_instruction_target(t)
+		case .Processing_Instruction_Data:
+			emitted, has_token, continue_loop = state_processing_instruction_data(t)
+		case .Processing_Instruction_Questionable:
+			emitted, has_token, continue_loop = state_processing_instruction_questionable(t)
 		}
 
 		if has_token do return emitted, true
@@ -388,6 +429,9 @@ STOP_ATTR_NAME := stop_table_with_upper(
 		'=' = true,
 		'>' = true,
 		0 = true,
+		'"' = true, // unexpected-character-in-attribute-name
+		'\'' = true,
+		'<' = true,
 	},
 )
 
@@ -417,6 +461,11 @@ STOP_ATTR_VALUE_UNQUOTED := #partial [256]bool {
 	'&' = true,
 	'>' = true,
 	0 = true,
+	'"' = true, // unexpected-character-in-unquoted-attribute-value
+	'\'' = true,
+	'<' = true,
+	'=' = true,
+	'`' = true,
 }
 
 // stop_table_with_upper marks A-Z as stop bytes: those need lowercasing, so
@@ -558,6 +607,7 @@ consume :: proc(t: ^Tokenizer) -> (b: byte, ok: bool) {
 		return 0, false
 	}
 
+	t.last_pos = t.cursor
 	b = t.source[t.cursor]
 	t.cursor += 1
 
@@ -571,6 +621,37 @@ consume :: proc(t: ^Tokenizer) -> (b: byte, ok: bool) {
 	}
 
 	return b, true
+}
+
+// reconsume puts the current input character back so the next state
+// consumes it again (spec: "reconsume in the X state"). It rewinds to the
+// position consume() recorded rather than one byte, because a CRLF pair
+// was consumed as a single LF.
+@(private = "file")
+reconsume :: #force_inline proc(t: ^Tokenizer) {
+	t.cursor = t.last_pos
+}
+
+// perr records a parse error (spec 13.2.2) at the current input character.
+@(private = "file")
+perr :: #force_inline proc(t: ^Tokenizer, code: Error_Code) {
+	if t.record_errors {
+		append(&t.errors, Parse_Error{code = code, offset = t.last_pos})
+	}
+}
+
+// perr_at records a parse error at an explicit byte offset.
+@(private = "file")
+perr_at :: #force_inline proc(t: ^Tokenizer, code: Error_Code, offset: u32) {
+	if t.record_errors {
+		append(&t.errors, Parse_Error{code = code, offset = offset})
+	}
+}
+
+// perr_eof records an error detected at end of input.
+@(private = "file")
+perr_eof :: #force_inline proc(t: ^Tokenizer, code: Error_Code) {
+	perr_at(t, code, u32(len(t.source)))
 }
 
 // peek returns up to n bytes at the current cursor as a string without
@@ -647,7 +728,8 @@ state_data :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop
 				// next call re-evaluates the '<'.
 				return flushed, true, true
 			}
-			// Consume '<' and enter the tag sub-machine (Phase 1a).
+			// Consume '<' and enter the tag sub-machine.
+			t.token_start = t.cursor
 			t.cursor += 1
 			t.char_start = t.cursor
 			t.state = .Tag_Open
@@ -662,25 +744,22 @@ state_data :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop
 		}
 
 		if b == 0 {
-			// Null: parse error, replace with U+FFFD. Switch to owned
-			// mode (copying the pending literal run, excluding the NUL)
-			// so the replacement coalesces with surrounding text.
-			rawtext_consume_null(t)
+			// spec: 13.2.5.1 — unexpected-null-character parse error; the
+			// NUL is emitted as-is (the tree builder decides its fate).
+			perr_at(t, .Unexpected_Null_Character, t.cursor)
+			t.cursor += 1
+			if t.char_owned {
+				append(&t.char_buf, 0)
+			}
 			continue
 		}
 
-		if b == '\r' {
-			// CR/LF normalization: consume() rewrites CR (and CRLF) to LF,
-			// but a zero-copy run cannot represent the rewritten bytes, so
-			// switch to owned mode and append the normalized LF directly.
-			char_owned_begin(t)
-			consumed, _ := consume(t)
-			append(&t.char_buf, consumed)
-			continue
-		}
-
-		// Unreachable: scan_run only stops on the bytes handled above.
-		return {}, false, false
+		// '\r': consume() rewrites CR (and CRLF) to LF, but a zero-copy run
+		// cannot represent the rewritten byte, so switch to owned mode and
+		// append the normalized LF directly.
+		char_owned_begin(t)
+		consumed, _ := consume(t)
+		append(&t.char_buf, consumed)
 	}
 }
 
@@ -693,6 +772,10 @@ state_data :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop
 flush_character :: proc(t: ^Tokenizer) -> (tok: Token, ok: bool) {
 	if t.char_owned {
 		if len(t.char_buf) == 0 {
+			// Nothing accumulated (e.g. an empty raw-text element): leave
+			// owned mode so the next run is a zero-copy source slice again.
+			t.char_owned = false
+			t.char_start = t.cursor
 			return {}, false
 		}
 		// Borrowed view of char_buf. The buffer is cleared when the next
@@ -704,6 +787,7 @@ flush_character :: proc(t: ^Tokenizer) -> (tok: Token, ok: bool) {
 			}
 		t.char_owned = false
 		t.char_start = t.cursor
+		coerce_token_text(t, &tok)
 		return tok, true
 	}
 
@@ -716,7 +800,58 @@ flush_character :: proc(t: ^Tokenizer) -> (tok: Token, ok: bool) {
 			text_is_source = true,
 		}
 	t.char_start = t.cursor
+	coerce_token_text(t, &tok)
 	return tok, true
+}
+
+// coerce_token_text applies the spec 13.2.9 character rules to a character
+// token's text when coerce_to_xml is set.
+@(private = "file")
+coerce_token_text :: proc(t: ^Tokenizer, tok: ^Token) {
+	if !t.coerce_to_xml {
+		return
+	}
+	if coerced, changed := coerce_xml_chars(&t.xml_buf, tok.text); changed {
+		tok.text = coerced
+		tok.text_is_source = false
+	}
+}
+
+// coerce_xml_chars rewrites `s` per spec 13.2.9: U+000C → U+0020; other
+// non-XML characters (C0 controls other than TAB/LF/CR, U+FFFE, U+FFFF) →
+// U+FFFD. Returns the input unchanged when nothing needs rewriting.
+@(private = "file")
+coerce_xml_chars :: proc(buf: ^[dynamic]byte, s: string) -> (out: string, changed: bool) {
+	needs := false
+	for i in 0 ..< len(s) {
+		c := s[i]
+		if (c < 0x20 && c != '\t' && c != '\n' && c != '\r') ||
+		   (c == 0xEF && i + 2 < len(s) && s[i + 1] == 0xBF && (s[i + 2] == 0xBE || s[i + 2] == 0xBF)) {
+			needs = true
+			break
+		}
+	}
+	if !needs {
+		return s, false
+	}
+	clear(buf)
+	i := 0
+	for i < len(s) {
+		c := s[i]
+		switch {
+		case c == 0x0C:
+			append(buf, ' ')
+		case c < 0x20 && c != '\t' && c != '\n' && c != '\r':
+			append(buf, "\xEF\xBF\xBD")
+		case c == 0xEF && i + 2 < len(s) && s[i + 1] == 0xBF && (s[i + 2] == 0xBE || s[i + 2] == 0xBF):
+			append(buf, "\xEF\xBF\xBD")
+			i += 2
+		case:
+			append(buf, c)
+		}
+		i += 1
+	}
+	return string(buf[:]), true
 }
 
 // ---------------------------------------------------------------------------
@@ -846,25 +981,10 @@ hex_value :: proc(b: byte) -> int {
 	return -1
 }
 
-// is_legacy_entity reports whether a named entity may appear without a
-// trailing semicolon (per the HTML5 named-character-reference legacy
-// table). These are decoded even without `;`; all other entities require
-// a semicolon.
-@(private = "file")
-is_legacy_entity :: proc(name: string) -> bool {
-	switch name {
-	case "amp", "lt", "gt", "quot", "apos", "copy", "reg", "nbsp":
-		return true
-	case:
-		return false
-	}
-}
-
 // decode_numeric_codepoint maps a raw numeric character-reference code
 // point to the rune it represents, applying the HTML5 special cases:
 // null, surrogates, and out-of-range values become U+FFFD; the 0x80-0x9F
-// C1 range is mapped via a small Windows-1252 table (only the common
-// Euro and trademark slots are handled; the rest become U+FFFD).
+// C1 range is mapped through the windows-1252 table.
 @(private = "file")
 decode_numeric_codepoint :: proc(cp: u32) -> u32 {
 	if cp == 0 {
@@ -876,15 +996,36 @@ decode_numeric_codepoint :: proc(cp: u32) -> u32 {
 	if cp > 0x10FFFF {
 		return 0xFFFD
 	}
-	if cp >= 0x80 && cp <= 0x9F {
-		switch cp {
-		case 0x80:
-			return 0x20AC // EURO SIGN
-		case 0x99:
-			return 0x2122 // TRADE MARK SIGN
-		case:
-			return 0xFFFD
-		}
+	// spec: 13.2.5.84 — the windows-1252 table for 0x80–0x9F. Codes not in
+	// the table (0x81, 0x8D, 0x8F, 0x90, 0x9D) stay as they are.
+	switch cp {
+	case 0x80: return 0x20AC
+	case 0x82: return 0x201A
+	case 0x83: return 0x0192
+	case 0x84: return 0x201E
+	case 0x85: return 0x2026
+	case 0x86: return 0x2020
+	case 0x87: return 0x2021
+	case 0x88: return 0x02C6
+	case 0x89: return 0x2030
+	case 0x8A: return 0x0160
+	case 0x8B: return 0x2039
+	case 0x8C: return 0x0152
+	case 0x8E: return 0x017D
+	case 0x91: return 0x2018
+	case 0x92: return 0x2019
+	case 0x93: return 0x201C
+	case 0x94: return 0x201D
+	case 0x95: return 0x2022
+	case 0x96: return 0x2013
+	case 0x97: return 0x2014
+	case 0x98: return 0x02DC
+	case 0x99: return 0x2122
+	case 0x9A: return 0x0161
+	case 0x9B: return 0x203A
+	case 0x9C: return 0x0153
+	case 0x9E: return 0x017E
+	case 0x9F: return 0x0178
 	}
 	return cp
 }
@@ -990,6 +1131,34 @@ finalize_attribute :: proc(t: ^Tokenizer) {
 	t.cur_value = {}
 }
 
+// tag_eof: spec eof-in-tag — the unfinished tag is dropped and an
+// end-of-file token is emitted.
+@(private = "file")
+tag_eof :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
+	perr_eof(t, .Eof_In_Tag)
+	reset_tag_buffers(t)
+	t.state = .Data
+	t.char_start = t.cursor
+	return {}, false, false
+}
+
+// check_duplicate_attribute: spec 13.2.5.33 — on leaving the attribute name
+// state, a name already on the token is a duplicate-attribute parse error
+// (the attribute itself is dropped later, in finalize_attribute).
+@(private = "file")
+check_duplicate_attribute :: proc(t: ^Tokenizer) {
+	if !t.record_errors || part_is_empty(t.cur_name) {
+		return
+	}
+	name := part_string(t, t.cur_name)
+	for parts in t.attr_parts {
+		if part_string(t, parts.name) == name {
+			perr(t, .Duplicate_Attribute)
+			return
+		}
+	}
+}
+
 // emit_tag finalizes the current tag token, copies out its attributes,
 // resets the tag buffers, and returns the Token. The machine transitions
 // back to Data; char_start is re-anchored to the cursor so the next
@@ -1007,6 +1176,13 @@ emit_tag :: proc(t: ^Tokenizer) -> Token {
 				kind = .End_Tag,
 				name = name,
 			}
+		// spec: 13.2.5 — end tags carry no attributes and no self-closing flag.
+		if len(t.attr_parts) > 0 {
+			perr(t, .End_Tag_With_Attributes)
+		}
+		if t.self_closing {
+			perr(t, .End_Tag_With_Trailing_Solidus)
+		}
 	} else {
 		tok = Token {
 				kind         = .Start_Tag,
@@ -1031,49 +1207,62 @@ emit_tag :: proc(t: ^Tokenizer) -> Token {
 				)
 			}
 			tok.attrs = t.attrs[:]
+			if t.coerce_to_xml {
+				coerce_attr_values(t)
+			}
 		}
 	}
+	tok.pos = t.token_start
+	tok.end = t.cursor
 	t.state = .Data
 	t.char_start = t.cursor
 	if !is_end {
-		set_content_model(t, name)
+		// spec: 13.2.5 — the "appropriate end tag token" is the end tag whose
+		// name matches the last start tag emitted; record it for every start
+		// tag so a later RCDATA/RAWTEXT end tag can be checked against it.
+		clear(&t.last_start_tag)
+		append(&t.last_start_tag, ..t.tag_name[:])
+		if !t.tree_builder_sets_state {
+			set_content_model(t, name)
+		}
 	}
 	return tok
 }
 
-// set_content_model selects the raw-text content model to enter after
-// emitting a start tag. The tag name (lowercased) is recorded in
-// `rawtext_tag_name` so the RCDATA/RAWTEXT end-tag states can match the
-// closing tag case-insensitively.
+// coerce_attr_values applies the spec 13.2.9 character rules to attribute
+// values. Rewritten values are appended to attr_buf, which is stable until
+// the next tag begins, so the views in t.attrs stay valid.
+@(private = "file")
+coerce_attr_values :: proc(t: ^Tokenizer) {
+	for &attr in t.attrs {
+		if coerced, changed := coerce_xml_chars(&t.xml_buf, attr.value); changed {
+			start := len(t.attr_buf)
+			append(&t.attr_buf, coerced)
+			attr.value = string(t.attr_buf[start:])
+			attr.value_is_source = false
+		}
+	}
+}
+
+// set_content_model selects the raw-text state to enter after emitting a
+// start tag, standing in for the tree builder when the tokenizer runs alone
+// (tokenizer unit tests, the conformance harness, the profbench harness).
+// The lists mirror the elements for which the tree builder switches state
+// in 13.2.6.4.4 ("in head") and 13.2.6.4.7 ("in body"); `noscript` assumes
+// the scripting flag is enabled, as a browser would.
 @(private = "file")
 set_content_model :: proc(t: ^Tokenizer, tag_name: string) {
-	clear(&t.rawtext_tag_name)
 	switch tag_name {
 	case "script":
-		// Phase 4b: script data uses the script-data states, which handle
-		// the <!-- ... --> escape mechanism.
 		t.state = .Script_Data
-		t.content_model = .Script_Data
 	case "style", "xmp", "iframe", "noembed", "noframes", "noscript":
 		t.state = .Raw_Text
-		t.content_model = .Raw_Text
 	case "textarea", "title":
 		t.state = .RCDATA
-		t.content_model = .RCDATA
 	case "plaintext":
 		t.state = .PLAINTEXT
-		t.content_model = .PLAINTEXT
 	case:
 		t.state = .Data
-		t.content_model = .Data
-	}
-	if t.state == .Raw_Text ||
-	   t.state == .RCDATA ||
-	   t.state == .PLAINTEXT ||
-	   t.state == .Script_Data {
-		for i in 0 ..< len(tag_name) {
-			append(&t.rawtext_tag_name, to_lower(tag_name[i]))
-		}
 	}
 }
 
@@ -1085,7 +1274,8 @@ set_content_model :: proc(t: ^Tokenizer, tag_name: string) {
 state_tag_open :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
 	b, has := consume(t)
 	if !has {
-		// EOF: emit '<' as a Character, then end-of-input on the next call.
+		// spec: eof-before-tag-name — emit '<' as a Character, then EOF.
+		perr_eof(t, .Eof_Before_Tag_Name)
 		t.state = .Data
 		t.char_start = t.cursor
 		return Token{kind = .Character, text = "<"}, true, true
@@ -1107,19 +1297,20 @@ state_tag_open :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_
 		t.state = .Markup_Declaration_Open
 		return {}, false, true
 	case '?':
-		// Bogus comment: reconsume this byte so it is included in the
-		// comment data.
-		t.cursor -= 1
-		clear(&t.comment_data)
-		t.state = .Bogus_Comment
+		// spec: 13.2.5.6 — set the temporary buffer to the empty string and
+		// switch to the processing instruction open state.
+		clear(&t.pending_end_tag)
+		t.state = .Processing_Instruction_Open
 		return {}, false, true
 	case:
-		// Anything else: emit '<' as a literal Character and reconsume
-		// the current byte in Data.
-		t.cursor -= 1
+		// spec: invalid-first-character-of-tag-name — emit '<' and reconsume
+		// in Data. The '<' is still in the source, so the literal run just
+		// restarts one byte back and stays zero-copy.
+		perr(t, .Invalid_First_Character_Of_Tag_Name)
+		reconsume(t)
+		t.char_start = t.cursor - 1
 		t.state = .Data
-		t.char_start = t.cursor
-		return Token{kind = .Character, text = "<"}, true, true
+		return {}, false, true
 	}
 }
 
@@ -1128,10 +1319,12 @@ state_tag_open :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_
 state_end_tag_open :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
 	b, has := consume(t)
 	if !has {
-		// EOF: emit "</" as Character, then end-of-input.
+		// spec: eof-before-tag-name — emit "</" (still in the source) and
+		// an end-of-file token; Data flushes the run at EOF.
+		perr_eof(t, .Eof_Before_Tag_Name)
+		t.char_start = t.cursor - 2
 		t.state = .Data
-		t.char_start = t.cursor
-		return Token{kind = .Character, text = "</"}, true, true
+		return {}, false, true
 	}
 	if is_ascii_letter(b) {
 		// End tag: begin accumulating a lowercased tag name.
@@ -1143,13 +1336,15 @@ state_end_tag_open :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, conti
 	}
 	switch b {
 	case '>':
-		// Missing end-tag name: parse error, emit nothing, return to Data.
+		// spec: missing-end-tag-name — emit nothing, return to Data.
+		perr(t, .Missing_End_Tag_Name)
 		t.state = .Data
 		t.char_start = t.cursor
 		return {}, false, true
 	case:
-		// Bogus comment — Phase 2a. Reconsume in Bogus_Comment.
-		t.cursor -= 1
+		// spec: invalid-first-character-of-tag-name — bogus comment.
+		perr(t, .Invalid_First_Character_Of_Tag_Name)
+		reconsume(t)
 		clear(&t.comment_data)
 		t.state = .Bogus_Comment
 		return {}, false, true
@@ -1166,7 +1361,7 @@ state_tag_name :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_
 	b, has := consume(t)
 	if !has {
 		// EOF: emit the current tag, then end-of-input.
-		return emit_tag(t), true, false
+		return tag_eof(t)
 	}
 	if is_html_whitespace(b) {
 		t.state = .Before_Attribute_Name
@@ -1180,10 +1375,8 @@ state_tag_name :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_
 	case '>':
 		return emit_tag(t), true, true
 	case 0:
-		// Null: parse error, replace with U+FFFD.
-		append(&t.tag_name, 0xEF)
-		append(&t.tag_name, 0xBF)
-		append(&t.tag_name, 0xBD)
+		perr(t, .Unexpected_Null_Character)
+		append(&t.tag_name, "\xEF\xBF\xBD")
 		return {}, false, true
 	case:
 		append(&t.tag_name, to_lower(b))
@@ -1201,7 +1394,7 @@ state_before_attribute_name :: proc(
 ) {
 	b, has := consume(t)
 	if !has {
-		return emit_tag(t), true, false
+		return tag_eof(t)
 	}
 	if is_html_whitespace(b) {
 		return {}, false, true
@@ -1214,13 +1407,17 @@ state_before_attribute_name :: proc(
 	case '>':
 		return emit_tag(t), true, true
 	case '=':
-		// Parse error: start an attribute name with '='.
+		// spec: unexpected-equals-sign-before-attribute-name — start a new
+		// attribute whose name begins with '='.
+		perr(t, .Unexpected_Equals_Sign_Before_Attribute_Name)
+		finalize_attribute(t)
 		part_push(t, &t.cur_name, to_lower(b))
 		t.state = .Attribute_Name
 		return {}, false, true
 	case:
-		// Start a new attribute and reconsume in Attribute_Name.
-		t.cursor -= 1
+		// spec: start a new attribute and reconsume in Attribute_Name.
+		finalize_attribute(t)
+		reconsume(t)
 		t.state = .Attribute_Name
 		return {}, false, true
 	}
@@ -1231,28 +1428,37 @@ state_attribute_name :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, con
 	part_push_run(t, &t.cur_name, scan_run(t, &STOP_ATTR_NAME))
 	b, has := consume(t)
 	if !has {
-		return emit_tag(t), true, false
+		check_duplicate_attribute(t)
+		return tag_eof(t)
 	}
 	if is_html_whitespace(b) {
+		check_duplicate_attribute(t)
 		t.state = .After_Attribute_Name
 		return {}, false, true
 	}
 	switch b {
 	case '/':
+		check_duplicate_attribute(t)
 		// Self-closing start tag — Phase 1b.
 		t.state = .Self_Closing_Start_Tag
 		return {}, false, true
 	case '=':
-		// Attribute value parsing — Phase 1b.
+		check_duplicate_attribute(t)
 		t.state = .Before_Attribute_Value
 		return {}, false, true
 	case '>':
+		check_duplicate_attribute(t)
 		return emit_tag(t), true, true
 	case 0:
-		// Null: parse error, replace with U+FFFD.
+		perr(t, .Unexpected_Null_Character)
 		part_push(t, &t.cur_name, 0xEF)
 		part_push(t, &t.cur_name, 0xBF)
 		part_push(t, &t.cur_name, 0xBD)
+		return {}, false, true
+	case '"', '\'', '<':
+		// spec: unexpected-character-in-attribute-name — kept as-is.
+		perr(t, .Unexpected_Character_In_Attribute_Name)
+		part_push(t, &t.cur_name, b)
 		return {}, false, true
 	case:
 		part_push(t, &t.cur_name, to_lower(b))
@@ -1270,7 +1476,7 @@ state_after_attribute_name :: proc(
 ) {
 	b, has := consume(t)
 	if !has {
-		return emit_tag(t), true, false
+		return tag_eof(t)
 	}
 	if is_html_whitespace(b) {
 		return {}, false, true
@@ -1290,7 +1496,7 @@ state_after_attribute_name :: proc(
 		// Finalize the current (boolean) attribute and start a new one,
 		// reconsuming this byte in Attribute_Name.
 		finalize_attribute(t)
-		t.cursor -= 1
+		reconsume(t)
 		t.state = .Attribute_Name
 		return {}, false, true
 	}
@@ -1308,7 +1514,7 @@ state_before_attribute_value :: proc(
 	b, has := consume(t)
 	if !has {
 		// EOF: emit the current tag (best effort), then end-of-input.
-		return emit_tag(t), true, false
+		return tag_eof(t)
 	}
 	if is_html_whitespace(b) {
 		return {}, false, true
@@ -1321,11 +1527,12 @@ state_before_attribute_value :: proc(
 		t.state = .Attribute_Value_Single_Quoted
 		return {}, false, true
 	case '>':
-		// Parse error: emit the tag (boolean attribute with empty value).
+		// spec: missing-attribute-value — emit the tag.
+		perr(t, .Missing_Attribute_Value)
 		return emit_tag(t), true, true
 	case:
 		// Anything else: reconsume in Attribute_Value_Unquoted.
-		t.cursor -= 1
+		reconsume(t)
 		t.state = .Attribute_Value_Unquoted
 		return {}, false, true
 	}
@@ -1344,7 +1551,7 @@ state_attribute_value_double_quoted :: proc(
 	b, has := consume(t)
 	if !has {
 		// EOF: emit the current tag (best effort), then end-of-input.
-		return emit_tag(t), true, false
+		return tag_eof(t)
 	}
 	switch b {
 	case '"':
@@ -1355,11 +1562,11 @@ state_attribute_value_double_quoted :: proc(
 		// sub-machine, then return to this attribute-value state. The
 		// '&' was already consumed above; unconsume it so
 		// enter_character_reference can consume it uniformly.
-		t.cursor -= 1
+		reconsume(t)
 		enter_character_reference(t, .Attribute_Value_Double_Quoted)
 		return {}, false, true
 	case 0:
-		// Null: parse error, replace with U+FFFD.
+		perr(t, .Unexpected_Null_Character)
 		part_push(t, &t.cur_value, 0xEF)
 		part_push(t, &t.cur_value, 0xBF)
 		part_push(t, &t.cur_value, 0xBD)
@@ -1383,7 +1590,7 @@ state_attribute_value_single_quoted :: proc(
 	b, has := consume(t)
 	if !has {
 		// EOF: emit the current tag (best effort), then end-of-input.
-		return emit_tag(t), true, false
+		return tag_eof(t)
 	}
 	switch b {
 	case '\'':
@@ -1394,11 +1601,11 @@ state_attribute_value_single_quoted :: proc(
 		// sub-machine, then return to this attribute-value state. The
 		// '&' was already consumed above; unconsume it so
 		// enter_character_reference can consume it uniformly.
-		t.cursor -= 1
+		reconsume(t)
 		enter_character_reference(t, .Attribute_Value_Single_Quoted)
 		return {}, false, true
 	case 0:
-		// Null: parse error, replace with U+FFFD.
+		perr(t, .Unexpected_Null_Character)
 		part_push(t, &t.cur_value, 0xEF)
 		part_push(t, &t.cur_value, 0xBF)
 		part_push(t, &t.cur_value, 0xBD)
@@ -1422,7 +1629,7 @@ state_attribute_value_unquoted :: proc(
 	b, has := consume(t)
 	if !has {
 		// EOF: emit the current tag (best effort), then end-of-input.
-		return emit_tag(t), true, false
+		return tag_eof(t)
 	}
 	if is_html_whitespace(b) {
 		// Finalize the current attribute and look for the next one.
@@ -1436,17 +1643,22 @@ state_attribute_value_unquoted :: proc(
 		// sub-machine, then return to this attribute-value state. The
 		// '&' was already consumed above; unconsume it so
 		// enter_character_reference can consume it uniformly.
-		t.cursor -= 1
+		reconsume(t)
 		enter_character_reference(t, .Attribute_Value_Unquoted)
 		return {}, false, true
 	case '>':
 		// Finalize attribute and emit the tag.
 		return emit_tag(t), true, true
 	case 0:
-		// Null: parse error, replace with U+FFFD.
+		perr(t, .Unexpected_Null_Character)
 		part_push(t, &t.cur_value, 0xEF)
 		part_push(t, &t.cur_value, 0xBF)
 		part_push(t, &t.cur_value, 0xBD)
+		return {}, false, true
+	case '"', '\'', '<', '=', '`':
+		// spec: unexpected-character-in-unquoted-attribute-value — kept as-is.
+		perr(t, .Unexpected_Character_In_Unquoted_Attribute_Value)
+		part_push(t, &t.cur_value, b)
 		return {}, false, true
 	case:
 		part_push(t, &t.cur_value, b)
@@ -1467,7 +1679,7 @@ state_after_attribute_value_quoted :: proc(
 	b, has := consume(t)
 	if !has {
 		// EOF: emit the current tag (best effort), then end-of-input.
-		return emit_tag(t), true, false
+		return tag_eof(t)
 	}
 	if is_html_whitespace(b) {
 		// Finalize the just-completed attribute and look for the next.
@@ -1483,10 +1695,11 @@ state_after_attribute_value_quoted :: proc(
 		// Emit the tag (self_closing is false here).
 		return emit_tag(t), true, true
 	case:
-		// Parse error: finalize the current attribute and reconsume in
-		// Before_Attribute_Name to start a new one.
+		// spec: missing-whitespace-between-attributes — reconsume in
+		// Before_Attribute_Name, which starts the next attribute.
+		perr(t, .Missing_Whitespace_Between_Attributes)
 		finalize_attribute(t)
-		t.cursor -= 1
+		reconsume(t)
 		t.state = .Before_Attribute_Name
 		return {}, false, true
 	}
@@ -1504,15 +1717,16 @@ state_self_closing_start_tag :: proc(
 	b, has := consume(t)
 	if !has {
 		// EOF: emit the current tag (best effort), then end-of-input.
-		return emit_tag(t), true, false
+		return tag_eof(t)
 	}
 	switch b {
 	case '>':
 		t.self_closing = true
 		return emit_tag(t), true, true
 	case:
-		// Parse error: reconsume in Before_Attribute_Name.
-		t.cursor -= 1
+		// spec: unexpected-solidus-in-tag — reconsume in Before_Attribute_Name.
+		perr(t, .Unexpected_Solidus_In_Tag)
+		reconsume(t)
 		t.state = .Before_Attribute_Name
 		return {}, false, true
 	}
@@ -1527,6 +1741,9 @@ state_self_closing_start_tag :: proc(
 // decides whether to continue the loop (after '>') or stop (EOF).
 @(private = "file")
 emit_comment :: proc(t: ^Tokenizer) -> Token {
+	if t.coerce_to_xml {
+		coerce_comment(t)
+	}
 	tok := Token {
 			kind       = .Comment,
 			text = string(t.comment_data[:]),
@@ -1536,6 +1753,29 @@ emit_comment :: proc(t: ^Tokenizer) -> Token {
 	return tok
 }
 
+// coerce_comment rewrites comment_data per spec 13.2.9: the character
+// rules, a space between consecutive hyphens, and a space after a trailing
+// hyphen.
+@(private = "file")
+coerce_comment :: proc(t: ^Tokenizer) {
+	// Work from a copy: comment_data is rebuilt in place below.
+	if _, changed := coerce_xml_chars(&t.xml_buf, string(t.comment_data[:])); !changed {
+		clear(&t.xml_buf)
+		append(&t.xml_buf, ..t.comment_data[:])
+	}
+	src := string(t.xml_buf[:])
+	clear(&t.comment_data)
+	for i in 0 ..< len(src) {
+		if i > 0 && src[i] == '-' && src[i - 1] == '-' {
+			append(&t.comment_data, ' ')
+		}
+		append(&t.comment_data, src[i])
+	}
+	if len(t.comment_data) > 0 && t.comment_data[len(t.comment_data) - 1] == '-' {
+		append(&t.comment_data, ' ')
+	}
+}
+
 // emit_doctype finalizes the accumulated doctype name into a
 // Doctype token, clears the doctype buffers, and transitions back to
 // Data. The caller decides whether to continue the loop (after '>') or
@@ -1543,11 +1783,13 @@ emit_comment :: proc(t: ^Tokenizer) -> Token {
 @(private = "file")
 emit_doctype :: proc(t: ^Tokenizer) -> Token {
 	tok := Token {
-			kind         = .Doctype,
-			name         = string(t.doctype_name[:]),
-			public_id    = string(t.public_id[:]),
-			system_id    = string(t.system_id[:]),
-			force_quirks = t.force_quirks,
+			kind          = .Doctype,
+			name          = string(t.doctype_name[:]),
+			public_id     = string(t.public_id[:]),
+			system_id     = string(t.system_id[:]),
+			has_public_id = t.has_public_id,
+			has_system_id = t.has_system_id,
+			force_quirks  = t.force_quirks,
 		}
 	t.force_quirks = false
 	t.state = .Data
@@ -1594,24 +1836,33 @@ state_markup_declaration_open :: proc(
 		clear(&t.doctype_name)
 		clear(&t.public_id)
 		clear(&t.system_id)
-		t.state = .Before_DOCTYPE_Name
+		t.has_public_id = false
+		t.has_system_id = false
+		t.state = .DOCTYPE
 		return {}, false, true
 	}
-	// `[CDATA[` opens a CDATA section — Phase 6a.
+	// spec: 13.2.5.42 — `[CDATA[` is a CDATA section only in foreign
+	// content; otherwise it is a bogus comment starting with "[CDATA[".
 	if peek(t, 7) == "[CDATA[" {
 		t.cursor += 7
-		// CDATA accumulates into char_buf (owned mode) so that NUL
-		// replacement and the `]]>` bracket backtracking can rewrite the
-		// run; clear it and anchor char_start at the cursor.
-		clear(&t.char_buf)
-		t.char_owned = true
-		t.char_start = t.cursor
-		t.state = .CDATA_Section
+		if t.cdata_allowed {
+			// The section accumulates in char_buf (owned mode) so the `]]>`
+			// bracket backtracking can rewrite the run; the run starts after
+			// the `<![CDATA[` marker.
+			t.char_start = t.cursor
+			char_owned_begin(t)
+			t.state = .CDATA_Section
+			return {}, false, true
+		}
+		perr_at(t, .Cdata_In_Html_Content, t.cursor - 1)
+		clear(&t.comment_data)
+		append(&t.comment_data, "[CDATA[")
+		t.state = .Bogus_Comment
 		return {}, false, true
 	}
-	// Anything else: bogus comment. Reconsume in Bogus_Comment (the
-	// cursor is just past '!'), so the comment data begins with the
-	// byte following '!'.
+	// spec: incorrectly-opened-comment — bogus comment; the cursor is just
+	// past '!', so the comment data begins with the byte following it.
+	perr_at(t, .Incorrectly_Opened_Comment, t.cursor)
 	clear(&t.comment_data)
 	t.state = .Bogus_Comment
 	return {}, false, true
@@ -1631,6 +1882,9 @@ state_bogus_comment :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, cont
 		switch b {
 		case '>':
 			return emit_comment(t), true, true
+		case 0:
+			perr(t, .Unexpected_Null_Character)
+			append(&t.comment_data, "\xEF\xBF\xBD")
 		case:
 			append(&t.comment_data, b)
 		}
@@ -1642,19 +1896,20 @@ state_bogus_comment :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, cont
 state_comment_start :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
 	b, has := consume(t)
 	if !has {
-		// EOF: parse error, emit the comment (possibly empty), then EOF.
-		return emit_comment(t), true, true
+		// EOF: reconsume in the comment state, which reports eof-in-comment.
+		t.state = .Comment
+		return {}, false, true
 	}
 	switch b {
 	case '-':
 		t.state = .Comment_Start_Dash
 		return {}, false, true
 	case '>':
-		// Parse error: emit the (empty) comment.
+		perr(t, .Abrupt_Closing_Of_Empty_Comment)
 		return emit_comment(t), true, true
 	case:
 		// Anything else: reconsume in Comment.
-		t.cursor -= 1
+		reconsume(t)
 		t.state = .Comment
 		return {}, false, true
 	}
@@ -1670,7 +1925,7 @@ state_comment_start_dash :: proc(
 ) {
 	b, has := consume(t)
 	if !has {
-		// EOF: parse error, emit the comment, then EOF.
+		perr_eof(t, .Eof_In_Comment)
 		return emit_comment(t), true, true
 	}
 	switch b {
@@ -1678,12 +1933,12 @@ state_comment_start_dash :: proc(
 		t.state = .Comment_End
 		return {}, false, true
 	case '>':
-		// Parse error: emit the comment.
+		perr(t, .Abrupt_Closing_Of_Empty_Comment)
 		return emit_comment(t), true, true
 	case:
 		// Append a '-' and reconsume in Comment.
 		append(&t.comment_data, '-')
-		t.cursor -= 1
+		reconsume(t)
 		t.state = .Comment
 		return {}, false, true
 	}
@@ -1693,7 +1948,7 @@ state_comment_start_dash :: proc(
 state_comment :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
 	b, has := consume(t)
 	if !has {
-		// EOF: parse error, emit the comment, then EOF.
+		perr_eof(t, .Eof_In_Comment)
 		return emit_comment(t), true, true
 	}
 	switch b {
@@ -1703,6 +1958,10 @@ state_comment :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_l
 		return {}, false, true
 	case '-':
 		t.state = .Comment_End_Dash
+		return {}, false, true
+	case 0:
+		perr(t, .Unexpected_Null_Character)
+		append(&t.comment_data, "\xEF\xBF\xBD")
 		return {}, false, true
 	case:
 		append(&t.comment_data, b)
@@ -1721,10 +1980,14 @@ state_comment_less_than_sign :: proc(
 ) {
 	b, has := consume(t)
 	if !has {
-		return emit_comment(t), true, true
+		// spec: anything else (EOF) — reconsume in the comment state.
+		t.state = .Comment
+		return {}, false, true
 	}
 	switch b {
 	case '!':
+		// spec: 13.2.5.46 — append the '!' to the comment data.
+		append(&t.comment_data, '!')
 		t.state = .Comment_Less_Than_Sign_Bang
 		return {}, false, true
 	case '<':
@@ -1732,7 +1995,7 @@ state_comment_less_than_sign :: proc(
 		return {}, false, true
 	case:
 		// Reconsume in Comment (the '<' was already appended).
-		t.cursor -= 1
+		reconsume(t)
 		t.state = .Comment
 		return {}, false, true
 	}
@@ -1749,14 +2012,15 @@ state_comment_less_than_sign_bang :: proc(
 ) {
 	b, has := consume(t)
 	if !has {
-		return emit_comment(t), true, true
+		t.state = .Comment
+		return {}, false, true
 	}
 	switch b {
 	case '-':
 		t.state = .Comment_Less_Than_Sign_Bang_Dash
 		return {}, false, true
 	case:
-		t.cursor -= 1
+		reconsume(t)
 		t.state = .Comment
 		return {}, false, true
 	}
@@ -1773,14 +2037,16 @@ state_comment_less_than_sign_bang_dash :: proc(
 ) {
 	b, has := consume(t)
 	if !has {
-		return emit_comment(t), true, true
+		// spec: anything else (EOF) — reconsume in the comment end dash state.
+		t.state = .Comment_End_Dash
+		return {}, false, true
 	}
 	switch b {
 	case '-':
 		t.state = .Comment_Less_Than_Sign_Bang_Dash_Dash
 		return {}, false, true
 	case:
-		t.cursor -= 1
+		reconsume(t)
 		t.state = .Comment_End_Dash
 		return {}, false, true
 	}
@@ -1797,19 +2063,17 @@ state_comment_less_than_sign_bang_dash_dash :: proc(
 ) {
 	b, has := consume(t)
 	if !has {
-		// EOF: parse error, emit the comment, then EOF.
-		return emit_comment(t), true, true
-	}
-	switch b {
-	case '>':
-		// Parse error: emit the comment.
-		return emit_comment(t), true, true
-	case:
-		// Parse error: reconsume in Comment_End.
-		t.cursor -= 1
+		// spec: reconsume EOF in the comment end state.
 		t.state = .Comment_End
 		return {}, false, true
 	}
+	if b != '>' {
+		// spec: nested-comment
+		perr(t, .Nested_Comment)
+	}
+	reconsume(t)
+	t.state = .Comment_End
+	return {}, false, true
 }
 
 // state_comment_end_dash implements the "Comment end dash" state.
@@ -1822,7 +2086,7 @@ state_comment_end_dash :: proc(
 ) {
 	b, has := consume(t)
 	if !has {
-		// EOF: parse error, emit the comment, then EOF.
+		perr_eof(t, .Eof_In_Comment)
 		return emit_comment(t), true, true
 	}
 	switch b {
@@ -1832,7 +2096,7 @@ state_comment_end_dash :: proc(
 	case:
 		// Append a '-' and reconsume in Comment.
 		append(&t.comment_data, '-')
-		t.cursor -= 1
+		reconsume(t)
 		t.state = .Comment
 		return {}, false, true
 	}
@@ -1843,7 +2107,7 @@ state_comment_end_dash :: proc(
 state_comment_end :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
 	b, has := consume(t)
 	if !has {
-		// EOF: parse error, emit the comment, then EOF.
+		perr_eof(t, .Eof_In_Comment)
 		return emit_comment(t), true, true
 	}
 	switch b {
@@ -1860,7 +2124,7 @@ state_comment_end :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, contin
 		// Append `--` and reconsume in Comment.
 		append(&t.comment_data, '-')
 		append(&t.comment_data, '-')
-		t.cursor -= 1
+		reconsume(t)
 		t.state = .Comment
 		return {}, false, true
 	}
@@ -1877,7 +2141,7 @@ state_comment_end_bang :: proc(
 ) {
 	b, has := consume(t)
 	if !has {
-		// EOF: parse error, emit the comment, then EOF.
+		perr_eof(t, .Eof_In_Comment)
 		return emit_comment(t), true, true
 	}
 	switch b {
@@ -1889,63 +2153,99 @@ state_comment_end_bang :: proc(
 		t.state = .Comment_End_Dash
 		return {}, false, true
 	case '>':
-		// Parse error: emit the comment.
+		perr(t, .Incorrectly_Closed_Comment)
 		return emit_comment(t), true, true
 	case:
 		// Append `--!` and reconsume in Comment.
 		append(&t.comment_data, '-')
 		append(&t.comment_data, '-')
 		append(&t.comment_data, '!')
-		t.cursor -= 1
+		reconsume(t)
 		t.state = .Comment
 		return {}, false, true
 	}
 }
 
 // ---------------------------------------------------------------------------
-// Doctype states
+// Doctype states (spec 13.2.5.53 – 13.2.5.68)
 // ---------------------------------------------------------------------------
+//
+// Every EOF branch below sets force-quirks, emits the DOCTYPE, and stops the
+// loop; the following next() call finds the cursor at the end and reports
+// EOF, which is the spec's "emit the current token, emit an end-of-file
+// token". A missing public/system identifier is distinguished from an empty
+// one by has_public_id / has_system_id, set when the opening quote is seen
+// ("set to the empty string (not missing)").
 
-// state_before_doctype_name implements the "Before DOCTYPE name" state,
-// entered after the `DOCTYPE` keyword has been consumed.
-state_before_doctype_name :: proc(
-	t: ^Tokenizer,
-) -> (
-	tok: Token,
-	has_token: bool,
-	continue_loop: bool,
-) {
+@(private = "file")
+doctype_eof :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
+	perr_eof(t, .Eof_In_Doctype)
+	t.force_quirks = true
+	return emit_doctype(t), true, false
+}
+
+@(private = "file")
+doctype_bogus :: proc(t: ^Tokenizer, force_quirks: bool) -> (tok: Token, has_token: bool, continue_loop: bool) {
+	if force_quirks {
+		t.force_quirks = true
+	}
+	reconsume(t)
+	t.state = .Bogus_DOCTYPE
+	return {}, false, true
+}
+
+// state_doctype: spec 13.2.5.53, entered after the DOCTYPE keyword.
+state_doctype :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
 	b, has := consume(t)
 	if !has {
-		// EOF: parse error, emit a DOCTYPE (empty name, force_quirks),
-		// then end-of-input.
-		t.force_quirks = true
-		return emit_doctype(t), true, false
+		return doctype_eof(t)
+	}
+	if is_html_whitespace(b) {
+		t.state = .Before_DOCTYPE_Name
+		return {}, false, true
+	}
+	// '>' and anything else (missing-whitespace-before-doctype-name) both
+	// reconsume in the before DOCTYPE name state.
+	if b != '>' {
+		perr(t, .Missing_Whitespace_Before_Doctype_Name)
+	}
+	reconsume(t)
+	t.state = .Before_DOCTYPE_Name
+	return {}, false, true
+}
+
+// state_before_doctype_name: spec 13.2.5.54.
+state_before_doctype_name :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
+	b, has := consume(t)
+	if !has {
+		return doctype_eof(t)
 	}
 	if is_html_whitespace(b) {
 		return {}, false, true
 	}
 	switch b {
 	case '>':
-		// Parse error: emit a DOCTYPE with an empty name and force_quirks.
+		// missing-doctype-name: force-quirks on, emit.
+		perr(t, .Missing_Doctype_Name)
 		t.force_quirks = true
 		return emit_doctype(t), true, true
+	case 0:
+		perr(t, .Unexpected_Null_Character)
+		append(&t.doctype_name, "\xEF\xBF\xBD")
+		t.state = .DOCTYPE_Name
+		return {}, false, true
 	case:
-		// Anything else: reconsume in DOCTYPE_Name.
-		t.cursor -= 1
+		append(&t.doctype_name, to_lower(b))
 		t.state = .DOCTYPE_Name
 		return {}, false, true
 	}
 }
 
-// state_doctype_name implements the "DOCTYPE name" state, accumulating a
-// lowercased doctype name.
+// state_doctype_name: spec 13.2.5.55.
 state_doctype_name :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
 	b, has := consume(t)
 	if !has {
-		// EOF: parse error, emit the DOCTYPE (force_quirks), then EOF.
-		t.force_quirks = true
-		return emit_doctype(t), true, false
+		return doctype_eof(t)
 	}
 	if is_html_whitespace(b) {
 		t.state = .After_DOCTYPE_Name
@@ -1953,179 +2253,115 @@ state_doctype_name :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, conti
 	}
 	switch b {
 	case '>':
-		// Emit the DOCTYPE (force_quirks is false here).
 		return emit_doctype(t), true, true
+	case 0:
+		perr(t, .Unexpected_Null_Character)
+		append(&t.doctype_name, "\xEF\xBF\xBD")
+		return {}, false, true
 	case:
 		append(&t.doctype_name, to_lower(b))
 		return {}, false, true
 	}
 }
 
-// state_after_doctype_name implements the "After DOCTYPE name" state,
-// entered after a whitespace byte terminates the doctype name.
-state_after_doctype_name :: proc(
-	t: ^Tokenizer,
-) -> (
-	tok: Token,
-	has_token: bool,
-	continue_loop: bool,
-) {
+// state_after_doctype_name: spec 13.2.5.56.
+state_after_doctype_name :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
 	b, has := consume(t)
 	if !has {
-		// EOF: parse error, emit the DOCTYPE (force_quirks), then EOF.
-		t.force_quirks = true
-		return emit_doctype(t), true, false
+		return doctype_eof(t)
 	}
 	if is_html_whitespace(b) {
 		return {}, false, true
 	}
-	switch b {
-	case '>':
+	if b == '>' {
 		return emit_doctype(t), true, true
-	case:
-		// Reconsume and check for the PUBLIC / SYSTEM keywords
-		// (case-insensitive). Anything else is a parse error: set
-		// force_quirks and enter Bogus_DOCTYPE.
-		t.cursor -= 1
-		if peek_equals_ci(t, "PUBLIC") {
-			t.cursor += u32(len("PUBLIC"))
-			t.state = .After_DOCTYPE_Public_Keyword
-			return {}, false, true
-		}
-		if peek_equals_ci(t, "SYSTEM") {
-			t.cursor += u32(len("SYSTEM"))
-			t.state = .After_DOCTYPE_System_Keyword
-			return {}, false, true
-		}
-		t.force_quirks = true
-		t.state = .Bogus_DOCTYPE
+	}
+	reconsume(t)
+	if peek_equals_ci(t, "PUBLIC") {
+		t.cursor += u32(len("PUBLIC"))
+		t.state = .After_DOCTYPE_Public_Keyword
 		return {}, false, true
 	}
-}
-
-// state_bogus_doctype implements the "Bogus DOCTYPE" state, entered after
-// a parse error in the doctype. Bytes are ignored until '>' or EOF; the
-// DOCTYPE is then emitted with force_quirks set.
-state_bogus_doctype :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
-	for {
-		b, has := consume(t)
-		if !has {
-			// EOF: emit the DOCTYPE, then end-of-input.
-			return emit_doctype(t), true, false
-		}
-		switch b {
-		case '>':
-			return emit_doctype(t), true, true
-		case:
-		// Ignore.
-		}
+	if peek_equals_ci(t, "SYSTEM") {
+		t.cursor += u32(len("SYSTEM"))
+		t.state = .After_DOCTYPE_System_Keyword
+		return {}, false, true
 	}
+	// invalid-character-sequence-after-doctype-name
+	t.cursor += 1
+	perr(t, .Invalid_Character_Sequence_After_Doctype_Name)
+	return doctype_bogus(t, true)
 }
 
-// ---------------------------------------------------------------------------
-// Public/System identifier doctype states
-// ---------------------------------------------------------------------------
-
-// state_after_doctype_public_keyword implements the "After DOCTYPE public
-// keyword" state, entered after the `PUBLIC` keyword has been consumed.
-state_after_doctype_public_keyword :: proc(
-	t: ^Tokenizer,
-) -> (
-	tok: Token,
-	has_token: bool,
-	continue_loop: bool,
-) {
+// state_after_doctype_public_keyword: spec 13.2.5.57.
+state_after_doctype_public_keyword :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
 	b, has := consume(t)
 	if !has {
-		// EOF: parse error, emit the DOCTYPE (force_quirks), then EOF.
-		t.force_quirks = true
-		return emit_doctype(t), true, false
+		return doctype_eof(t)
 	}
 	if is_html_whitespace(b) {
 		t.state = .Before_DOCTYPE_Public_Identifier
-		return {}, false, true
-	}
-	switch b {
-	case '>':
-		// Parse error: emit the DOCTYPE (force_quirks), transition to Data.
-		t.force_quirks = true
-		return emit_doctype(t), true, true
-	case:
-		// Parse error: set force_quirks, reconsume in
-		// Before_DOCTYPE_Public_Identifier.
-		t.force_quirks = true
-		t.cursor -= 1
-		t.state = .Before_DOCTYPE_Public_Identifier
-		return {}, false, true
-	}
-}
-
-// state_before_doctype_public_identifier implements the
-// "Before DOCTYPE public identifier" state.
-state_before_doctype_public_identifier :: proc(
-	t: ^Tokenizer,
-) -> (
-	tok: Token,
-	has_token: bool,
-	continue_loop: bool,
-) {
-	b, has := consume(t)
-	if !has {
-		// EOF: parse error, emit the DOCTYPE (force_quirks), then EOF.
-		t.force_quirks = true
-		return emit_doctype(t), true, false
-	}
-	if is_html_whitespace(b) {
 		return {}, false, true
 	}
 	switch b {
 	case '"':
+		perr(t, .Missing_Whitespace_After_Doctype_Public_Keyword)
+		t.has_public_id = true
 		t.state = .DOCTYPE_Public_Identifier_Double_Quoted
 		return {}, false, true
 	case '\'':
+		perr(t, .Missing_Whitespace_After_Doctype_Public_Keyword)
+		t.has_public_id = true
 		t.state = .DOCTYPE_Public_Identifier_Single_Quoted
 		return {}, false, true
 	case '>':
-		// Parse error: emit the DOCTYPE (empty public, force_quirks).
+		perr(t, .Missing_Doctype_Public_Identifier)
 		t.force_quirks = true
 		return emit_doctype(t), true, true
 	case:
-		// Parse error: set force_quirks, transition to Bogus_DOCTYPE.
-		t.force_quirks = true
-		t.state = .Bogus_DOCTYPE
-		return {}, false, true
+		perr(t, .Missing_Quote_Before_Doctype_Public_Identifier)
+		return doctype_bogus(t, true)
 	}
 }
 
-// state_doctype_public_identifier_double_quoted implements the
-// "DOCTYPE public identifier (double-quoted)" state.
-state_doctype_public_identifier_double_quoted :: proc(
-	t: ^Tokenizer,
-) -> (
-	tok: Token,
-	has_token: bool,
-	continue_loop: bool,
-) {
+// state_before_doctype_public_identifier: spec 13.2.5.58.
+state_before_doctype_public_identifier :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
 	b, has := consume(t)
 	if !has {
-		// EOF: parse error, emit the DOCTYPE (force_quirks), then EOF.
-		t.force_quirks = true
-		return emit_doctype(t), true, false
+		return doctype_eof(t)
+	}
+	if is_html_whitespace(b) {
+		return {}, false, true
 	}
 	switch b {
 	case '"':
-		t.state = .After_DOCTYPE_Public_Identifier
+		t.has_public_id = true
+		t.state = .DOCTYPE_Public_Identifier_Double_Quoted
 		return {}, false, true
+	case '\'':
+		t.has_public_id = true
+		t.state = .DOCTYPE_Public_Identifier_Single_Quoted
+		return {}, false, true
+	case '>':
+		perr(t, .Missing_Doctype_Public_Identifier)
+		t.force_quirks = true
+		return emit_doctype(t), true, true
 	case:
-		append(&t.public_id, b)
-		return {}, false, true
+		perr(t, .Missing_Quote_Before_Doctype_Public_Identifier)
+		return doctype_bogus(t, true)
 	}
 }
 
-// state_doctype_public_identifier_single_quoted implements the
-// "DOCTYPE public identifier (single-quoted)" state.
-state_doctype_public_identifier_single_quoted :: proc(
+// doctype_identifier: spec 13.2.5.59/60/65/66, the four quoted identifier
+// states, which differ only in the closing quote, the buffer, and the state
+// that follows.
+@(private = "file")
+doctype_identifier :: proc(
 	t: ^Tokenizer,
+	quote: byte,
+	buf: ^[dynamic]byte,
+	after: State,
+	abrupt: Error_Code,
 ) -> (
 	tok: Token,
 	has_token: bool,
@@ -2133,34 +2369,39 @@ state_doctype_public_identifier_single_quoted :: proc(
 ) {
 	b, has := consume(t)
 	if !has {
-		// EOF: parse error, emit the DOCTYPE (force_quirks), then EOF.
-		t.force_quirks = true
-		return emit_doctype(t), true, false
+		return doctype_eof(t)
 	}
 	switch b {
-	case '\'':
-		t.state = .After_DOCTYPE_Public_Identifier
+	case quote:
+		t.state = after
 		return {}, false, true
+	case 0:
+		perr(t, .Unexpected_Null_Character)
+		append(buf, "\xEF\xBF\xBD")
+		return {}, false, true
+	case '>':
+		perr(t, abrupt)
+		t.force_quirks = true
+		return emit_doctype(t), true, true
 	case:
-		append(&t.public_id, b)
+		append(buf, b)
 		return {}, false, true
 	}
 }
 
-// state_after_doctype_public_identifier implements the
-// "After DOCTYPE public identifier" state.
-state_after_doctype_public_identifier :: proc(
-	t: ^Tokenizer,
-) -> (
-	tok: Token,
-	has_token: bool,
-	continue_loop: bool,
-) {
+state_doctype_public_identifier_double_quoted :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
+	return doctype_identifier(t, '"', &t.public_id, .After_DOCTYPE_Public_Identifier, .Abrupt_Doctype_Public_Identifier)
+}
+
+state_doctype_public_identifier_single_quoted :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
+	return doctype_identifier(t, '\'', &t.public_id, .After_DOCTYPE_Public_Identifier, .Abrupt_Doctype_Public_Identifier)
+}
+
+// state_after_doctype_public_identifier: spec 13.2.5.61.
+state_after_doctype_public_identifier :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
 	b, has := consume(t)
 	if !has {
-		// EOF: parse error, emit the DOCTYPE (force_quirks), then EOF.
-		t.force_quirks = true
-		return emit_doctype(t), true, false
+		return doctype_eof(t)
 	}
 	if is_html_whitespace(b) {
 		t.state = .Between_DOCTYPE_Public_And_System_Identifiers
@@ -2168,208 +2409,146 @@ state_after_doctype_public_identifier :: proc(
 	}
 	switch b {
 	case '>':
-		// Emit the DOCTYPE, transition to Data.
 		return emit_doctype(t), true, true
 	case '"':
-		// Parse error: transition to DOCTYPE_System_Identifier_Double_Quoted.
+		perr(t, .Missing_Whitespace_Between_Doctype_Public_And_System_Identifiers)
+		t.has_system_id = true
 		t.state = .DOCTYPE_System_Identifier_Double_Quoted
 		return {}, false, true
 	case '\'':
-		// Parse error: transition to DOCTYPE_System_Identifier_Single_Quoted.
+		perr(t, .Missing_Whitespace_Between_Doctype_Public_And_System_Identifiers)
+		t.has_system_id = true
 		t.state = .DOCTYPE_System_Identifier_Single_Quoted
 		return {}, false, true
 	case:
-		// Parse error: set force_quirks, transition to Bogus_DOCTYPE.
-		t.force_quirks = true
-		t.state = .Bogus_DOCTYPE
-		return {}, false, true
+		perr(t, .Missing_Quote_Before_Doctype_System_Identifier)
+		return doctype_bogus(t, true)
 	}
 }
 
-// state_between_doctype_public_and_system_identifiers implements the
-// "Between DOCTYPE public and system identifiers" state.
-state_between_doctype_public_and_system_identifiers :: proc(
-	t: ^Tokenizer,
-) -> (
-	tok: Token,
-	has_token: bool,
-	continue_loop: bool,
-) {
+// state_between_doctype_public_and_system_identifiers: spec 13.2.5.62.
+state_between_doctype_public_and_system_identifiers :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
 	b, has := consume(t)
 	if !has {
-		// EOF: parse error, emit the DOCTYPE (force_quirks), then EOF.
-		t.force_quirks = true
-		return emit_doctype(t), true, false
+		return doctype_eof(t)
 	}
 	if is_html_whitespace(b) {
 		return {}, false, true
 	}
 	switch b {
 	case '>':
-		// Emit the DOCTYPE, transition to Data.
 		return emit_doctype(t), true, true
 	case '"':
+		t.has_system_id = true
 		t.state = .DOCTYPE_System_Identifier_Double_Quoted
 		return {}, false, true
 	case '\'':
+		t.has_system_id = true
 		t.state = .DOCTYPE_System_Identifier_Single_Quoted
 		return {}, false, true
 	case:
-		// Parse error: set force_quirks, transition to Bogus_DOCTYPE.
-		t.force_quirks = true
-		t.state = .Bogus_DOCTYPE
-		return {}, false, true
+		perr(t, .Missing_Quote_Before_Doctype_System_Identifier)
+		return doctype_bogus(t, true)
 	}
 }
 
-// state_after_doctype_system_keyword implements the "After DOCTYPE system
-// keyword" state, entered after the `SYSTEM` keyword has been consumed.
-state_after_doctype_system_keyword :: proc(
-	t: ^Tokenizer,
-) -> (
-	tok: Token,
-	has_token: bool,
-	continue_loop: bool,
-) {
+// state_after_doctype_system_keyword: spec 13.2.5.63.
+state_after_doctype_system_keyword :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
 	b, has := consume(t)
 	if !has {
-		// EOF: parse error, emit the DOCTYPE (force_quirks), then EOF.
-		t.force_quirks = true
-		return emit_doctype(t), true, false
+		return doctype_eof(t)
 	}
 	if is_html_whitespace(b) {
 		t.state = .Before_DOCTYPE_System_Identifier
 		return {}, false, true
 	}
 	switch b {
-	case '>':
-		// Parse error: emit the DOCTYPE (force_quirks), transition to Data.
-		t.force_quirks = true
-		return emit_doctype(t), true, true
-	case:
-		// Parse error: set force_quirks, reconsume in
-		// Before_DOCTYPE_System_Identifier.
-		t.force_quirks = true
-		t.cursor -= 1
-		t.state = .Before_DOCTYPE_System_Identifier
-		return {}, false, true
-	}
-}
-
-// state_before_doctype_system_identifier implements the
-// "Before DOCTYPE system identifier" state.
-state_before_doctype_system_identifier :: proc(
-	t: ^Tokenizer,
-) -> (
-	tok: Token,
-	has_token: bool,
-	continue_loop: bool,
-) {
-	b, has := consume(t)
-	if !has {
-		// EOF: parse error, emit the DOCTYPE (force_quirks), then EOF.
-		t.force_quirks = true
-		return emit_doctype(t), true, false
-	}
-	if is_html_whitespace(b) {
-		return {}, false, true
-	}
-	switch b {
 	case '"':
+		perr(t, .Missing_Whitespace_After_Doctype_System_Keyword)
+		t.has_system_id = true
 		t.state = .DOCTYPE_System_Identifier_Double_Quoted
 		return {}, false, true
 	case '\'':
+		perr(t, .Missing_Whitespace_After_Doctype_System_Keyword)
+		t.has_system_id = true
 		t.state = .DOCTYPE_System_Identifier_Single_Quoted
 		return {}, false, true
 	case '>':
-		// Parse error: emit the DOCTYPE (empty system, force_quirks).
+		perr(t, .Missing_Doctype_System_Identifier)
 		t.force_quirks = true
 		return emit_doctype(t), true, true
 	case:
-		// Parse error: set force_quirks, transition to Bogus_DOCTYPE.
-		t.force_quirks = true
-		t.state = .Bogus_DOCTYPE
-		return {}, false, true
+		perr(t, .Missing_Quote_Before_Doctype_System_Identifier)
+		return doctype_bogus(t, true)
 	}
 }
 
-// state_doctype_system_identifier_double_quoted implements the
-// "DOCTYPE system identifier (double-quoted)" state.
-state_doctype_system_identifier_double_quoted :: proc(
-	t: ^Tokenizer,
-) -> (
-	tok: Token,
-	has_token: bool,
-	continue_loop: bool,
-) {
+// state_before_doctype_system_identifier: spec 13.2.5.64.
+state_before_doctype_system_identifier :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
 	b, has := consume(t)
 	if !has {
-		// EOF: parse error, emit the DOCTYPE (force_quirks), then EOF.
-		t.force_quirks = true
-		return emit_doctype(t), true, false
-	}
-	switch b {
-	case '"':
-		t.state = .After_DOCTYPE_System_Identifier
-		return {}, false, true
-	case:
-		append(&t.system_id, b)
-		return {}, false, true
-	}
-}
-
-// state_doctype_system_identifier_single_quoted implements the
-// "DOCTYPE system identifier (single-quoted)" state.
-state_doctype_system_identifier_single_quoted :: proc(
-	t: ^Tokenizer,
-) -> (
-	tok: Token,
-	has_token: bool,
-	continue_loop: bool,
-) {
-	b, has := consume(t)
-	if !has {
-		// EOF: parse error, emit the DOCTYPE (force_quirks), then EOF.
-		t.force_quirks = true
-		return emit_doctype(t), true, false
-	}
-	switch b {
-	case '\'':
-		t.state = .After_DOCTYPE_System_Identifier
-		return {}, false, true
-	case:
-		append(&t.system_id, b)
-		return {}, false, true
-	}
-}
-
-// state_after_doctype_system_identifier implements the
-// "After DOCTYPE system identifier" state.
-state_after_doctype_system_identifier :: proc(
-	t: ^Tokenizer,
-) -> (
-	tok: Token,
-	has_token: bool,
-	continue_loop: bool,
-) {
-	b, has := consume(t)
-	if !has {
-		// EOF: parse error, emit the DOCTYPE (force_quirks), then EOF.
-		t.force_quirks = true
-		return emit_doctype(t), true, false
+		return doctype_eof(t)
 	}
 	if is_html_whitespace(b) {
 		return {}, false, true
 	}
 	switch b {
+	case '"':
+		t.has_system_id = true
+		t.state = .DOCTYPE_System_Identifier_Double_Quoted
+		return {}, false, true
+	case '\'':
+		t.has_system_id = true
+		t.state = .DOCTYPE_System_Identifier_Single_Quoted
+		return {}, false, true
 	case '>':
-		// Emit the DOCTYPE, transition to Data.
+		perr(t, .Missing_Doctype_System_Identifier)
+		t.force_quirks = true
 		return emit_doctype(t), true, true
 	case:
-		// Parse error: set force_quirks, transition to Bogus_DOCTYPE.
-		t.force_quirks = true
-		t.state = .Bogus_DOCTYPE
+		perr(t, .Missing_Quote_Before_Doctype_System_Identifier)
+		return doctype_bogus(t, true)
+	}
+}
+
+state_doctype_system_identifier_double_quoted :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
+	return doctype_identifier(t, '"', &t.system_id, .After_DOCTYPE_System_Identifier, .Abrupt_Doctype_System_Identifier)
+}
+
+state_doctype_system_identifier_single_quoted :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
+	return doctype_identifier(t, '\'', &t.system_id, .After_DOCTYPE_System_Identifier, .Abrupt_Doctype_System_Identifier)
+}
+
+// state_after_doctype_system_identifier: spec 13.2.5.67. The anything-else
+// branch does not set force-quirks.
+state_after_doctype_system_identifier :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
+	b, has := consume(t)
+	if !has {
+		return doctype_eof(t)
+	}
+	if is_html_whitespace(b) {
 		return {}, false, true
+	}
+	if b == '>' {
+		return emit_doctype(t), true, true
+	}
+	perr(t, .Unexpected_Character_After_Doctype_System_Identifier)
+	return doctype_bogus(t, false)
+}
+
+// state_bogus_doctype: spec 13.2.5.68.
+state_bogus_doctype :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
+	for {
+		b, has := consume(t)
+		if !has {
+			return emit_doctype(t), true, false
+		}
+		if b == '>' {
+			return emit_doctype(t), true, true
+		}
+		if b == 0 {
+			perr(t, .Unexpected_Null_Character)
+		}
 	}
 }
 
@@ -2399,6 +2578,7 @@ state_after_doctype_system_identifier :: proc(
 @(private = "file")
 rawtext_on_lt :: proc(t: ^Tokenizer, lt_state: State) {
 	char_owned_begin(t)
+	t.token_start = t.cursor
 	t.cursor += 1
 	t.state = lt_state
 }
@@ -2408,6 +2588,7 @@ rawtext_on_lt :: proc(t: ^Tokenizer, lt_state: State) {
 // NUL, and appends U+FFFD (the replacement character) to char_buf.
 @(private = "file")
 rawtext_consume_null :: proc(t: ^Tokenizer) {
+	perr_at(t, .Unexpected_Null_Character, t.cursor)
 	char_owned_begin(t)
 	t.cursor += 1 // consume the NUL
 	append(&t.char_buf, 0xEF)
@@ -2433,20 +2614,30 @@ append_end_tag_text :: proc(t: ^Tokenizer) {
 	append(&t.char_buf, ..t.pending_end_tag[:])
 }
 
-// end_tag_matches reports whether the accumulated pending_end_tag matches
-// the tag name that opened the current raw-text mode (case-insensitive;
-// both are lowercased, so a direct byte comparison suffices).
+// end_tag_matches reports whether the end tag name accumulated in
+// pending_end_tag (original case) is the appropriate end tag, i.e. matches
+// the last start tag emitted (spec 13.2.5).
 @(private = "file")
 end_tag_matches :: proc(t: ^Tokenizer) -> bool {
-	if len(t.pending_end_tag) != len(t.rawtext_tag_name) {
+	if len(t.pending_end_tag) != len(t.last_start_tag) {
 		return false
 	}
 	for i in 0 ..< len(t.pending_end_tag) {
-		if t.pending_end_tag[i] != t.rawtext_tag_name[i] {
+		if to_lower(t.pending_end_tag[i]) != t.last_start_tag[i] {
 			return false
 		}
 	}
 	return true
+}
+
+// append_pending_as_tag_name copies the accumulated end tag name into the
+// tag token's name, lowercased.
+@(private = "file")
+append_pending_as_tag_name :: proc(t: ^Tokenizer) {
+	for c in t.pending_end_tag {
+		append(&t.tag_name, to_lower(c))
+	}
+	clear(&t.pending_end_tag)
 }
 
 // pending_equals reports whether the accumulated pending_end_tag bytes
@@ -2499,6 +2690,11 @@ rawtext_data :: proc(
 			rawtext_consume_null(t)
 			continue
 		}
+		// spec: 13.2.3.5 — CR and CRLF normalize to LF; a zero-copy run
+		// cannot represent the rewritten byte, so switch to owned mode.
+		if b == '\r' {
+			char_owned_begin(t)
+		}
 		consumed, _ := consume(t)
 		if t.char_owned {
 			append(&t.char_buf, consumed)
@@ -2531,6 +2727,9 @@ state_plaintext :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue
 		if b == 0 {
 			rawtext_consume_null(t)
 			continue
+		}
+		if b == '\r' {
+			char_owned_begin(t)
 		}
 		consumed, _ := consume(t)
 		if t.char_owned {
@@ -2565,7 +2764,7 @@ rawtext_less_than_sign :: proc(
 	}
 	// Anything else: append '<', reconsume in rawtext.
 	append_literal(t, '<')
-	t.cursor -= 1
+	reconsume(t)
 	t.state = rawtext_state
 	return {}, false, true
 }
@@ -2592,14 +2791,14 @@ rawtext_end_tag_open :: proc(
 	}
 	if is_ascii_letter(b) {
 		clear(&t.pending_end_tag)
-		append(&t.pending_end_tag, to_lower(b))
+		append(&t.pending_end_tag, b)
 		t.state = end_tag_name_state
 		return {}, false, true
 	}
 	// Anything else: append "</", reconsume in rawtext.
 	append_literal(t, '<')
 	append_literal(t, '/')
-	t.cursor -= 1
+	reconsume(t)
 	t.state = rawtext_state
 	return {}, false, true
 }
@@ -2629,7 +2828,7 @@ rawtext_end_tag_name :: proc(
 	}
 	if is_ascii_letter(b) {
 		t.cursor += 1
-		append(&t.pending_end_tag, to_lower(b))
+		append(&t.pending_end_tag, b)
 		return {}, false, true
 	}
 
@@ -2667,16 +2866,14 @@ rawtext_end_tag_name :: proc(
 			// `>`: emit the End_Tag and return to Data.
 			reset_tag_buffers(t)
 			t.is_end_tag = true
-			append(&t.tag_name, ..t.pending_end_tag[:])
-			clear(&t.pending_end_tag)
+			append_pending_as_tag_name(t)
 			return emit_tag(t), true, true
 		}
 		// whitespace or `/`: set up the end tag and continue parsing its
 		// attributes (the tag is emitted later at `>`).
 		reset_tag_buffers(t)
 		t.is_end_tag = true
-		append(&t.tag_name, ..t.pending_end_tag[:])
-		clear(&t.pending_end_tag)
+		append_pending_as_tag_name(t)
 		t.state = transition
 		t.char_start = t.cursor
 		return {}, false, true
@@ -2804,7 +3001,7 @@ state_script_data_less_than_sign :: proc(
 	}
 	// Anything else: append '<', reconsume in Script_Data.
 	append_literal(t, '<')
-	t.cursor -= 1
+	reconsume(t)
 	t.state = .Script_Data
 	return {}, false, true
 }
@@ -2838,98 +3035,64 @@ state_script_data_end_tag_name :: proc(
 	return rawtext_end_tag_name(t, rs)
 }
 
-// state_script_data_escape_start implements the "Script data escape start"
-// state, entered after `<!` has been seen in script data. A following
-// `--` sequence enters escaped mode.
-state_script_data_escape_start :: proc(
-	t: ^Tokenizer,
-) -> (
-	tok: Token,
-	has_token: bool,
-	continue_loop: bool,
-) {
+// state_script_data_escape_start: spec 13.2.5.18, entered after `<!` (both
+// already emitted).
+state_script_data_escape_start :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
 	b, has := consume(t)
 	if !has {
-		// EOF: reconsume (nothing) in Script_Data, which flushes and ends.
 		t.state = .Script_Data
 		return {}, false, true
 	}
-	switch b {
-	case '-':
+	if b == '-' {
+		append_literal(t, '-')
 		t.state = .Script_Data_Escape_Start_Dash
 		return {}, false, true
-	case '<':
-		// Phase 4c (Script_Data_Escaped_Less_Than_Sign) is not implemented;
-		// treat '<' as literal. Reconsume it in Script_Data_Escaped, which
-		// appends '<' and stays in escaped mode.
-		t.cursor -= 1
-		t.state = .Script_Data_Escaped
-		return {}, false, true
-	case:
-		// Anything else: not an escape region; reconsume in Script_Data.
-		t.cursor -= 1
-		t.state = .Script_Data
-		return {}, false, true
 	}
+	reconsume(t)
+	t.state = .Script_Data
+	return {}, false, true
 }
 
-// state_script_data_escape_start_dash implements the "Script data escape
-// start dash" state, entered after `<!-`.
-state_script_data_escape_start_dash :: proc(
-	t: ^Tokenizer,
-) -> (
-	tok: Token,
-	has_token: bool,
-	continue_loop: bool,
-) {
+// state_script_data_escape_start_dash: spec 13.2.5.19.
+state_script_data_escape_start_dash :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
 	b, has := consume(t)
 	if !has {
 		t.state = .Script_Data
 		return {}, false, true
 	}
-	switch b {
-	case '-':
+	if b == '-' {
+		append_literal(t, '-')
 		t.state = .Script_Data_Escaped_Dash_Dash
 		return {}, false, true
-	case '<':
-		// Phase 4c stub: emit the pending '-', reconsume '<' in escaped mode
-		// (treated as literal text).
-		append_literal(t, '-')
-		t.cursor -= 1
-		t.state = .Script_Data_Escaped
-		return {}, false, true
-	case:
-		// Anything else: not an escape region; reconsume in Script_Data.
-		t.cursor -= 1
-		t.state = .Script_Data
-		return {}, false, true
 	}
+	reconsume(t)
+	t.state = .Script_Data
+	return {}, false, true
 }
 
-// state_script_data_escaped implements the "Script data escaped" state.
-// Inside an escaped region a `</script>` is not recognised as a closing
-// tag until a matching `-->` exits escaped mode; `<` begins either an
-// end-tag match (after `/`) or a double-escape sequence (after a letter).
-// A `-` begins a dash sequence that may exit escaped mode via `-->`.
-state_script_data_escaped :: proc(
-	t: ^Tokenizer,
-) -> (
-	tok: Token,
-	has_token: bool,
-	continue_loop: bool,
-) {
+// script_eof flushes any pending character data at end of input
+// (eof-in-script-html-comment-like-text: emit an end-of-file token).
+@(private = "file")
+script_eof :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
+	if flushed, ok := flush_character(t); ok {
+		return flushed, true, true
+	}
+	perr_eof(t, .Eof_In_Script_Html_Comment_Like_Text)
+	return {}, false, false
+}
+
+// state_script_data_escaped: spec 13.2.5.20. Every character is emitted as
+// it is consumed; the dash states only decide what `-->` and `<` mean.
+state_script_data_escaped :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
 	for {
 		b, has := peek_byte(t)
 		if !has {
-			// EOF: flush any accumulated character data, then end-of-input.
-			if flushed, ok := flush_character(t); ok {
-				return flushed, true, true
-			}
-			return {}, false, false
+			return script_eof(t)
 		}
 		switch b {
 		case '-':
 			t.cursor += 1
+			append_literal(t, '-')
 			t.state = .Script_Data_Escaped_Dash
 			return {}, false, true
 		case '<':
@@ -2938,6 +3101,10 @@ state_script_data_escaped :: proc(
 			return {}, false, true
 		case 0:
 			rawtext_consume_null(t)
+		case '\r':
+			char_owned_begin(t)
+			consumed, _ := consume(t)
+			append(&t.char_buf, consumed)
 		case:
 			consumed, _ := consume(t)
 			if t.char_owned {
@@ -2947,217 +3114,139 @@ state_script_data_escaped :: proc(
 	}
 }
 
-// state_script_data_escaped_dash implements the "Script data escaped dash"
-// state, entered after a single `-` in escaped mode. The pending `-` is
-// emitted on any non-`-` byte; `<` begins an escaped less-than-sign
-// sequence (end-tag match or double escape).
-state_script_data_escaped_dash :: proc(
-	t: ^Tokenizer,
-) -> (
-	tok: Token,
-	has_token: bool,
-	continue_loop: bool,
-) {
+// state_script_data_escaped_dash: spec 13.2.5.21.
+state_script_data_escaped_dash :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
 	b, has := consume(t)
 	if !has {
-		if flushed, ok := flush_character(t); ok {
-			return flushed, true, true
-		}
-		return {}, false, false
+		return script_eof(t)
 	}
 	switch b {
 	case '-':
+		append_literal(t, '-')
 		t.state = .Script_Data_Escaped_Dash_Dash
-		return {}, false, true
 	case '<':
-		// Emit the pending '-', then enter the escaped less-than-sign state.
-		append_literal(t, '-')
 		t.state = .Script_Data_Escaped_Less_Than_Sign
-		return {}, false, true
-	case:
-		// Anything else (including NUL): emit the pending '-',
-		// reconsume in Script_Data_Escaped.
-		append_literal(t, '-')
-		t.cursor -= 1
+	case 0:
+		reconsume(t)
+		rawtext_consume_null(t)
 		t.state = .Script_Data_Escaped
-		return {}, false, true
+	case:
+		append_literal(t, b)
+		t.state = .Script_Data_Escaped
 	}
+	return {}, false, true
 }
 
-// state_script_data_escaped_dash_dash implements the "Script data escaped
-// dash dash" state, entered after `--` in escaped mode. A following `>`
-// exits escaped mode (emitting `-->`); any other byte emits the pending
-// `--` and returns to escaped mode.
-state_script_data_escaped_dash_dash :: proc(
-	t: ^Tokenizer,
-) -> (
-	tok: Token,
-	has_token: bool,
-	continue_loop: bool,
-) {
+// state_script_data_escaped_dash_dash: spec 13.2.5.22.
+state_script_data_escaped_dash_dash :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
 	b, has := consume(t)
 	if !has {
-		if flushed, ok := flush_character(t); ok {
-			return flushed, true, true
-		}
-		return {}, false, false
+		return script_eof(t)
 	}
 	switch b {
 	case '-':
-		// Stay in Script_Data_Escaped_Dash_Dash (no emit).
-		return {}, false, true
+		append_literal(t, '-')
 	case '<':
-		// Emit the pending '--', then enter the escaped less-than-sign state.
-		append_literal(t, '-')
-		append_literal(t, '-')
 		t.state = .Script_Data_Escaped_Less_Than_Sign
-		return {}, false, true
 	case '>':
-		// Exit escaped mode: emit the pending '--' plus this '>'.
-		append_literal(t, '-')
-		append_literal(t, '-')
 		append_literal(t, '>')
 		t.state = .Script_Data
-		return {}, false, true
-	case:
-		// Anything else (including NUL): emit the pending '--',
-		// reconsume in Script_Data_Escaped.
-		append_literal(t, '-')
-		append_literal(t, '-')
-		t.cursor -= 1
+	case 0:
+		reconsume(t)
+		rawtext_consume_null(t)
 		t.state = .Script_Data_Escaped
-		return {}, false, true
+	case:
+		append_literal(t, b)
+		t.state = .Script_Data_Escaped
 	}
+	return {}, false, true
 }
 
-// ---------------------------------------------------------------------------
-// Script-data double-escape states (Phase 4c)
-// ---------------------------------------------------------------------------
-//
-// Inside an escaped (`<!-- ... -->`) region, a `<script>` sequence starts
-// "double-escaped" mode, in which a following `</script>` is NOT recognised
-// as the closing end tag. Only a later `<script>` (matching via the
-// double-escape-end state) or a `-->` exits double-escaped mode. This
-// handles deeply nested script/comment patterns.
-//
-// The accumulated `<` and keyword letters are kept in `pending_end_tag`
-// (mirroring the end-tag matching helpers) and emitted to the character
-// buffer either when the keyword completes ("script") or on bail-out.
-
-// state_script_data_escaped_less_than_sign implements the
-// "Script data escaped less-than sign" state, entered from Script_Data_Escaped
-// (or the escaped dash states) on `<`. The `<` has already been consumed.
-state_script_data_escaped_less_than_sign :: proc(
-	t: ^Tokenizer,
-) -> (
-	tok: Token,
-	has_token: bool,
-	continue_loop: bool,
-) {
+// state_script_data_escaped_less_than_sign: spec 13.2.5.23.
+state_script_data_escaped_less_than_sign :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
 	b, has := consume(t)
 	if !has {
-		// EOF: append '<' as character data, reconsume(EOF) in escaped.
 		append_literal(t, '<')
 		t.state = .Script_Data_Escaped
 		return {}, false, true
 	}
 	if b == '/' {
-		// Begin an end-tag match that returns to Script_Data_Escaped on
-		// mismatch (rather than Script_Data).
 		clear(&t.pending_end_tag)
 		t.escaped_end_tag = true
 		t.state = .Script_Data_End_Tag_Open
 		return {}, false, true
 	}
 	if is_ascii_letter(b) {
-		// Could be the start of `<script>` for double-escape. Accumulate
-		// the lowercased letter in pending_end_tag; the `<` and the name
-		// are emitted later (on success or bail-out) by double_escape_start.
 		clear(&t.pending_end_tag)
-		append(&t.pending_end_tag, to_lower(b))
+		append_literal(t, '<')
+		reconsume(t)
 		t.state = .Script_Data_Double_Escape_Start
 		return {}, false, true
 	}
-	// Anything else: append '<', reconsume in Script_Data_Escaped.
 	append_literal(t, '<')
-	t.cursor -= 1
+	reconsume(t)
 	t.state = .Script_Data_Escaped
 	return {}, false, true
 }
 
-// state_script_data_double_escape_start matches the `script` keyword after a
-// `<` in escaped mode. On completing "script" it emits the `<script` text and
-// enters double-escaped mode; on any other terminator it emits `<` + the
-// accumulated name and returns to escaped mode.
-state_script_data_double_escape_start :: proc(
-	t: ^Tokenizer,
-) -> (
-	tok: Token,
-	has_token: bool,
-	continue_loop: bool,
-) {
+// double_escape_switch: spec 13.2.5.26/31 — on a terminator, the temporary
+// buffer decides between the escaped and double-escaped states; the
+// terminator itself is emitted either way.
+@(private = "file")
+double_escape_switch :: proc(t: ^Tokenizer, b: byte, on_script: State, otherwise: State) {
+	if pending_equals(t, "script") {
+		t.state = on_script
+	} else {
+		t.state = otherwise
+	}
+	append_literal(t, b)
+}
+
+// state_script_data_double_escape_start: spec 13.2.5.26. Letters are
+// emitted in their original case and lowercased into the temporary buffer.
+state_script_data_double_escape_start :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
 	b, has := consume(t)
 	if !has {
-		// EOF: emit '<' + name, reconsume(EOF) in escaped.
-		append_literal(t, '<')
-		append(&t.char_buf, ..t.pending_end_tag[:])
-		clear(&t.pending_end_tag)
 		t.state = .Script_Data_Escaped
 		return {}, false, true
 	}
-	if is_ascii_letter(b) {
+	switch {
+	case is_html_whitespace(b), b == '/', b == '>':
+		double_escape_switch(t, b, .Script_Data_Double_Escaped, .Script_Data_Escaped)
+	case is_ascii_letter(b):
 		append(&t.pending_end_tag, to_lower(b))
-		if pending_equals(t, "script") {
-			// Success: emit `<` + "script", enter double-escaped mode.
-			append_literal(t, '<')
-			append(&t.char_buf, ..t.pending_end_tag[:])
-			clear(&t.pending_end_tag)
-			t.state = .Script_Data_Double_Escaped
-		}
-		return {}, false, true
+		append_literal(t, b)
+	case:
+		reconsume(t)
+		t.state = .Script_Data_Escaped
 	}
-	// Whitespace, `/`, `>`, or any other byte: the `<` was not `<script>`.
-	// Emit `<` + the accumulated name and reconsume the byte in escaped.
-	append_literal(t, '<')
-	append(&t.char_buf, ..t.pending_end_tag[:])
-	clear(&t.pending_end_tag)
-	t.cursor -= 1
-	t.state = .Script_Data_Escaped
 	return {}, false, true
 }
 
-// state_script_data_double_escaped implements the "Script data double
-// escaped" state. In this mode `</script>` is plain text; a `<` begins a
-// potential double-escape-end match, and `-->` (via the dash states) exits
-// double-escaped mode.
-state_script_data_double_escaped :: proc(
-	t: ^Tokenizer,
-) -> (
-	tok: Token,
-	has_token: bool,
-	continue_loop: bool,
-) {
+// state_script_data_double_escaped: spec 13.2.5.27.
+state_script_data_double_escaped :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
 	for {
 		b, has := peek_byte(t)
 		if !has {
-			// EOF: flush any accumulated character data, then end-of-input.
-			if flushed, ok := flush_character(t); ok {
-				return flushed, true, true
-			}
-			return {}, false, false
+			return script_eof(t)
 		}
 		switch b {
 		case '-':
 			t.cursor += 1
+			append_literal(t, '-')
 			t.state = .Script_Data_Double_Escaped_Dash
 			return {}, false, true
 		case '<':
 			t.cursor += 1
-			clear(&t.pending_end_tag)
-			t.state = .Script_Data_Double_Escape_End
+			append_literal(t, '<')
+			t.state = .Script_Data_Double_Escaped_Less_Than_Sign
 			return {}, false, true
 		case 0:
 			rawtext_consume_null(t)
+		case '\r':
+			char_owned_begin(t)
+			consumed, _ := consume(t)
+			append(&t.char_buf, consumed)
 		case:
 			consumed, _ := consume(t)
 			if t.char_owned {
@@ -3167,129 +3256,91 @@ state_script_data_double_escaped :: proc(
 	}
 }
 
-// state_script_data_double_escaped_dash implements the "Script data double
-// escaped dash" state, entered after a single `-` in double-escaped mode.
-state_script_data_double_escaped_dash :: proc(
-	t: ^Tokenizer,
-) -> (
-	tok: Token,
-	has_token: bool,
-	continue_loop: bool,
-) {
+// state_script_data_double_escaped_dash: spec 13.2.5.28.
+state_script_data_double_escaped_dash :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
 	b, has := consume(t)
 	if !has {
-		if flushed, ok := flush_character(t); ok {
-			return flushed, true, true
-		}
-		return {}, false, false
+		return script_eof(t)
 	}
 	switch b {
 	case '-':
+		append_literal(t, '-')
 		t.state = .Script_Data_Double_Escaped_Dash_Dash
-		return {}, false, true
 	case '<':
-		// Emit the pending '-', then begin a double-escape-end match.
-		append_literal(t, '-')
-		clear(&t.pending_end_tag)
-		t.state = .Script_Data_Double_Escape_End
-		return {}, false, true
-	case:
-		// Anything else: emit the pending '-', reconsume in double-escaped.
-		append_literal(t, '-')
-		t.cursor -= 1
+		append_literal(t, '<')
+		t.state = .Script_Data_Double_Escaped_Less_Than_Sign
+	case 0:
+		reconsume(t)
+		rawtext_consume_null(t)
 		t.state = .Script_Data_Double_Escaped
-		return {}, false, true
+	case:
+		append_literal(t, b)
+		t.state = .Script_Data_Double_Escaped
 	}
+	return {}, false, true
 }
 
-// state_script_data_double_escaped_dash_dash implements the "Script data
-// double escaped dash dash" state, entered after `--` in double-escaped mode.
-// A following `>` emits `-->` and exits to plain script data; `<` begins a
-// double-escape-end match; any other byte emits `--` and returns to
-// double-escaped mode.
-state_script_data_double_escaped_dash_dash :: proc(
-	t: ^Tokenizer,
-) -> (
-	tok: Token,
-	has_token: bool,
-	continue_loop: bool,
-) {
+// state_script_data_double_escaped_dash_dash: spec 13.2.5.29.
+state_script_data_double_escaped_dash_dash :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
 	b, has := consume(t)
 	if !has {
-		if flushed, ok := flush_character(t); ok {
-			return flushed, true, true
-		}
-		return {}, false, false
+		return script_eof(t)
 	}
 	switch b {
 	case '-':
-		// Stay in Script_Data_Double_Escaped_Dash_Dash (no emit).
-		return {}, false, true
+		append_literal(t, '-')
 	case '<':
-		// Emit the pending '--', then begin a double-escape-end match.
-		append_literal(t, '-')
-		append_literal(t, '-')
-		clear(&t.pending_end_tag)
-		t.state = .Script_Data_Double_Escape_End
-		return {}, false, true
+		append_literal(t, '<')
+		t.state = .Script_Data_Double_Escaped_Less_Than_Sign
 	case '>':
-		// Exit double-escaped mode: emit the pending '--' plus this '>'.
-		append_literal(t, '-')
-		append_literal(t, '-')
 		append_literal(t, '>')
 		t.state = .Script_Data
-		return {}, false, true
-	case:
-		// Anything else: emit the pending '--', reconsume in double-escaped.
-		append_literal(t, '-')
-		append_literal(t, '-')
-		t.cursor -= 1
+	case 0:
+		reconsume(t)
+		rawtext_consume_null(t)
 		t.state = .Script_Data_Double_Escaped
-		return {}, false, true
+	case:
+		append_literal(t, b)
+		t.state = .Script_Data_Double_Escaped
 	}
+	return {}, false, true
 }
 
-// state_script_data_double_escape_end matches the `script` keyword after a
-// `<` in double-escaped mode. On completing "script" it emits the `<script`
-// text and exits to escaped mode (the `</script>`-like sequence is just
-// text, not a closing tag). On any other terminator it emits `<` + the
-// accumulated name and returns to double-escaped mode.
-state_script_data_double_escape_end :: proc(
-	t: ^Tokenizer,
-) -> (
-	tok: Token,
-	has_token: bool,
-	continue_loop: bool,
-) {
+// state_script_data_double_escaped_less_than_sign: spec 13.2.5.30.
+state_script_data_double_escaped_less_than_sign :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
 	b, has := consume(t)
 	if !has {
-		// EOF: emit '<' + name, reconsume(EOF) in double-escaped.
-		append_literal(t, '<')
-		append(&t.char_buf, ..t.pending_end_tag[:])
-		clear(&t.pending_end_tag)
 		t.state = .Script_Data_Double_Escaped
 		return {}, false, true
 	}
-	if is_ascii_letter(b) {
-		append(&t.pending_end_tag, to_lower(b))
-		if pending_equals(t, "script") {
-			// The `<script` exits double-escaped mode back to escaped mode.
-			// Emit the `<` + "script" text and return to escaped mode.
-			append_literal(t, '<')
-			append(&t.char_buf, ..t.pending_end_tag[:])
-			clear(&t.pending_end_tag)
-			t.state = .Script_Data_Escaped
-		}
+	if b == '/' {
+		clear(&t.pending_end_tag)
+		append_literal(t, '/')
+		t.state = .Script_Data_Double_Escape_End
 		return {}, false, true
 	}
-	// Whitespace, `/`, `>`, or any other byte: the `<` was not `<script>`.
-	// Emit `<` + the accumulated name and reconsume the byte in
-	// double-escaped mode.
-	append_literal(t, '<')
-	append(&t.char_buf, ..t.pending_end_tag[:])
-	clear(&t.pending_end_tag)
-	t.cursor -= 1
+	reconsume(t)
 	t.state = .Script_Data_Double_Escaped
+	return {}, false, true
+}
+
+// state_script_data_double_escape_end: spec 13.2.5.31.
+state_script_data_double_escape_end :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
+	b, has := consume(t)
+	if !has {
+		t.state = .Script_Data_Double_Escaped
+		return {}, false, true
+	}
+	switch {
+	case is_html_whitespace(b), b == '/', b == '>':
+		double_escape_switch(t, b, .Script_Data_Escaped, .Script_Data_Double_Escaped)
+	case is_ascii_letter(b):
+		append(&t.pending_end_tag, to_lower(b))
+		append_literal(t, b)
+	case:
+		reconsume(t)
+		t.state = .Script_Data_Double_Escaped
+	}
 	return {}, false, true
 }
 
@@ -3337,280 +3388,192 @@ state_character_reference :: proc(
 	return {}, false, true
 }
 
-// state_named_character_reference implements the "Named character
-// reference" state. It accumulates an alphanumeric name, then looks it up
-// in the entity table. A match followed by ';' (or a legacy entity without
-// ';') emits the decoded text; otherwise the '&' is treated as literal and
-// the name is reconsumed in the return state via Ambiguous_Ampersand.
-state_named_character_reference :: proc(
-	t: ^Tokenizer,
-) -> (
-	tok: Token,
-	has_token: bool,
-	continue_loop: bool,
-) {
+// state_named_character_reference: spec 13.2.5.78. Consumes the longest
+// run of alphanumerics, then finds the longest table identifier that is a
+// prefix of it. An identifier that requires a semicolon only matches when
+// the ';' follows it; a legacy identifier matches without one, except in
+// an attribute value when the next character is '=' or alphanumeric.
+state_named_character_reference :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
 	name_start := t.cursor
+	for {
+		b, has := peek_byte(t)
+		if !has || !is_ascii_alphanumeric(b) {
+			break
+		}
+		t.cursor += 1
+	}
+	name := t.source[name_start:t.cursor]
+	term, has_term := peek_byte(t)
+	in_attribute := is_attr_return_state(t.return_state)
+
+	for l := len(name); l > 0; l -= 1 {
+		prefix := name[:l]
+		replacement, found := NAMED_ENTITIES[prefix]
+		if !found {
+			continue
+		}
+		if l == len(name) && has_term && term == ';' {
+			t.cursor = name_start + u32(l) + 1
+			append_char_ref(t, replacement)
+			t.state = t.return_state
+			return {}, false, true
+		}
+		if prefix not_in LEGACY_ENTITIES {
+			continue
+		}
+		// missing-semicolon-after-character-reference. For historical
+		// reasons an attribute keeps the text verbatim when the reference
+		// runs straight into '=' or an alphanumeric.
+		next: byte
+		if l < len(name) {
+			next = name[l]
+		} else if has_term {
+			next = term
+		}
+		if in_attribute && (next == '=' || is_ascii_alphanumeric(next)) {
+			// Flush "&" and let the return state consume the name verbatim.
+			t.cursor = name_start
+			append_char_ref(t, "&")
+			t.state = t.return_state
+			return {}, false, true
+		}
+		perr_at(t, .Missing_Semicolon_After_Character_Reference, name_start + u32(l))
+		t.cursor = name_start + u32(l)
+		append_char_ref(t, replacement)
+		t.state = t.return_state
+		return {}, false, true
+	}
+	// No match: flush the '&' and let the return state consume the name.
+	t.cursor = name_start
+	append_char_ref(t, "&")
+	t.state = .Ambiguous_Ampersand
+	return {}, false, true
+}
+
+// state_ambiguous_ampersand: spec 13.2.5.79. The '&' has been flushed; the
+// alphanumerics are ordinary text for the return state, and a ';' is a
+// parse error that is likewise reconsumed there.
+state_ambiguous_ampersand :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
+	// The alphanumerics are ordinary text; a ';' right after them is an
+	// unknown-named-character-reference parse error.
 	for {
 		b, has := peek_byte(t)
 		if !has {
 			break
 		}
-		if is_ascii_alphanumeric(b) {
-			t.cursor += 1
-			continue
+		if b == ';' {
+			perr_at(t, .Unknown_Named_Character_Reference, t.cursor)
+			break
 		}
-		break
+		if !is_ascii_alphanumeric(b) {
+			break
+		}
+		t.cursor += 1
+		if is_attr_return_state(t.return_state) {
+			part_push(t, &t.cur_value, b)
+		} else {
+			append(&t.char_buf, b)
+		}
 	}
-	name := t.source[name_start:t.cursor]
-	term, has_term := peek_byte(t)
-	replacement, ok := lookup_named_entity(name)
-	if ok {
-		has_semicolon := has_term && term == ';'
-		if has_semicolon {
-			t.cursor += 1 // consume ';'
-			append_char_ref(t, replacement)
-			t.state = t.return_state
-			return {}, false, true
-		}
-		if is_legacy_entity(name) {
-			// Legacy entity: decode even without a semicolon (parse error).
-			append_char_ref(t, replacement)
-			t.state = t.return_state
-			return {}, false, true
-		}
-		// Match found but no ';' and not a legacy entity: fall through to
-		// the no-match handling (emit '&' literally, reconsume the name).
-	}
-	// No match: rewind to the start of the name and hand control to
-	// Ambiguous_Ampersand, which emits '&' as a literal and reconsumes the
-	// name (plus its terminator) in the return state.
-	t.cursor = name_start
-	t.state = .Ambiguous_Ampersand
-	return {}, false, true
-}
-
-// state_ambiguous_ampersand implements the "Ambiguous ampersand" state. It
-// is entered when a named reference does not match: the '&' is emitted as a
-// literal character and the accumulated name is reconsumed in the return
-// state (so it appears as ordinary text).
-state_ambiguous_ampersand :: proc(
-	t: ^Tokenizer,
-) -> (
-	tok: Token,
-	has_token: bool,
-	continue_loop: bool,
-) {
-	append_char_ref(t, "&")
 	t.state = t.return_state
 	return {}, false, true
 }
 
-// state_numeric_character_reference implements the "Numeric character
-// reference" state, entered after `&#`. It dispatches to the hexadecimal
-// or decimal sub-machines, or emits `&#`/U+FFFD on error.
-state_numeric_character_reference :: proc(
-	t: ^Tokenizer,
-) -> (
-	tok: Token,
-	has_token: bool,
-	continue_loop: bool,
-) {
+// flush_temp_char_ref flushes the "&#" / "&#x" temporary buffer verbatim
+// (absence-of-digits-in-numeric-character-reference).
+@(private = "file")
+flush_temp_char_ref :: proc(t: ^Tokenizer) {
+	perr_at(t, .Absence_Of_Digits_In_Numeric_Character_Reference, t.cursor)
+	append_char_ref(t, string(t.pending_end_tag[:]))
+	t.state = t.return_state
+}
+
+// state_numeric_character_reference: spec 13.2.5.80, entered after `&#`.
+state_numeric_character_reference :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
+	clear(&t.pending_end_tag)
+	append(&t.pending_end_tag, "&#")
+	t.entity_codepoint = 0
 	b, has := peek_byte(t)
-	if !has {
-		// EOF: emit '&#' as literal, reconsume (EOF) in the return state.
-		append_char_ref(t, "&#")
-		t.state = t.return_state
-		return {}, false, true
-	}
-	if b == 'x' || b == 'X' {
+	if has && (b == 'x' || b == 'X') {
 		t.cursor += 1
+		append(&t.pending_end_tag, b)
 		t.state = .Hexadecimal_Character_Reference_Start
 		return {}, false, true
 	}
-	if b >= '0' && b <= '9' {
-		// Reconsume the digit in the decimal start state.
-		t.state = .Decimal_Character_Reference_Start
-		return {}, false, true
-	}
-	if b == ';' {
-		// Absent digits: parse error, emit U+FFFD, consume the ';'.
-		t.cursor += 1
-		append_char_ref_codepoint(t, 0xFFFD)
-		t.state = t.return_state
-		return {}, false, true
-	}
-	// Anything else: parse error, emit '&#' as literal, reconsume.
-	append_char_ref(t, "&#")
-	t.state = t.return_state
-	return {}, false, true
-}
-
-// state_decimal_character_reference_start implements the "Decimal
-// character reference start" state, entered after `&#` and a decimal digit.
-state_decimal_character_reference_start :: proc(
-	t: ^Tokenizer,
-) -> (
-	tok: Token,
-	has_token: bool,
-	continue_loop: bool,
-) {
-	b, has := peek_byte(t)
-	if !has {
-		append_char_ref(t, "&#")
-		t.state = t.return_state
-		return {}, false, true
-	}
-	if b >= '0' && b <= '9' {
-		t.cursor += 1
-		t.entity_codepoint = u32(b - '0')
+	if has && b >= '0' && b <= '9' {
 		t.state = .Decimal_Character_Reference
 		return {}, false, true
 	}
-	if b == ';' {
-		// Absent digits: parse error, emit U+FFFD, consume the ';'.
-		t.cursor += 1
-		append_char_ref_codepoint(t, 0xFFFD)
-		t.state = t.return_state
-		return {}, false, true
-	}
-	// Anything else: parse error, emit '&#' as literal, reconsume.
-	append_char_ref(t, "&#")
-	t.state = t.return_state
+	flush_temp_char_ref(t)
 	return {}, false, true
 }
 
-// state_decimal_character_reference implements the "Decimal character
-// reference" state, accumulating decimal digits into `entity_codepoint`.
-state_decimal_character_reference :: proc(
-	t: ^Tokenizer,
-) -> (
-	tok: Token,
-	has_token: bool,
-	continue_loop: bool,
-) {
-	b: byte
-	has: bool
-	for {
-		b, has = peek_byte(t)
-		if !has {
-			break
-		}
-		if b >= '0' && b <= '9' {
-			t.cursor += 1
-			if t.entity_codepoint < 0x110000 {
-				t.entity_codepoint = t.entity_codepoint * 10 + u32(b - '0')
-			}
-			continue
-		}
-		break
-	}
-	if !has {
-		// EOF: parse error, emit U+FFFD, return.
-		append_char_ref_codepoint(t, 0xFFFD)
-		t.state = t.return_state
-		return {}, false, true
-	}
-	if b == ';' {
-		t.cursor += 1
-		t.state = .Numeric_Character_Reference_End
-		return {}, false, true
-	}
-	// Non-digit: parse error, emit U+FFFD, reconsume in the return state.
-	append_char_ref_codepoint(t, 0xFFFD)
-	t.state = t.return_state
-	return {}, false, true
-}
-
-// state_hexadecimal_character_reference_start implements the "Hexadecimal
-// character reference start" state, entered after `&#x`.
-state_hexadecimal_character_reference_start :: proc(
-	t: ^Tokenizer,
-) -> (
-	tok: Token,
-	has_token: bool,
-	continue_loop: bool,
-) {
+// state_hexadecimal_character_reference_start: spec 13.2.5.81.
+state_hexadecimal_character_reference_start :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
 	b, has := peek_byte(t)
-	if !has {
-		append_char_ref(t, "&#x")
-		t.state = t.return_state
-		return {}, false, true
-	}
-	v := hex_value(b)
-	if v >= 0 {
-		t.cursor += 1
-		t.entity_codepoint = u32(v)
+	if has && hex_value(b) >= 0 {
 		t.state = .Hexadecimal_Character_Reference
 		return {}, false, true
 	}
-	if b == ';' {
-		// Absent digits: parse error, emit U+FFFD, consume the ';'.
-		t.cursor += 1
-		append_char_ref_codepoint(t, 0xFFFD)
-		t.state = t.return_state
-		return {}, false, true
-	}
-	// Anything else: parse error, emit '&#x' as literal, reconsume.
-	append_char_ref(t, "&#x")
-	t.state = t.return_state
+	flush_temp_char_ref(t)
 	return {}, false, true
 }
 
-// state_hexadecimal_character_reference implements the "Hexadecimal
-// character reference" state, accumulating hex digits into
-// `entity_codepoint`.
-state_hexadecimal_character_reference :: proc(
-	t: ^Tokenizer,
-) -> (
-	tok: Token,
-	has_token: bool,
-	continue_loop: bool,
-) {
-	b: byte
-	has: bool
+// state_hexadecimal_character_reference: spec 13.2.5.82.
+state_hexadecimal_character_reference :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
 	for {
-		b, has = peek_byte(t)
+		b, has := peek_byte(t)
 		if !has {
+			perr_eof(t, .Missing_Semicolon_After_Character_Reference)
 			break
 		}
 		v := hex_value(b)
-		if v >= 0 {
-			t.cursor += 1
-			if t.entity_codepoint < 0x110000 {
-				t.entity_codepoint = t.entity_codepoint * 16 + u32(v)
+		if v < 0 {
+			if b == ';' {
+				t.cursor += 1
+			} else {
+				perr_at(t, .Missing_Semicolon_After_Character_Reference, t.cursor)
 			}
-			continue
+			break
 		}
-		break
-	}
-	if !has {
-		// EOF: parse error, emit U+FFFD, return.
-		append_char_ref_codepoint(t, 0xFFFD)
-		t.state = t.return_state
-		return {}, false, true
-	}
-	if b == ';' {
 		t.cursor += 1
-		t.state = .Numeric_Character_Reference_End
-		return {}, false, true
+		if t.entity_codepoint < 0x110000 {
+			t.entity_codepoint = t.entity_codepoint * 16 + u32(v)
+		}
 	}
-	// Non-hex-digit: parse error, emit U+FFFD, reconsume in the return state.
-	append_char_ref_codepoint(t, 0xFFFD)
-	t.state = t.return_state
+	// A missing ';' is a parse error; the reference still decodes.
+	t.state = .Numeric_Character_Reference_End
 	return {}, false, true
 }
 
-// state_numeric_character_reference_end implements the "Numeric character
-// reference end" state, entered after the closing ';' of a numeric
-// reference. It decodes the accumulated code point (applying the special
-// null/surrogate/range/Windows-1252 mappings) and emits it.
-state_numeric_character_reference_end :: proc(
-	t: ^Tokenizer,
-) -> (
-	tok: Token,
-	has_token: bool,
-	continue_loop: bool,
-) {
+// state_decimal_character_reference: spec 13.2.5.83.
+state_decimal_character_reference :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
+	for {
+		b, has := peek_byte(t)
+		if !has {
+			perr_eof(t, .Missing_Semicolon_After_Character_Reference)
+			break
+		}
+		if b < '0' || b > '9' {
+			if b == ';' {
+				t.cursor += 1
+			} else {
+				perr_at(t, .Missing_Semicolon_After_Character_Reference, t.cursor)
+			}
+			break
+		}
+		t.cursor += 1
+		if t.entity_codepoint < 0x110000 {
+			t.entity_codepoint = t.entity_codepoint * 10 + u32(b - '0')
+		}
+	}
+	t.state = .Numeric_Character_Reference_End
+	return {}, false, true
+}
+
+// state_numeric_character_reference_end: spec 13.2.5.84.
+state_numeric_character_reference_end :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
+	numeric_reference_errors(t, t.entity_codepoint)
 	append_char_ref_codepoint(t, t.entity_codepoint)
 	t.state = t.return_state
 	return {}, false, true
@@ -3631,33 +3594,71 @@ state_numeric_character_reference_end :: proc(
 // one pending `]`, CDATA_Section_Bracket holds two, and CDATA_Section_End
 // discards them on `>` (terminator) or appends them on any other byte.
 
+// numeric_reference_errors: spec 13.2.5.84 — the parse errors a numeric
+// character reference's value can raise, at the position after it.
+@(private = "file")
+numeric_reference_errors :: proc(t: ^Tokenizer, cp: u32) {
+	if !t.record_errors {
+		return
+	}
+	switch {
+	case cp == 0:
+		perr_at(t, .Null_Character_Reference, t.cursor)
+	case cp > 0x10FFFF:
+		perr_at(t, .Character_Reference_Outside_Unicode_Range, t.cursor)
+	case cp >= 0xD800 && cp <= 0xDFFF:
+		perr_at(t, .Surrogate_Character_Reference, t.cursor)
+	case is_noncharacter(cp):
+		perr_at(t, .Noncharacter_Character_Reference, t.cursor)
+	case cp == 0x0D || (is_control(cp) && !is_ascii_whitespace_cp(cp)):
+		perr_at(t, .Control_Character_Reference, t.cursor)
+	}
+}
+
+// is_noncharacter: Infra "noncharacter".
+is_noncharacter :: proc(cp: u32) -> bool {
+	if cp >= 0xFDD0 && cp <= 0xFDEF {
+		return true
+	}
+	return cp <= 0x10FFFF && (cp & 0xFFFE) == 0xFFFE
+}
+
+// is_control: Infra "control" (C0 and C1 controls).
+is_control :: proc(cp: u32) -> bool {
+	return cp <= 0x1F || (cp >= 0x7F && cp <= 0x9F)
+}
+
+is_ascii_whitespace_cp :: proc(cp: u32) -> bool {
+	return cp == 0x09 || cp == 0x0A || cp == 0x0C || cp == 0x0D || cp == 0x20
+}
+
 // state_cdata_section implements the "CDATA section" state, accumulating
 // raw character data until `]` (potential terminator), NUL (replacement),
 // or EOF.
 state_cdata_section :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
+	// Entered directly (a tokenizer test's initial state) the run is not yet
+	// owned; the bracket states rewrite it, so it must be.
+	char_owned_begin(t)
 	for {
 		b, has := peek_byte(t)
 		if !has {
-			// EOF: emit accumulated character data, then end-of-input.
+			// spec: eof-in-cdata — emit accumulated data, then end-of-input.
 			if flushed, ok := flush_character(t); ok {
 				return flushed, true, true
 			}
+			perr_eof(t, .Eof_In_Cdata)
 			return {}, false, false
 		}
-		switch b {
-		case ']':
+		if b == ']' {
 			// Potential terminator: consume the ']' without appending it;
 			// CDATA_Section_Bracket decides whether it is part of `]]>`.
 			t.cursor += 1
 			t.state = .CDATA_Section_Bracket
 			return {}, false, true
-		case 0:
-			// Null: parse error, replace with U+FFFD.
-			rawtext_consume_null(t)
-		case:
-			consumed, _ := consume(t)
-			append(&t.char_buf, consumed)
 		}
+		// spec: 13.2.5.69 — NUL is left to the tree construction stage.
+		consumed, _ := consume(t)
+		append(&t.char_buf, consumed)
 	}
 }
 
@@ -3674,12 +3675,11 @@ state_cdata_section_bracket :: proc(
 ) {
 	b, has := consume(t)
 	if !has {
-		// EOF: emit accumulated character data (the pending ']' is lost),
-		// then end-of-input.
-		if flushed, ok := flush_character(t); ok {
-			return flushed, true, true
-		}
-		return {}, false, false
+		// spec: anything else (EOF included) — emit the pending ']' and
+		// reconsume in the CDATA section state, which then reports EOF.
+		append(&t.char_buf, ']')
+		t.state = .CDATA_Section
+		return {}, false, true
 	}
 	switch b {
 	case ']':
@@ -3688,7 +3688,7 @@ state_cdata_section_bracket :: proc(
 	case:
 		// Append the pending ']' and reconsume this byte in CDATA_Section.
 		append(&t.char_buf, ']')
-		t.cursor -= 1
+		reconsume(t)
 		t.state = .CDATA_Section
 		return {}, false, true
 	}
@@ -3707,11 +3707,11 @@ state_cdata_section_end :: proc(
 ) {
 	b, has := consume(t)
 	if !has {
-		// EOF: emit accumulated character data, then end-of-input.
-		if flushed, ok := flush_character(t); ok {
-			return flushed, true, true
-		}
-		return {}, false, false
+		// spec: anything else (EOF included) — emit the pending "]]" and
+		// reconsume in the CDATA section state.
+		append(&t.char_buf, "]]")
+		t.state = .CDATA_Section
+		return {}, false, true
 	}
 	switch b {
 	case '>':
@@ -3735,8 +3735,150 @@ state_cdata_section_end :: proc(
 		// Append the pending `]]` and reconsume in CDATA_Section.
 		append(&t.char_buf, ']')
 		append(&t.char_buf, ']')
-		t.cursor -= 1
+		reconsume(t)
 		t.state = .CDATA_Section
 		return {}, false, true
 	}
+}
+
+// ---------------------------------------------------------------------------
+// Processing instruction states (spec 13.2.5.72 – 13.2.5.76)
+// ---------------------------------------------------------------------------
+//
+// `<?target data?>` produces a Processing_Instruction token. The target is
+// accumulated in pending_end_tag (the spec's temporary buffer) and the data
+// in comment_data. An invalid target turns the whole thing into a bogus
+// comment whose data starts with "?".
+
+// emit_pi finalizes the current processing instruction token.
+@(private = "file")
+emit_pi :: proc(t: ^Tokenizer) -> Token {
+	tok := Token {
+		kind = .Processing_Instruction,
+		name = string(t.pi_target[:]),
+		text = string(t.comment_data[:]),
+	}
+	t.state = .Data
+	t.char_start = t.cursor
+	return tok
+}
+
+// pi_to_bogus_comment: spec "convert the temporary buffer to a comment",
+// then reconsume in the bogus comment state.
+@(private = "file")
+pi_to_bogus_comment :: proc(t: ^Tokenizer) {
+	clear(&t.comment_data)
+	append(&t.comment_data, '?')
+	append(&t.comment_data, ..t.pending_end_tag[:])
+	reconsume(t)
+	t.state = .Bogus_Comment
+}
+
+// state_processing_instruction_open: spec 13.2.5.72.
+state_processing_instruction_open :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
+	b, has := consume(t)
+	if !has {
+		perr_eof(t, .Eof_In_Processing_Instruction)
+		return {}, false, false
+	}
+	if is_ascii_letter(b) || b == '_' {
+		reconsume(t)
+		t.state = .Processing_Instruction_Target
+		return {}, false, true
+	}
+	perr(t, .Invalid_First_Character_Of_Processing_Instruction_Target)
+	pi_to_bogus_comment(t)
+	return {}, false, true
+}
+
+// state_processing_instruction_target: spec 13.2.5.73.
+state_processing_instruction_target :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
+	b, has := consume(t)
+	if !has {
+		perr_eof(t, .Eof_In_Processing_Instruction)
+		return {}, false, false
+	}
+	switch {
+	case is_html_whitespace(b), b == '?', b == '>':
+		target := string(t.pending_end_tag[:])
+		if equal_fold_ascii(target, "xml") || equal_fold_ascii(target, "xml-stylesheet") {
+			perr(t, .Disallowed_Processing_Instruction_Target)
+			pi_to_bogus_comment(t)
+			return {}, false, true
+		}
+		clear(&t.pi_target)
+		append(&t.pi_target, ..t.pending_end_tag[:])
+		clear(&t.comment_data)
+		reconsume(t)
+		t.state = .After_Processing_Instruction_Target
+	case is_ascii_alphanumeric(b), b == '-', b == '_':
+		append(&t.pending_end_tag, b)
+	case:
+		perr(t, .Invalid_Processing_Instruction_Target)
+		pi_to_bogus_comment(t)
+	}
+	return {}, false, true
+}
+
+// state_after_processing_instruction_target: spec 13.2.5.74.
+state_after_processing_instruction_target :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
+	b, has := consume(t)
+	if !has {
+		perr_eof(t, .Eof_In_Processing_Instruction)
+		return {}, false, false
+	}
+	if is_html_whitespace(b) {
+		return {}, false, true
+	}
+	reconsume(t)
+	t.state = .Processing_Instruction_Data
+	return {}, false, true
+}
+
+// state_processing_instruction_data: spec 13.2.5.75.
+state_processing_instruction_data :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
+	b, has := consume(t)
+	if !has {
+		perr_eof(t, .Eof_In_Processing_Instruction)
+		return {}, false, false
+	}
+	switch b {
+	case '?':
+		t.state = .Processing_Instruction_Questionable
+	case '>':
+		return emit_pi(t), true, true
+	case:
+		append(&t.comment_data, b)
+	}
+	return {}, false, true
+}
+
+// state_processing_instruction_questionable: spec 13.2.5.76.
+state_processing_instruction_questionable :: proc(t: ^Tokenizer) -> (tok: Token, has_token: bool, continue_loop: bool) {
+	b, has := consume(t)
+	if !has {
+		perr_eof(t, .Eof_In_Processing_Instruction)
+		return {}, false, false
+	}
+	if b == '>' {
+		return emit_pi(t), true, true
+	}
+	append(&t.comment_data, '?')
+	reconsume(t)
+	t.state = .Processing_Instruction_Data
+	return {}, false, true
+}
+
+// equal_fold_ascii compares two strings ASCII case-insensitively.
+@(private = "file")
+equal_fold_ascii :: proc(a: string, b: string) -> bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i in 0 ..< len(a) {
+		if to_lower(a[i]) != to_lower(b[i]) {
+			return false
+		}
+	}
+	return true
 }

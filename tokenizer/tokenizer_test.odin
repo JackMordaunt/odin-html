@@ -15,7 +15,7 @@ import "core:testing"
 //   StartTag   ->  ["StartTag", "<name>", {<attr>: <val>, ...}, <self_closing>]
 //   EndTag     ->  ["EndTag", "<name>"]
 //   Comment    ->  ["Comment", "<data>"]
-//   DOCTYPE    ->  ["DOCTYPE", "<name>", "<public>", "<system>", <force_quirks>]
+//   DOCTYPE    ->  ["DOCTYPE", "<name>", "<public>", "<system>", <correct>]  (correct = !force_quirks)
 //   EOF        ->  ["EOF"]
 //
 // Strings are JSON-escaped so the output round-trips against the vendored
@@ -38,8 +38,9 @@ token_to_string :: proc(tok: Token) -> string {
 		json_escape(&b, tok.name)
 		strings.write_string(&b, `", `)
 		write_attrs(&b, tok.attrs)
-		strings.write_string(&b, `, `)
-		strings.write_string(&b, tok.self_closing ? "true" : "false")
+		if tok.self_closing {
+			strings.write_string(&b, `, true`)
+		}
 		strings.write_string(&b, `]`)
 	case .End_Tag:
 		strings.write_string(&b, `["EndTag", "`)
@@ -50,15 +51,42 @@ token_to_string :: proc(tok: Token) -> string {
 		json_escape(&b, tok.text)
 		strings.write_string(&b, `"]`)
 	case .Doctype:
-		strings.write_string(&b, `["DOCTYPE", "`)
+		// html5lib: ["DOCTYPE", name, publicId, systemId, correct] where a
+		// missing name or identifier is null and correct is the inverse of
+		// the force-quirks flag.
+		strings.write_string(&b, `["DOCTYPE", `)
+		if len(tok.name) > 0 {
+			strings.write_string(&b, `"`)
+			json_escape(&b, tok.name)
+			strings.write_string(&b, `"`)
+		} else {
+			strings.write_string(&b, `null`)
+		}
+		strings.write_string(&b, `, `)
+		if tok.has_public_id {
+			strings.write_string(&b, `"`)
+			json_escape(&b, tok.public_id)
+			strings.write_string(&b, `"`)
+		} else {
+			strings.write_string(&b, `null`)
+		}
+		strings.write_string(&b, `, `)
+		if tok.has_system_id {
+			strings.write_string(&b, `"`)
+			json_escape(&b, tok.system_id)
+			strings.write_string(&b, `"`)
+		} else {
+			strings.write_string(&b, `null`)
+		}
+		strings.write_string(&b, `, `)
+		strings.write_string(&b, tok.force_quirks ? "false" : "true")
+		strings.write_string(&b, `]`)
+	case .Processing_Instruction:
+		strings.write_string(&b, `["ProcessingInstruction", "`)
 		json_escape(&b, tok.name)
 		strings.write_string(&b, `", "`)
-		json_escape(&b, tok.public_id)
-		strings.write_string(&b, `", "`)
-		json_escape(&b, tok.system_id)
-		strings.write_string(&b, `", `)
-		strings.write_string(&b, tok.force_quirks ? "true" : "false")
-		strings.write_string(&b, `]`)
+		json_escape(&b, tok.text)
+		strings.write_string(&b, `"]`)
 	case .EOF:
 		strings.write_string(&b, `["EOF"]`)
 	}
@@ -123,6 +151,23 @@ write_attrs :: proc(b: ^strings.Builder, attrs: []Attribute) {
 	strings.write_string(b, `}`)
 }
 
+// skip_parse_errors returns a new slice containing every entry of
+// `tokens` except bare "ParseError" strings. The real html5lib tokenizer
+// test data intersperses "ParseError" entries (plain strings, not arrays)
+// among the expected token arrays to mark where a conformant tokenizer
+// would emit a parse error. Our tokenizer does not emit parse errors, so
+// the conformance harness (chunk tok-conf) filters them out of the
+// expected output before diffing against actual output using this helper.
+@(private = "file")
+skip_parse_errors :: proc(tokens: []string) -> []string {
+	out := make([dynamic]string)
+	for t in tokens {
+		if t == "ParseError" do continue
+		append(&out, t)
+	}
+	return out[:]
+}
+
 // ---------------------------------------------------------------------------
 // check_tokens helper
 // ---------------------------------------------------------------------------
@@ -132,10 +177,20 @@ write_attrs :: proc(b: ^strings.Builder, attrs: []Attribute) {
 // result against `want`. On mismatch it logs a readable diff and fails the
 // test. Mirrors the check_tokens convention in lexer/lexer_test.odin.
 @(private = "file")
-check_tokens :: proc(t: ^testing.T, source: string, want: []string, loc := #caller_location) {
+check_tokens :: proc(
+	t: ^testing.T,
+	source: string,
+	want: []string,
+	cdata_allowed := false,
+	loc := #caller_location,
+) {
 	tok: Tokenizer
 	tok.source = source
 	tok.state = .Data
+	// A tree builder sets this when the adjusted current node is a foreign
+	// element (spec 13.2.5.42); standalone the tokenizer treats `<![CDATA[`
+	// as a bogus comment.
+	tok.cdata_allowed = cdata_allowed
 
 	got: [dynamic]string
 	defer {
@@ -198,14 +253,13 @@ test_tok_eof_empty :: proc(t: ^testing.T) {
 	check_tokens(t, "", []string{})
 }
 
-// `a<b` — once Phase 1a lands, '<' followed by a letter begins a start
-// tag, so `a<b` at EOF emits the text run `a` then a StartTag `b` (the
-// tag is flushed on EOF in the Tag_Name state).
+// `a<b` -> '<' followed by a letter begins a start tag; EOF inside the
+// tag is an eof-in-tag parse error that drops the tag (spec 13.2.5.8), so
+// only the text run `a` is emitted.
 @(test)
 test_tok_data_then_lt :: proc(t: ^testing.T) {
 	check_tokens(t, "a<b", []string{
 		`["Character", "a"]`,
-		`["StartTag", "b", {}, false]`,
 	})
 }
 
@@ -217,7 +271,7 @@ test_tok_data_then_lt :: proc(t: ^testing.T) {
 @(test)
 test_tok_start_tag_simple :: proc(t: ^testing.T) {
 	check_tokens(t, "<div>", []string{
-		`["StartTag", "div", {}, false]`,
+		`["StartTag", "div", {}]`,
 	})
 }
 
@@ -233,7 +287,7 @@ test_tok_end_tag :: proc(t: ^testing.T) {
 @(test)
 test_tok_tag_name_uppercase :: proc(t: ^testing.T) {
 	check_tokens(t, "<DIV>", []string{
-		`["StartTag", "div", {}, false]`,
+		`["StartTag", "div", {}]`,
 	})
 }
 
@@ -242,7 +296,7 @@ test_tok_tag_name_uppercase :: proc(t: ^testing.T) {
 @(test)
 test_tok_attr_name_uppercase :: proc(t: ^testing.T) {
 	check_tokens(t, "<A HREF>", []string{
-		`["StartTag", "a", {"href": ""}, false]`,
+		`["StartTag", "a", {"href": ""}]`,
 	})
 }
 
@@ -250,7 +304,7 @@ test_tok_attr_name_uppercase :: proc(t: ^testing.T) {
 @(test)
 test_tok_boolean_attr :: proc(t: ^testing.T) {
 	check_tokens(t, "<input disabled>", []string{
-		`["StartTag", "input", {"disabled": ""}, false]`,
+		`["StartTag", "input", {"disabled": ""}]`,
 	})
 }
 
@@ -259,19 +313,19 @@ test_tok_boolean_attr :: proc(t: ^testing.T) {
 @(test)
 test_tok_dup_attr_first_wins :: proc(t: ^testing.T) {
 	check_tokens(t, "<a x x>", []string{
-		`["StartTag", "a", {"x": ""}, false]`,
+		`["StartTag", "a", {"x": ""}]`,
 	})
 }
 
-// `1 < 2` -> a '<' not followed by a letter/!/?// is emitted as a literal
-// Character. The text run before it is flushed separately, and the run
-// after it is flushed at EOF, yielding three Character tokens.
+// `1 < 2` -> a '<' not followed by a letter, '!', '/', or '?' is a literal
+// character (spec 13.2.5.6 anything-else). The run before the '<' is
+// flushed on entering the tag-open state; the '<' rejoins the source run
+// that follows it, so the rest is one zero-copy token.
 @(test)
 test_tok_lt_in_text :: proc(t: ^testing.T) {
 	check_tokens(t, "1 < 2", []string{
 		`["Character", "1 "]`,
-		`["Character", "<"]`,
-		`["Character", " 2"]`,
+		`["Character", "< 2"]`,
 	})
 }
 
@@ -283,7 +337,7 @@ test_tok_lt_in_text :: proc(t: ^testing.T) {
 @(test)
 test_tok_attr_double_quoted :: proc(t: ^testing.T) {
 	check_tokens(t, `<a href="x">`, []string{
-		`["StartTag", "a", {"href": "x"}, false]`,
+		`["StartTag", "a", {"href": "x"}]`,
 	})
 }
 
@@ -291,7 +345,7 @@ test_tok_attr_double_quoted :: proc(t: ^testing.T) {
 @(test)
 test_tok_attr_single_quoted :: proc(t: ^testing.T) {
 	check_tokens(t, `<a href='x'>`, []string{
-		`["StartTag", "a", {"href": "x"}, false]`,
+		`["StartTag", "a", {"href": "x"}]`,
 	})
 }
 
@@ -299,7 +353,7 @@ test_tok_attr_single_quoted :: proc(t: ^testing.T) {
 @(test)
 test_tok_attr_unquoted :: proc(t: ^testing.T) {
 	check_tokens(t, "<input width=100>", []string{
-		`["StartTag", "input", {"width": "100"}, false]`,
+		`["StartTag", "input", {"width": "100"}]`,
 	})
 }
 
@@ -324,17 +378,15 @@ test_tok_self_closing_space :: proc(t: ^testing.T) {
 @(test)
 test_tok_multiple_attrs :: proc(t: ^testing.T) {
 	check_tokens(t, `<a x=1 y="2" z>`, []string{
-		`["StartTag", "a", {"x": "1", "y": "2", "z": ""}, false]`,
+		`["StartTag", "a", {"x": "1", "y": "2", "z": ""}]`,
 	})
 }
 
-// `<div` at EOF -> the in-progress tag is emitted as a best-effort
-// StartTag, then the tokenizer reports end-of-input.
+// `<div` at EOF -> eof-in-tag parse error: the unfinished tag is dropped
+// and only an end-of-file token follows (spec 13.2.5.8).
 @(test)
 test_tok_eof_in_tag :: proc(t: ^testing.T) {
-	check_tokens(t, "<div", []string{
-		`["StartTag", "div", {}, false]`,
-	})
+	check_tokens(t, "<div", []string{})
 }
 
 // `<a x="\n">` -> a newline inside a quoted attribute value is preserved
@@ -342,7 +394,7 @@ test_tok_eof_in_tag :: proc(t: ^testing.T) {
 @(test)
 test_tok_attr_value_newline :: proc(t: ^testing.T) {
 	check_tokens(t, "<a x=\"\n\">", []string{
-		`["StartTag", "a", {"x": "\n"}, false]`,
+		`["StartTag", "a", {"x": "\n"}]`,
 	})
 }
 
@@ -400,13 +452,13 @@ test_tok_bogus_comment :: proc(t: ^testing.T) {
 	})
 }
 
-// `<!--<!-->` -> the nested `<!-->` triggers the
-// Comment_Less_Than_Sign_Bang_Dash_Dash path, emitting a Comment with
-// data "<" (the `<` appended in Comment before the bang branch).
+// `<!--<!-->` -> the nested `<!-->` runs through the comment less-than
+// sign bang dash dash states (spec 13.2.5.46–49); both '<' and '!' are
+// appended to the data, the `--` is the terminator.
 @(test)
 test_tok_comment_lt_bang :: proc(t: ^testing.T) {
 	check_tokens(t, "<!--<!-->", []string{
-		`["Comment", "<"]`,
+		`["Comment", "<!"]`,
 	})
 }
 
@@ -419,7 +471,7 @@ test_tok_comment_lt_bang :: proc(t: ^testing.T) {
 @(test)
 test_tok_doctype_simple :: proc(t: ^testing.T) {
 	check_tokens(t, "<!DOCTYPE html>", []string{
-		`["DOCTYPE", "html", "", "", false]`,
+		`["DOCTYPE", "html", null, null, true]`,
 	})
 }
 
@@ -428,16 +480,16 @@ test_tok_doctype_simple :: proc(t: ^testing.T) {
 @(test)
 test_tok_doctype_uppercase :: proc(t: ^testing.T) {
 	check_tokens(t, "<!doctype html>", []string{
-		`["DOCTYPE", "html", "", "", false]`,
+		`["DOCTYPE", "html", null, null, true]`,
 	})
 }
 
-// `<!DOCTYPE>` -> a DOCTYPE with an empty name and force_quirks true
+// `<!DOCTYPE>` -> a DOCTYPE with a missing name and force_quirks on (correct=false)
 // (Before_DOCTYPE_Name sees '>' and emits immediately).
 @(test)
 test_tok_doctype_no_name :: proc(t: ^testing.T) {
 	check_tokens(t, "<!DOCTYPE>", []string{
-		`["DOCTYPE", "", "", "", true]`,
+		`["DOCTYPE", null, null, null, false]`,
 	})
 }
 
@@ -447,7 +499,7 @@ test_tok_doctype_no_name :: proc(t: ^testing.T) {
 @(test)
 test_tok_doctype_bogus :: proc(t: ^testing.T) {
 	check_tokens(t, "<!DOCTYPE foo bar>", []string{
-		`["DOCTYPE", "foo", "", "", true]`,
+		`["DOCTYPE", "foo", null, null, false]`,
 	})
 }
 
@@ -456,7 +508,7 @@ test_tok_doctype_bogus :: proc(t: ^testing.T) {
 @(test)
 test_tok_doctype_eof :: proc(t: ^testing.T) {
 	check_tokens(t, "<!DOCTYPE html", []string{
-		`["DOCTYPE", "html", "", "", true]`,
+		`["DOCTYPE", "html", null, null, false]`,
 	})
 }
 
@@ -465,11 +517,11 @@ test_tok_doctype_eof :: proc(t: ^testing.T) {
 // ---------------------------------------------------------------------------
 
 // `<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://...">` -> a
-// DOCTYPE with both a public and a system identifier, force_quirks false.
+// DOCTYPE with both a public and a system identifier, force_quirks off (correct=true).
 @(test)
 test_tok_doctype_public :: proc(t: ^testing.T) {
 	check_tokens(t, `<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">`, []string{
-		`["DOCTYPE", "html", "-//W3C//DTD HTML 4.01//EN", "http://www.w3.org/TR/html4/strict.dtd", false]`,
+		`["DOCTYPE", "html", "-//W3C//DTD HTML 4.01//EN", "http://www.w3.org/TR/html4/strict.dtd", true]`,
 	})
 }
 
@@ -478,7 +530,7 @@ test_tok_doctype_public :: proc(t: ^testing.T) {
 @(test)
 test_tok_doctype_system :: proc(t: ^testing.T) {
 	check_tokens(t, `<!DOCTYPE html SYSTEM "http://www.w3.org/TR/html4/strict.dtd">`, []string{
-		`["DOCTYPE", "html", "", "http://www.w3.org/TR/html4/strict.dtd", false]`,
+		`["DOCTYPE", "html", null, "http://www.w3.org/TR/html4/strict.dtd", true]`,
 	})
 }
 
@@ -486,7 +538,7 @@ test_tok_doctype_system :: proc(t: ^testing.T) {
 @(test)
 test_tok_doctype_single_quoted :: proc(t: ^testing.T) {
 	check_tokens(t, `<!DOCTYPE html PUBLIC '-//W3C//DTD HTML 4.01//EN' 'http://www.w3.org/TR/html4/strict.dtd'>`, []string{
-		`["DOCTYPE", "html", "-//W3C//DTD HTML 4.01//EN", "http://www.w3.org/TR/html4/strict.dtd", false]`,
+		`["DOCTYPE", "html", "-//W3C//DTD HTML 4.01//EN", "http://www.w3.org/TR/html4/strict.dtd", true]`,
 	})
 }
 
@@ -495,7 +547,7 @@ test_tok_doctype_single_quoted :: proc(t: ^testing.T) {
 @(test)
 test_tok_doctype_no_system :: proc(t: ^testing.T) {
 	check_tokens(t, `<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN">`, []string{
-		`["DOCTYPE", "html", "-//W3C//DTD HTML 4.01//EN", "", false]`,
+		`["DOCTYPE", "html", "-//W3C//DTD HTML 4.01//EN", null, true]`,
 	})
 }
 
@@ -508,7 +560,7 @@ test_tok_doctype_no_system :: proc(t: ^testing.T) {
 @(test)
 test_tok_rcdata_textarea :: proc(t: ^testing.T) {
 	check_tokens(t, "<textarea>a & b</textarea>", []string{
-		`["StartTag", "textarea", {}, false]`,
+		`["StartTag", "textarea", {}]`,
 		`["Character", "a & b"]`,
 		`["EndTag", "textarea"]`,
 	})
@@ -518,7 +570,7 @@ test_tok_rcdata_textarea :: proc(t: ^testing.T) {
 @(test)
 test_tok_rcdata_end_tag :: proc(t: ^testing.T) {
 	check_tokens(t, "<title>x</title>", []string{
-		`["StartTag", "title", {}, false]`,
+		`["StartTag", "title", {}]`,
 		`["Character", "x"]`,
 		`["EndTag", "title"]`,
 	})
@@ -530,7 +582,7 @@ test_tok_rcdata_end_tag :: proc(t: ^testing.T) {
 @(test)
 test_tok_rcdata_partial_close :: proc(t: ^testing.T) {
 	check_tokens(t, "<title>x</titl</title>", []string{
-		`["StartTag", "title", {}, false]`,
+		`["StartTag", "title", {}]`,
 		`["Character", "x</titl"]`,
 		`["EndTag", "title"]`,
 	})
@@ -541,7 +593,7 @@ test_tok_rcdata_partial_close :: proc(t: ^testing.T) {
 @(test)
 test_tok_rawtext_style :: proc(t: ^testing.T) {
 	check_tokens(t, "<style>a < b { c }</style>", []string{
-		`["StartTag", "style", {}, false]`,
+		`["StartTag", "style", {}]`,
 		`["Character", "a < b { c }"]`,
 		`["EndTag", "style"]`,
 	})
@@ -551,7 +603,7 @@ test_tok_rawtext_style :: proc(t: ^testing.T) {
 @(test)
 test_tok_rawtext_lt_literal :: proc(t: ^testing.T) {
 	check_tokens(t, "<style>if (a < b)</style>", []string{
-		`["StartTag", "style", {}, false]`,
+		`["StartTag", "style", {}]`,
 		`["Character", "if (a < b)"]`,
 		`["EndTag", "style"]`,
 	})
@@ -562,7 +614,7 @@ test_tok_rawtext_lt_literal :: proc(t: ^testing.T) {
 @(test)
 test_tok_plaintext :: proc(t: ^testing.T) {
 	check_tokens(t, "<plaintext>abc<div>def", []string{
-		`["StartTag", "plaintext", {}, false]`,
+		`["StartTag", "plaintext", {}]`,
 		`["Character", "abc<div>def"]`,
 	})
 }
@@ -576,7 +628,7 @@ test_tok_plaintext :: proc(t: ^testing.T) {
 @(test)
 test_tok_script_data_simple :: proc(t: ^testing.T) {
 	check_tokens(t, "<script>var x = 1;</script>", []string{
-		`["StartTag", "script", {}, false]`,
+		`["StartTag", "script", {}]`,
 		`["Character", "var x = 1;"]`,
 		`["EndTag", "script"]`,
 	})
@@ -587,7 +639,7 @@ test_tok_script_data_simple :: proc(t: ^testing.T) {
 @(test)
 test_tok_script_data_lt :: proc(t: ^testing.T) {
 	check_tokens(t, "<script>if (a < b)</script>", []string{
-		`["StartTag", "script", {}, false]`,
+		`["StartTag", "script", {}]`,
 		`["Character", "if (a < b)"]`,
 		`["EndTag", "script"]`,
 	})
@@ -599,7 +651,7 @@ test_tok_script_data_lt :: proc(t: ^testing.T) {
 @(test)
 test_tok_script_data_escape :: proc(t: ^testing.T) {
 	check_tokens(t, "<script><!-- comment --></script>", []string{
-		`["StartTag", "script", {}, false]`,
+		`["StartTag", "script", {}]`,
 		`["Character", "<!-- comment -->"]`,
 		`["EndTag", "script"]`,
 	})
@@ -610,7 +662,7 @@ test_tok_script_data_escape :: proc(t: ^testing.T) {
 @(test)
 test_tok_script_data_escape_dash :: proc(t: ^testing.T) {
 	check_tokens(t, "<script><!-- --></script>", []string{
-		`["StartTag", "script", {}, false]`,
+		`["StartTag", "script", {}]`,
 		`["Character", "<!-- -->"]`,
 		`["EndTag", "script"]`,
 	})
@@ -622,7 +674,7 @@ test_tok_script_data_escape_dash :: proc(t: ^testing.T) {
 @(test)
 test_tok_script_data_nested :: proc(t: ^testing.T) {
 	check_tokens(t, "<script><!--<script></script>--></script>", []string{
-		`["StartTag", "script", {}, false]`,
+		`["StartTag", "script", {}]`,
 		`["Character", "<!--<script></script>-->"]`,
 		`["EndTag", "script"]`,
 	})
@@ -640,7 +692,7 @@ test_tok_script_data_nested :: proc(t: ^testing.T) {
 @(test)
 test_tok_script_double_escape_simple :: proc(t: ^testing.T) {
 	check_tokens(t, "<script><!--<script>x</script>--></script>", []string{
-		`["StartTag", "script", {}, false]`,
+		`["StartTag", "script", {}]`,
 		`["Character", "<!--<script>x</script>-->"]`,
 		`["EndTag", "script"]`,
 	})
@@ -655,7 +707,7 @@ test_tok_script_double_escape_simple :: proc(t: ^testing.T) {
 @(test)
 test_tok_script_double_escape_nested :: proc(t: ^testing.T) {
 	check_tokens(t, "<script><!--<script><!--</script>--></script>--></script>", []string{
-		`["StartTag", "script", {}, false]`,
+		`["StartTag", "script", {}]`,
 		`["Character", "<!--<script><!--</script>-->"]`,
 		`["EndTag", "script"]`,
 		`["Character", "-->"]`,
@@ -670,7 +722,7 @@ test_tok_script_double_escape_nested :: proc(t: ^testing.T) {
 @(test)
 test_tok_script_escaped_lt :: proc(t: ^testing.T) {
 	check_tokens(t, "<script><!-- < --></script>", []string{
-		`["StartTag", "script", {}, false]`,
+		`["StartTag", "script", {}]`,
 		`["Character", "<!-- < -->"]`,
 		`["EndTag", "script"]`,
 	})
@@ -709,7 +761,7 @@ test_tok_entity_hex :: proc(t: ^testing.T) {
 @(test)
 test_tok_entity_in_attr :: proc(t: ^testing.T) {
 	check_tokens(t, `<a title="x &amp; y">`, []string{
-		`["StartTag", "a", {"title": "x & y"}, false]`,
+		`["StartTag", "a", {"title": "x & y"}]`,
 	})
 }
 
@@ -717,36 +769,39 @@ test_tok_entity_in_attr :: proc(t: ^testing.T) {
 @(test)
 test_tok_entity_in_rcdata :: proc(t: ^testing.T) {
 	check_tokens(t, "<textarea>&amp;</textarea>", []string{
-		`["StartTag", "textarea", {}, false]`,
+		`["StartTag", "textarea", {}]`,
 		`["Character", "&"]`,
 		`["EndTag", "textarea"]`,
 	})
 }
 
 // Invalid references: `&;` is a literal ampersand followed by ';'; `&#;`
-// and `&#x;` (absent digits) each emit U+FFFD.
+// and `&#x;` (absence-of-digits-in-numeric-character-reference, spec
+// 13.2.5.80/81) flush the consumed text verbatim.
 @(test)
 test_tok_entity_invalid :: proc(t: ^testing.T) {
 	check_tokens(t, "&;", []string{
 		`["Character", "&;"]`,
 	})
 	check_tokens(t, "&#;", []string{
-		"[\"Character\", \"\uFFFD\"]",
+		`["Character", "&#;"]`,
 	})
 	check_tokens(t, "&#x;", []string{
-		"[\"Character\", \"\uFFFD\"]",
+		`["Character", "&#x;"]`,
 	})
 }
 
-// Ambiguous ampersands: neither `&notit;` nor `&notin;` are in the entity
-// table, so both are emitted literally.
+// Longest-prefix matching: `&notit;` matches the legacy entity `not`
+// (valid without a semicolon), emitting `¬` and leaving `it;` as literal
+// text. `&notin;` matches the `notin` entity (which requires a `;`), so it
+// decodes to `∉`.
 @(test)
 test_tok_entity_ambiguous :: proc(t: ^testing.T) {
 	check_tokens(t, "&notit;", []string{
-		`["Character", "&notit;"]`,
+		"[\"Character\", \"\u00ACit;\"]",
 	})
 	check_tokens(t, "&notin;", []string{
-		`["Character", "&notin;"]`,
+		"[\"Character\", \"\u2209\"]",
 	})
 }
 
@@ -763,12 +818,21 @@ test_tok_entity_no_semicolon :: proc(t: ^testing.T) {
 // Phase-6a curated tests: CDATA sections and null/CR-LF normalization
 // ---------------------------------------------------------------------------
 
-// `<![CDATA[x]]>` -> a single Character token "x"; the `]]>` terminator is
-// not part of the content.
+// `<![CDATA[x]]>` in foreign content -> a single Character token "x"; the
+// `]]>` terminator is not part of the content.
 @(test)
 test_tok_cdata_simple :: proc(t: ^testing.T) {
 	check_tokens(t, "<![CDATA[x]]>", []string{
 		`["Character", "x"]`,
+	}, cdata_allowed = true)
+}
+
+// `<![CDATA[x]]>` in HTML content -> cdata-in-html-content parse error: a
+// bogus comment whose data starts with "[CDATA[" (spec 13.2.5.42).
+@(test)
+test_tok_cdata_in_html_content :: proc(t: ^testing.T) {
+	check_tokens(t, "<![CDATA[x]]>", []string{
+		`["Comment", "[CDATA[x]]"]`,
 	})
 }
 
@@ -779,7 +843,7 @@ test_tok_cdata_simple :: proc(t: ^testing.T) {
 test_tok_cdata_bracket :: proc(t: ^testing.T) {
 	check_tokens(t, "<![CDATA[]]]>", []string{
 		`["Character", "]"]`,
-	})
+	}, cdata_allowed = true)
 }
 
 // `<![CDATA[a < b]]>` -> `<` is literal text inside a CDATA section (no tag
@@ -788,7 +852,7 @@ test_tok_cdata_bracket :: proc(t: ^testing.T) {
 test_tok_cdata_with_lt :: proc(t: ^testing.T) {
 	check_tokens(t, "<![CDATA[a < b]]>", []string{
 		`["Character", "a < b"]`,
-	})
+	}, cdata_allowed = true)
 }
 
 // `<![CDATA[]]x]]>` -> exercises the CDATA_Section_End "anything else"
@@ -798,22 +862,74 @@ test_tok_cdata_with_lt :: proc(t: ^testing.T) {
 test_tok_cdata_bracket_reconsume :: proc(t: ^testing.T) {
 	check_tokens(t, "<![CDATA[]]x]]>", []string{
 		`["Character", "]]x"]`,
-	})
+	}, cdata_allowed = true)
 }
 
 // `<![CDATA[]]>` -> an empty CDATA section emits no Character token (the
 // `]]>` terminator is consumed with nothing accumulated).
 @(test)
 test_tok_cdata_empty :: proc(t: ^testing.T) {
-	check_tokens(t, "<![CDATA[]]>", []string{})
+	check_tokens(t, "<![CDATA[]]>", []string{}, cdata_allowed = true)
 }
 
-// `a\0b` in the Data state -> the NUL is a parse error replaced by U+FFFD,
-// coalescing with the surrounding text into a single Character token.
+// `a\0b` in the Data state -> unexpected-null-character parse error; the
+// NUL itself is emitted (spec 13.2.5.1) and the tree builder decides what
+// to do with it. RCDATA/RAWTEXT/script data replace it with U+FFFD.
 @(test)
 test_tok_null_byte :: proc(t: ^testing.T) {
 	check_tokens(t, "a\x00b", []string{
-		"[\"Character\", \"a\uFFFDb\"]",
+		`["Character", "a\u0000b"]`,
+	})
+}
+
+// CR normalization (spec 13.2.3.5) in the raw-text states, which scan runs
+// zero-copy and must switch to an owned buffer to rewrite the byte.
+@(test)
+test_tok_cr_in_raw_text_states :: proc(t: ^testing.T) {
+	check_tokens(t, "<title>a\rb\r\nc</title>", []string{
+		`["StartTag", "title", {}]`,
+		`["Character", "a\nb\nc"]`,
+		`["EndTag", "title"]`,
+	})
+	check_tokens(t, "<style>a\rb</style>", []string{
+		`["StartTag", "style", {}]`,
+		`["Character", "a\nb"]`,
+		`["EndTag", "style"]`,
+	})
+	check_tokens(t, "<script><!--a\rb-->\r</script>", []string{
+		`["StartTag", "script", {}]`,
+		`["Character", "<!--a\nb-->\n"]`,
+		`["EndTag", "script"]`,
+	})
+	check_tokens(t, "<plaintext>a\r\nb\r", []string{
+		`["StartTag", "plaintext", {}]`,
+		`["Character", "a\nb\n"]`,
+	})
+}
+
+// An empty raw-text element must not leave the tokenizer in owned mode: the
+// "</" at EOF here is emitted from the source (spec 13.2.5.7), which only
+// works if the run is a source slice again after </style>.
+@(test)
+test_tok_empty_raw_text_then_eof_end_tag :: proc(t: ^testing.T) {
+	check_tokens(t, "<style></style></", []string{
+		`["StartTag", "style", {}]`,
+		`["EndTag", "style"]`,
+		`["Character", "</"]`,
+	})
+}
+
+// A '<' that does not start a tag, followed by CRLF: the tag-open state
+// reconsumes the CRLF (consumed as one LF) in Data, which must see the '\r'
+// again to normalize it, not the '\n' half of the pair.
+@(test)
+test_tok_lt_then_crlf :: proc(t: ^testing.T) {
+	check_tokens(t, "a<\r\nb", []string{
+		`["Character", "a"]`,
+		`["Character", "<\nb"]`,
+	})
+	check_tokens(t, "<div x=1\r\n/>", []string{
+		`["StartTag", "div", {"x": "1"}, true]`,
 	})
 }
 
@@ -839,7 +955,7 @@ test_tok_cr_only :: proc(t: ^testing.T) {
 @(test)
 test_tok_null_in_attr :: proc(t: ^testing.T) {
 	check_tokens(t, "<a x=\"\x00\">", []string{
-		"[\"StartTag\", \"a\", {\"x\": \"\uFFFD\"}, false]",
+		"[\"StartTag\", \"a\", {\"x\": \"\uFFFD\"}]",
 	})
 }
 
@@ -847,6 +963,6 @@ test_tok_null_in_attr :: proc(t: ^testing.T) {
 @(test)
 test_tok_null_in_tag_name :: proc(t: ^testing.T) {
 	check_tokens(t, "<di\x00v>", []string{
-		"[\"StartTag\", \"di\uFFFDv\", {}, false]",
+		"[\"StartTag\", \"di\uFFFDv\", {}]",
 	})
 }
