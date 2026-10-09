@@ -13,10 +13,10 @@ expect_simple :: proc(t: ^testing.T, got: Simple, want: Simple, loc := #caller_l
 @(test)
 test_selector_universal :: proc(t: ^testing.T) {
 	defer free_all()
-	sel, ok := selector_compile("*")
+	sel, err := selector_compile("*")
 	defer selector_delete(&sel)
 
-	testing.expect(t, ok)
+	testing.expect(t, err.message == "")
 	testing.expect_value(t, len(sel.complexes), 1)
 	simples := sel.complexes[0].compounds[0].simples
 	testing.expect_value(t, len(simples), 1)
@@ -26,10 +26,10 @@ test_selector_universal :: proc(t: ^testing.T) {
 @(test)
 test_selector_universal_in_chain :: proc(t: ^testing.T) {
 	defer free_all()
-	sel, ok := selector_compile("div > * .item")
+	sel, err := selector_compile("div > * .item")
 	defer selector_delete(&sel)
 
-	testing.expect(t, ok)
+	testing.expect(t, err.message == "")
 	cx := sel.complexes[0]
 	testing.expect_value(t, len(cx.compounds), 3)
 	expect_simple(t, cx.compounds[1].simples[0], Simple{kind = .Universal})
@@ -38,10 +38,10 @@ test_selector_universal_in_chain :: proc(t: ^testing.T) {
 @(test)
 test_selector_single_tag :: proc(t: ^testing.T) {
 	defer free_all()
-	sel, ok := selector_compile("div")
+	sel, err := selector_compile("div")
 	defer selector_delete(&sel)
 
-	testing.expect(t, ok)
+	testing.expect(t, err.message == "")
 	testing.expect_value(t, len(sel.complexes), 1)
 	testing.expect_value(t, len(sel.complexes[0].compounds), 1)
 	testing.expect_value(t, len(sel.complexes[0].combinators), 0)
@@ -54,10 +54,10 @@ test_selector_single_tag :: proc(t: ^testing.T) {
 @(test)
 test_selector_compound :: proc(t: ^testing.T) {
 	defer free_all()
-	sel, ok := selector_compile("li.item#x[href][type=text]:nth-child(2)")
+	sel, err := selector_compile("li.item#x[href][type=text]:nth-child(2)")
 	defer selector_delete(&sel)
 
-	testing.expect(t, ok)
+	testing.expect(t, err.message == "")
 	testing.expect_value(t, len(sel.complexes), 1)
 	testing.expect_value(t, len(sel.complexes[0].compounds), 1)
 
@@ -77,10 +77,10 @@ test_selector_compound :: proc(t: ^testing.T) {
 @(test)
 test_selector_combinators :: proc(t: ^testing.T) {
 	defer free_all()
-	sel, ok := selector_compile("a b > c + d ~ e")
+	sel, err := selector_compile("a b > c + d ~ e")
 	defer selector_delete(&sel)
 
-	testing.expect(t, ok)
+	testing.expect(t, err.message == "")
 	testing.expect_value(t, len(sel.complexes), 1)
 
 	cx := sel.complexes[0]
@@ -104,10 +104,10 @@ test_selector_combinators :: proc(t: ^testing.T) {
 @(test)
 test_selector_group :: proc(t: ^testing.T) {
 	defer free_all()
-	sel, ok := selector_compile("h1, .item , #main")
+	sel, err := selector_compile("h1, .item , #main")
 	defer selector_delete(&sel)
 
-	testing.expect(t, ok)
+	testing.expect(t, err.message == "")
 	testing.expect_value(t, len(sel.complexes), 3)
 	if len(sel.complexes) != 3 {
 		return
@@ -122,9 +122,9 @@ test_selector_attr_values :: proc(t: ^testing.T) {
 	defer free_all()
 
 	// Double quotes: value may contain non-ident bytes and spaces.
-	dq, dq_ok := selector_compile(`[href="/x y/z"]`)
+	dq, dq_err := selector_compile(`[href="/x y/z"]`)
 	defer selector_delete(&dq)
-	testing.expect(t, dq_ok)
+	testing.expect(t, dq_err.message == "")
 	expect_simple(
 		t,
 		dq.complexes[0].compounds[0].simples[0],
@@ -132,9 +132,9 @@ test_selector_attr_values :: proc(t: ^testing.T) {
 	)
 
 	// Single quotes.
-	sq, sq_ok := selector_compile(`[title='a "b" c']`)
+	sq, sq_err := selector_compile(`[title='a "b" c']`)
 	defer selector_delete(&sq)
-	testing.expect(t, sq_ok)
+	testing.expect(t, sq_err.message == "")
 	expect_simple(
 		t,
 		sq.complexes[0].compounds[0].simples[0],
@@ -142,9 +142,9 @@ test_selector_attr_values :: proc(t: ^testing.T) {
 	)
 
 	// Whitespace inside the brackets is tolerated.
-	ws, ws_ok := selector_compile("[ type = text ]")
+	ws, ws_err := selector_compile("[ type = text ]")
 	defer selector_delete(&ws)
-	testing.expect(t, ws_ok)
+	testing.expect(t, ws_err.message == "")
 	expect_simple(
 		t,
 		ws.complexes[0].compounds[0].simples[0],
@@ -156,10 +156,10 @@ test_selector_attr_values :: proc(t: ^testing.T) {
 test_selector_nth_child_parsing :: proc(t: ^testing.T) {
 	defer free_all()
 
-	sel, ok := selector_compile(":nth-child( 12 )")
+	sel, err := selector_compile(":nth-child( 12 )")
 	defer selector_delete(&sel)
 
-	testing.expect(t, ok)
+	testing.expect(t, err.message == "")
 	expect_simple(t, sel.complexes[0].compounds[0].simples[0], Simple{kind = .Nth_Child, nth = 12})
 }
 
@@ -191,8 +191,8 @@ test_selector_invalid :: proc(t: ^testing.T) {
 	}
 
 	for src in invalid {
-		sel, ok := selector_compile(src)
-		testing.expectf(t, !ok, "selector %q should fail to compile", src)
+		sel, err := selector_compile(src)
+		testing.expectf(t, err.message != "", "selector %q should fail to compile", src)
 		// Failure must return an empty selector (nothing for the caller to free).
 		testing.expectf(t, sel.complexes == nil, "selector %q leaked a partial tree", src)
 	}
@@ -202,8 +202,8 @@ test_selector_invalid :: proc(t: ^testing.T) {
 test_selector_delete_idempotent :: proc(t: ^testing.T) {
 	defer free_all()
 
-	sel, ok := selector_compile("div > p, span.x")
-	testing.expect(t, ok)
+	sel, err := selector_compile("div > p, span.x")
+	testing.expect(t, err.message == "")
 
 	selector_delete(&sel)
 	testing.expect_value(t, len(sel.complexes), 0)

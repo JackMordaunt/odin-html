@@ -15,6 +15,12 @@ import "core:strings"
 // under it) to the builder.
 render_html :: proc(doc: ^Document, ref: Node_Ref, sb: ^strings.Builder) {
 	switch node_kind(doc, ref) {
+	case .Document, .Fragment:
+		it := node_children(doc, ref)
+		for child in next(&it) {
+			render_html(doc, child, sb)
+		}
+
 	case .Text:
 		strings.write_string(sb, node_text(doc, ref))
 
@@ -25,6 +31,13 @@ render_html :: proc(doc: ^Document, ref: Node_Ref, sb: ^strings.Builder) {
 
 	case .Doctype:
 		strings.write_string(sb, node_text(doc, ref))
+
+	case .Processing_Instruction:
+		strings.write_string(sb, "<?")
+		strings.write_string(sb, node_name(doc, ref))
+		strings.write_byte(sb, ' ')
+		strings.write_string(sb, node_text(doc, ref))
+		strings.write_string(sb, "?>")
 
 	case .Element:
 		name := node_name(doc, ref)

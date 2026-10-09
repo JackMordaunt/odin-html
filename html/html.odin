@@ -21,6 +21,11 @@ Node_Children :: parser.Node_Children
 
 // Parsing and lifetime.
 parse           :: parser.parse
+parse_bytes     :: parser.parse_bytes
+Parse_Options   :: parser.Parse_Options
+Sniff_Options   :: parser.Sniff_Options
+Encoding        :: parser.Encoding
+parse_fragment  :: parser.parse_fragment
 document_delete :: parser.document_delete
 
 // Node accessors.

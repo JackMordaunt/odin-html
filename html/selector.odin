@@ -70,6 +70,14 @@ Selector :: struct {
 	complexes: []Complex,
 }
 
+// Selector_Error describes why a selector failed to compile. An empty
+// `message` means no error (success). `offset` is the byte offset in the
+// source where the error was detected.
+Selector_Error :: struct {
+	message: string,
+	offset:  int,
+}
+
 @(private = "file")
 Selector_Parser :: struct {
 	src: string,
@@ -78,8 +86,10 @@ Selector_Parser :: struct {
 
 // selector_compile parses `src` into a Selector.
 // The Selector's strings slice `src`; free it with selector_delete.
+// On failure, returns an empty Selector and a Selector_Error whose
+// `message` explains the problem and `offset` locates it in `src`.
 @(private)
-selector_compile :: proc(src: string) -> (sel: Selector, ok: bool) {
+selector_compile :: proc(src: string) -> (sel: Selector, err: Selector_Error) {
 	ctx := tracer.zone_scoped("html.selector_compile")
 	// Called on every keystroke in interactive mode — attaching the actual
 	// selector text makes it possible to spot which query was slow to
@@ -93,13 +103,13 @@ selector_compile :: proc(src: string) -> (sel: Selector, ok: bool) {
 
 	for {
 		sel_skip_spaces(&p)
-		cx, cx_ok := parse_complex(&p)
-		if !cx_ok {
+		cx, cx_err := parse_complex(&p)
+		if cx_err.message != "" {
 			partial := Selector {
 				complexes = complexes[:],
 			}
 			selector_delete(&partial)
-			return {}, false
+			return {}, cx_err
 		}
 		append(&complexes, cx)
 
@@ -113,12 +123,12 @@ selector_compile :: proc(src: string) -> (sel: Selector, ok: bool) {
 				complexes = complexes[:],
 			}
 			selector_delete(&partial)
-			return {}, false
+			return {}, {message = "expected ',' or end of input", offset = p.cur}
 		}
 		p.cur += 1
 	}
 
-	return Selector{complexes = complexes[:]}, true
+	return Selector{complexes = complexes[:]}, {}
 }
 
 @(private)
@@ -136,14 +146,14 @@ selector_delete :: proc(sel: ^Selector) {
 
 // parse_complex parses `compound (combinator compound)*`.
 @(private = "file")
-parse_complex :: proc(p: ^Selector_Parser) -> (cx: Complex, ok: bool) {
+parse_complex :: proc(p: ^Selector_Parser) -> (cx: Complex, err: Selector_Error) {
 	compounds: [dynamic]Compound
 	combinators: [dynamic]Combinator
 
-	c, c_ok := parse_compound(p)
-	if !c_ok {
+	c, c_err := parse_compound(p)
+	if c_err.message != "" {
 		compounds_delete(&compounds, &combinators)
-		return
+		return {}, c_err
 	}
 	append(&compounds, c)
 
@@ -171,20 +181,20 @@ parse_complex :: proc(p: ^Selector_Parser) -> (cx: Complex, ok: bool) {
 		case:
 			if !had_space {
 				compounds_delete(&compounds, &combinators)
-				return
+				return {}, {message = "expected combinator or end of input", offset = p.cur}
 			}
 		}
 
-		next_c, next_ok := parse_compound(p)
-		if !next_ok {
+		next_c, next_err := parse_compound(p)
+		if next_err.message != "" {
 			compounds_delete(&compounds, &combinators)
-			return
+			return {}, next_err
 		}
 		append(&combinators, comb)
 		append(&compounds, next_c)
 	}
 
-	return Complex{compounds = compounds[:], combinators = combinators[:]}, true
+	return Complex{compounds = compounds[:], combinators = combinators[:]}, {}
 }
 
 @(private = "file")
@@ -198,7 +208,7 @@ compounds_delete :: proc(compounds: ^[dynamic]Compound, combinators: ^[dynamic]C
 
 // parse_compound parses a run of simples: `li.item[href]:first-child`.
 @(private = "file")
-parse_compound :: proc(p: ^Selector_Parser) -> (c: Compound, ok: bool) {
+parse_compound :: proc(p: ^Selector_Parser) -> (c: Compound, err: Selector_Error) {
 	simples: [dynamic]Simple
 
 	for {
@@ -209,130 +219,130 @@ parse_compound :: proc(p: ^Selector_Parser) -> (c: Compound, ok: bool) {
 		if b != '*' && b != '.' && b != '#' && b != '[' && b != ':' && !is_ident_byte(b) {
 			break
 		}
-		s, s_ok := parse_simple(p)
-		if !s_ok {
+		s, s_err := parse_simple(p)
+		if s_err.message != "" {
 			delete(simples)
-			return
+			return {}, s_err
 		}
 		append(&simples, s)
 	}
 
 	if len(simples) == 0 {
 		delete(simples)
-		return
+		return {}, {message = "expected selector", offset = p.cur}
 	}
-	return Compound{simples = simples[:]}, true
+	return Compound{simples = simples[:]}, {}
 }
 
 @(private = "file")
-parse_simple :: proc(p: ^Selector_Parser) -> (s: Simple, ok: bool) {
+parse_simple :: proc(p: ^Selector_Parser) -> (s: Simple, err: Selector_Error) {
 	b, has := sel_peek(p)
 	if !has {
-		return
+		return {}, {message = "expected selector", offset = p.cur}
 	}
 
 	switch b {
 	case '*':
 		p.cur += 1
-		return Simple{kind = .Universal}, true
+		return Simple{kind = .Universal}, {}
 
 	case '.':
 		p.cur += 1
 		name := sel_read_ident(p)
 		if name == "" {
-			return
+			return {}, {message = "expected class name after '.'", offset = p.cur}
 		}
-		return Simple{kind = .Class, name = name, id = parser.NO_NAME_ID}, true
+		return Simple{kind = .Class, name = name, id = parser.NO_NAME_ID}, {}
 
 	case '#':
 		p.cur += 1
 		name := sel_read_ident(p)
 		if name == "" {
-			return
+			return {}, {message = "expected id name after '#'", offset = p.cur}
 		}
-		return Simple{kind = .Id, name = name}, true
+		return Simple{kind = .Id, name = name}, {}
 
 	case '[':
 		p.cur += 1
 		sel_skip_spaces(p)
 		name := sel_read_ident(p)
 		if name == "" {
-			return
+			return {}, {message = "expected attribute name after '['", offset = p.cur}
 		}
 		sel_skip_spaces(p)
 
 		nb, nhas := sel_peek(p)
 		if !nhas {
-			return
+			return {}, {message = "expected ']' or '='", offset = p.cur}
 		}
 		if nb == ']' {
 			p.cur += 1
-			return Simple{kind = .Attr_Exists, name = name}, true
+			return Simple{kind = .Attr_Exists, name = name}, {}
 		}
 		if nb != '=' {
-			return
+			return {}, {message = "expected ']' or '='", offset = p.cur}
 		}
 		p.cur += 1
 		sel_skip_spaces(p)
 
-		value, value_ok := parse_attr_value(p)
-		if !value_ok {
-			return
+		value, value_err := parse_attr_value(p)
+		if value_err.message != "" {
+			return {}, value_err
 		}
 		sel_skip_spaces(p)
 
 		eb, ehas := sel_peek(p)
 		if !ehas || eb != ']' {
-			return
+			return {}, {message = "expected ']'", offset = p.cur}
 		}
 		p.cur += 1
-		return Simple{kind = .Attr_Equals, name = name, value = value}, true
+		return Simple{kind = .Attr_Equals, name = name, value = value}, {}
 
 	case ':':
 		p.cur += 1
 		pseudo := sel_read_ident(p)
 		switch pseudo {
 		case "first-child":
-			return Simple{kind = .First_Child}, true
+			return Simple{kind = .First_Child}, {}
 		case "last-child":
-			return Simple{kind = .Last_Child}, true
+			return Simple{kind = .Last_Child}, {}
 		case "nth-child":
 			ob, ohas := sel_peek(p)
 			if !ohas || ob != '(' {
-				return
+				return {}, {message = "expected '(' after ':nth-child'", offset = p.cur}
 			}
 			p.cur += 1
 			sel_skip_spaces(p)
 			n, n_ok := sel_read_int(p)
 			if !n_ok {
-				return
+				return {}, {message = "expected number in ':nth-child(...)", offset = p.cur}
 			}
 			sel_skip_spaces(p)
 			cb, chas := sel_peek(p)
 			if !chas || cb != ')' {
-				return
+				return {}, {message = "expected ')' after ':nth-child(...)", offset = p.cur}
 			}
 			p.cur += 1
-			return Simple{kind = .Nth_Child, nth = n}, true
+			return Simple{kind = .Nth_Child, nth = n}, {}
 		case:
-			return
+			return {}, {message = "unknown pseudo-class", offset = p.cur}
 		}
 
 	case:
 		if !is_ident_byte(b) {
-			return
+			return {}, {message = "expected tag name, class, or id", offset = p.cur}
 		}
 		name := sel_read_ident(p)
-		return Simple{kind = .Tag, name = name, id = parser.NO_NAME_ID}, true
+		return Simple{kind = .Tag, name = name, id = parser.NO_NAME_ID}, {}
 	}
 }
 
 // parse_attr_value reads a bare identifier or a single/double quoted string.
 @(private = "file")
-parse_attr_value :: proc(p: ^Selector_Parser) -> (value: string, ok: bool) {
+parse_attr_value :: proc(p: ^Selector_Parser) -> (value: string, err: Selector_Error) {
 	b, has := sel_peek(p)
 	if !has {
-		return
+		return {}, {message = "expected attribute value", offset = p.cur}
 	}
 
 	if b == '"' || b == '\'' {
@@ -343,15 +353,18 @@ parse_attr_value :: proc(p: ^Selector_Parser) -> (value: string, ok: bool) {
 			p.cur += 1
 		}
 		if p.cur >= len(p.src) {
-			return
+			return {}, {message = "unterminated string in attribute value", offset = p.cur}
 		}
 		value = p.src[start:p.cur]
 		p.cur += 1
-		return value, true
+		return value, {}
 	}
 
 	value = sel_read_ident(p)
-	return value, value != ""
+	if value == "" {
+		return {}, {message = "expected attribute value", offset = p.cur}
+	}
+	return value, {}
 }
 
 @(private = "file")

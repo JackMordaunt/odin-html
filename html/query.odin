@@ -29,20 +29,20 @@ Match_Mode :: enum u8 {
 
 // query returns the refs of all element nodes matching the CSS selector,
 // in document order. The result is allocated with `allocator`; delete it
-// when done. A selector that fails to parse matches nothing (nil), as does
-// a selector with no matches.
+// when done. A selector that fails to parse returns an error; a selector
+// with no matches returns an empty (nil) slice and no error.
 query :: proc(
 	doc: ^Document,
 	selector: string,
 	mode := Match_Mode.Exact,
 	allocator := context.allocator,
-) -> []Node_Ref {
+) -> (refs: []Node_Ref, err: Selector_Error) {
 	ctx := tracer.zone_scoped("html.query")
 	tracer.zone_text(ctx, selector)
 
-	it, ok := query_iter(doc, selector, mode)
-	if !ok {
-		return nil
+	it, it_err := query_iter(doc, selector, mode)
+	if it_err.message != "" {
+		return nil, it_err
 	}
 	defer query_iter_delete(&it)
 
@@ -54,24 +54,26 @@ query :: proc(
 
 	if len(out) == 0 {
 		delete(out)
-		return nil
+		return nil, {}
 	}
-	return out[:]
+	return out[:], {}
 }
 
 // first returns the first element matching the CSS selector in document
-// order, or ok=false if nothing matches (or the selector fails to parse).
+// order, or ok=false if nothing matches. A selector that fails to parse
+// returns ok=false and an error; callers can inspect `err` to distinguish
+// an invalid selector from a valid one with no matches.
 first :: proc(
 	doc: ^Document,
 	selector: string,
 	mode := Match_Mode.Exact,
-) -> (ref: Node_Ref, ok: bool) {
+) -> (ref: Node_Ref, ok: bool, err: Selector_Error) {
 	ctx := tracer.zone_scoped("html.first")
 	tracer.zone_text(ctx, selector)
 
-	it, it_ok := query_iter(doc, selector, mode)
-	if !it_ok {
-		return -1, false
+	it, it_err := query_iter(doc, selector, mode)
+	if it_err.message != "" {
+		return -1, false, it_err
 	}
 	defer query_iter_delete(&it)
 
@@ -115,20 +117,21 @@ Query_Iterator :: struct {
 }
 
 // query_iter compiles the CSS selector and returns a lazy iterator over
-// matches. Step it with `next` (or query_iter_next). ok=false reports a
-// selector that failed to parse; the iterator then yields nothing.
+// matches. Step it with `next` (or query_iter_next). A non-empty
+// Selector_Error means the selector failed to parse; the iterator then
+// yields nothing.
 query_iter :: proc(
 	doc: ^Document,
 	selector: string,
 	mode := Match_Mode.Exact,
-) -> (it: Query_Iterator, ok: bool) {
+) -> (it: Query_Iterator, err: Selector_Error) {
 	ctx := tracer.zone_scoped("html.query_iter")
 	tracer.zone_text(ctx, selector)
 
-	sel, sel_ok := selector_compile(selector)
-	if !sel_ok {
+	sel, sel_err := selector_compile(selector)
+	if sel_err.message != "" {
 		// Park the cursor at the end so iteration terminates immediately.
-		return Query_Iterator{doc = doc, cursor = len(doc.nodes)}, false
+		return Query_Iterator{doc = doc, cursor = len(doc.nodes)}, sel_err
 	}
 	resolve_ids(doc, &sel)
 
@@ -172,7 +175,7 @@ query_iter :: proc(
 	}
 	// Marks whether this query hit a fast path (1) or the general matcher (0).
 	tracer.zone_value(ctx, u64(1) if it.fast_kind != .None else u64(0))
-	return it, true
+	return it, {}
 }
 
 // collect_seeds fills the iterator's candidate prefilter with the tag ids of

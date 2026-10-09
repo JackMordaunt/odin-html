@@ -15,6 +15,10 @@ walk :: proc(doc: ^html.Document, ref: html.Node_Ref, depth: int) {
 		fmt.print("  ")
 	}
 	switch html.node_kind(doc, ref) {
+	case .Document:
+		fmt.println("#document")
+	case .Fragment:
+		fmt.println("#fragment")
 	case .Element:
 		fmt.printfln("<%s>", html.node_name(doc, ref))
 	case .Text:
@@ -23,6 +27,8 @@ walk :: proc(doc: ^html.Document, ref: html.Node_Ref, depth: int) {
 		fmt.printfln("<!-- %q -->", html.node_text(doc, ref))
 	case .Doctype:
 		fmt.printfln("<!doctype %q>", html.node_text(doc, ref))
+	case .Processing_Instruction:
+		fmt.printfln("<?%s %q?>", html.node_name(doc, ref), html.node_text(doc, ref))
 	}
 
 	it := html.node_children(doc, ref)

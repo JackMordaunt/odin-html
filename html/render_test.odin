@@ -5,7 +5,7 @@ import "core:testing"
 
 @(private = "file")
 render_first :: proc(doc: ^Document, selector: string, sb: ^strings.Builder) -> bool {
-	ref, ok := first(doc, selector)
+	ref, ok, _ := first(doc, selector)
 	if !ok {
 		return false
 	}
@@ -84,7 +84,7 @@ test_text_content :: proc(t: ^testing.T) {
 	doc := parse(`<div>a<p>b<span>c</span></p><!--skip-->d</div>`)
 	defer document_delete(&doc)
 
-	ref, ok := first(&doc, "div")
+	ref, ok, _ := first(&doc, "div")
 	testing.expect(t, ok)
 
 	sb: strings.Builder
@@ -100,7 +100,7 @@ test_text_content_empty :: proc(t: ^testing.T) {
 	doc := parse(`<div><br></div>`)
 	defer document_delete(&doc)
 
-	ref, ok := first(&doc, "div")
+	ref, ok, _ := first(&doc, "div")
 	testing.expect(t, ok)
 
 	sb: strings.Builder

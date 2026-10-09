@@ -22,11 +22,11 @@ test_query_universal :: proc(t: ^testing.T) {
 	doc := parse(`<div><p>x</p><br></div>`)
 	defer document_delete(&doc)
 
-	refs := query(&doc, "*")
+	refs, _ := query(&doc, "*")
 	defer delete(refs)
 
-	// Every element, including the synthetic html root; never text nodes.
-	testing.expect_value(t, len(refs), 4)
+	// Every element, including the synthetic html/head/body; never text nodes.
+	testing.expect_value(t, len(refs), 6)
 	for ref in refs {
 		testing.expect_value(t, node_kind(&doc, ref), Node_Kind.Element)
 	}
@@ -39,12 +39,12 @@ test_query_universal_child :: proc(t: ^testing.T) {
 	defer document_delete(&doc)
 
 	// Any element that is a child of ul.
-	refs := query(&doc, "ul > *")
+	refs, _ := query(&doc, "ul > *")
 	defer delete(refs)
 	expect_ids(t, &doc, refs, {"a"})
 
 	// Grandchildren of the root via universal middle hop.
-	deep := query(&doc, "p *")
+	deep, _ := query(&doc, "p *")
 	defer delete(deep)
 	expect_ids(t, &doc, deep, {"deep"})
 }
@@ -55,7 +55,7 @@ test_query_tag :: proc(t: ^testing.T) {
 	doc := parse(`<ul><li>one</li><li>two</li><li>three</li></ul>`)
 	defer document_delete(&doc)
 
-	refs := query(&doc, "li")
+	refs, _ := query(&doc, "li")
 	defer delete(refs)
 
 	testing.expect_value(t, len(refs), 3)
@@ -70,7 +70,7 @@ test_query_tag_case_insensitive :: proc(t: ^testing.T) {
 	doc := parse(`<DIV></DIV>`)
 	defer document_delete(&doc)
 
-	refs := query(&doc, "div")
+	refs, _ := query(&doc, "div")
 	defer delete(refs)
 
 	testing.expect_value(t, len(refs), 1)
@@ -82,15 +82,15 @@ test_query_class :: proc(t: ^testing.T) {
 	doc := parse(`<ul><li id="a" class="item hot">x</li><li id="b" class="item">y</li></ul>`)
 	defer document_delete(&doc)
 
-	items := query(&doc, ".item")
+	items, _ := query(&doc, ".item")
 	defer delete(items)
 	expect_ids(t, &doc, items, {"a", "b"})
 
-	hot := query(&doc, ".hot")
+	hot, _ := query(&doc, ".hot")
 	defer delete(hot)
 	expect_ids(t, &doc, hot, {"a"})
 
-	both := query(&doc, ".item.hot")
+	both, _ := query(&doc, ".item.hot")
 	defer delete(both)
 	expect_ids(t, &doc, both, {"a"})
 }
@@ -101,7 +101,7 @@ test_query_id :: proc(t: ^testing.T) {
 	doc := parse(`<div id="main"><p id="intro">hi</p></div>`)
 	defer document_delete(&doc)
 
-	refs := query(&doc, "#intro")
+	refs, _ := query(&doc, "#intro")
 	defer delete(refs)
 
 	expect_ids(t, &doc, refs, {"intro"})
@@ -114,7 +114,7 @@ test_query_attr_exists :: proc(t: ^testing.T) {
 	doc := parse(`<p><a id="a" href="/x">x</a><a id="b">y</a></p>`)
 	defer document_delete(&doc)
 
-	refs := query(&doc, "[href]")
+	refs, _ := query(&doc, "[href]")
 	defer delete(refs)
 
 	expect_ids(t, &doc, refs, {"a"})
@@ -126,11 +126,11 @@ test_query_attr_equals :: proc(t: ^testing.T) {
 	doc := parse(`<form><input id="a" type="text"><input id="b" type="submit"></form>`)
 	defer document_delete(&doc)
 
-	bare := query(&doc, "[type=text]")
+	bare, _ := query(&doc, "[type=text]")
 	defer delete(bare)
 	expect_ids(t, &doc, bare, {"a"})
 
-	quoted := query(&doc, `input[type="submit"]`)
+	quoted, _ := query(&doc, `input[type="submit"]`)
 	defer delete(quoted)
 	expect_ids(t, &doc, quoted, {"b"})
 }
@@ -141,7 +141,7 @@ test_query_attr_equals_quoted_value :: proc(t: ^testing.T) {
 	doc := parse(`<p><a id="a" href="/x/y">x</a></p>`)
 	defer document_delete(&doc)
 
-	refs := query(&doc, `a[href="/x/y"]`)
+	refs, _ := query(&doc, `a[href="/x/y"]`)
 	defer delete(refs)
 
 	expect_ids(t, &doc, refs, {"a"})
@@ -153,7 +153,7 @@ test_query_descendant :: proc(t: ^testing.T) {
 	doc := parse(`<div><p><span id="deep">x</span></p></div><span id="outside">y</span>`)
 	defer document_delete(&doc)
 
-	refs := query(&doc, "div span")
+	refs, _ := query(&doc, "div span")
 	defer delete(refs)
 
 	expect_ids(t, &doc, refs, {"deep"})
@@ -165,7 +165,7 @@ test_query_child :: proc(t: ^testing.T) {
 	doc := parse(`<div><span id="direct">x</span><p><span id="deep">y</span></p></div>`)
 	defer document_delete(&doc)
 
-	refs := query(&doc, "div > span")
+	refs, _ := query(&doc, "div > span")
 	defer delete(refs)
 
 	expect_ids(t, &doc, refs, {"direct"})
@@ -177,7 +177,7 @@ test_query_adjacent_sibling :: proc(t: ^testing.T) {
 	doc := parse(`<ul><li id="a">1</li><li id="b">2</li><li id="c">3</li></ul>`)
 	defer document_delete(&doc)
 
-	refs := query(&doc, "li + li")
+	refs, _ := query(&doc, "li + li")
 	defer delete(refs)
 
 	expect_ids(t, &doc, refs, {"b", "c"})
@@ -189,7 +189,7 @@ test_query_general_sibling :: proc(t: ^testing.T) {
 	doc := parse(`<div><h1 id="h">t</h1><p id="a">1</p><span>s</span><p id="b">2</p></div>`)
 	defer document_delete(&doc)
 
-	refs := query(&doc, "h1 ~ p")
+	refs, _ := query(&doc, "h1 ~ p")
 	defer delete(refs)
 
 	expect_ids(t, &doc, refs, {"a", "b"})
@@ -201,7 +201,7 @@ test_query_group :: proc(t: ^testing.T) {
 	doc := parse(`<div><h1 id="h">t</h1><p id="p">1</p><span id="s">2</span></div>`)
 	defer document_delete(&doc)
 
-	refs := query(&doc, "h1, span")
+	refs, _ := query(&doc, "h1, span")
 	defer delete(refs)
 
 	// Document order, not group order.
@@ -214,7 +214,7 @@ test_query_nth_child :: proc(t: ^testing.T) {
 	doc := parse(`<ul><li id="a">1</li><li id="b">2</li><li id="c">3</li></ul>`)
 	defer document_delete(&doc)
 
-	refs := query(&doc, "li:nth-child(2)")
+	refs, _ := query(&doc, "li:nth-child(2)")
 	defer delete(refs)
 
 	expect_ids(t, &doc, refs, {"b"})
@@ -227,7 +227,7 @@ test_query_nth_child_skips_text_nodes :: proc(t: ^testing.T) {
 	doc := parse(`<ul> <li id="a">1</li> <li id="b">2</li> </ul>`)
 	defer document_delete(&doc)
 
-	refs := query(&doc, "li:nth-child(2)")
+	refs, _ := query(&doc, "li:nth-child(2)")
 	defer delete(refs)
 
 	expect_ids(t, &doc, refs, {"b"})
@@ -239,11 +239,11 @@ test_query_first_and_last_child :: proc(t: ^testing.T) {
 	doc := parse(`<ul><li id="a">1</li><li id="b">2</li><li id="c">3</li></ul>`)
 	defer document_delete(&doc)
 
-	head := query(&doc, "li:first-child")
+	head, _ := query(&doc, "li:first-child")
 	defer delete(head)
 	expect_ids(t, &doc, head, {"a"})
 
-	tail := query(&doc, "li:last-child")
+	tail, _ := query(&doc, "li:last-child")
 	defer delete(tail)
 	expect_ids(t, &doc, tail, {"c"})
 }
@@ -257,7 +257,7 @@ test_query_compound_with_combinator :: proc(t: ^testing.T) {
 	)
 	defer document_delete(&doc)
 
-	refs := query(&doc, "ul.menu > li.item")
+	refs, _ := query(&doc, "ul.menu > li.item")
 	defer delete(refs)
 
 	expect_ids(t, &doc, refs, {"a"})
@@ -269,7 +269,7 @@ test_query_no_match :: proc(t: ^testing.T) {
 	doc := parse(`<div><p>hi</p></div>`)
 	defer document_delete(&doc)
 
-	refs := query(&doc, "table")
+	refs, _ := query(&doc, "table")
 	defer delete(refs)
 
 	testing.expect_value(t, len(refs), 0)
@@ -283,8 +283,9 @@ test_query_invalid_selector :: proc(t: ^testing.T) {
 
 	invalid := []string{"", "div >", "[=x]", ":nth-child(x)", "..a", "div,,p", ":hover"}
 	for sel in invalid {
-		refs := query(&doc, sel)
-		testing.expectf(t, refs == nil, "selector %q should not parse", sel)
+		refs, qerr := query(&doc, sel)
+		testing.expectf(t, qerr.message != "", "selector %q should not parse", sel)
+		testing.expectf(t, refs == nil, "selector %q should return no refs on parse failure", sel)
 	}
 }
 
@@ -294,12 +295,12 @@ test_query_first :: proc(t: ^testing.T) {
 	doc := parse(`<ul><li id="a">1</li><li id="b">2</li></ul>`)
 	defer document_delete(&doc)
 
-	ref, ok := first(&doc, "li")
+	ref, ok, _ := first(&doc, "li")
 	testing.expect(t, ok)
 	id, _ := node_attr(&doc, ref, "id")
 	testing.expect_value(t, id, "a")
 
-	_, missing_ok := first(&doc, "table")
+	_, missing_ok, _ := first(&doc, "table")
 	testing.expect(t, !missing_ok)
 }
 
@@ -312,14 +313,14 @@ test_query_prefix_class :: proc(t: ^testing.T) {
 	// Every keystroke of ".filter-by-text" keeps matching along the way.
 	partials := []string{".f", ".filter", ".filter-", ".filter-by-te", ".filter-by-text"}
 	for partial, i in partials {
-		refs := query(&doc, partial, .Prefix)
+		refs, _ := query(&doc, partial, .Prefix)
 		defer delete(refs)
 		want := []string{"a", "b"} if i < 2 else []string{"a"}
 		expect_ids(t, &doc, refs, want)
 	}
 
 	// Exact mode is unchanged: the partial matches nothing.
-	strict := query(&doc, ".filter-by", .Exact)
+	strict, _ := query(&doc, ".filter-by", .Exact)
 	defer delete(strict)
 	testing.expect_value(t, len(strict), 0)
 }
@@ -330,25 +331,25 @@ test_query_prefix_tag_id_attr :: proc(t: ^testing.T) {
 	doc := parse(`<section id="main-panel"><span data-role="button-primary">x</span></section>`)
 	defer document_delete(&doc)
 
-	tag := query(&doc, "sec", .Prefix)
+	tag, _ := query(&doc, "sec", .Prefix)
 	defer delete(tag)
 	expect_ids(t, &doc, tag, {"main-panel"})
 
 	// Tag prefix stays case-insensitive.
-	tag_fold := query(&doc, "SEC", .Prefix)
+	tag_fold, _ := query(&doc, "SEC", .Prefix)
 	defer delete(tag_fold)
 	testing.expect_value(t, len(tag_fold), 1)
 
-	id := query(&doc, "#main", .Prefix)
+	id, _ := query(&doc, "#main", .Prefix)
 	defer delete(id)
 	expect_ids(t, &doc, id, {"main-panel"})
 
-	attr := query(&doc, "[data-]", .Prefix)
+	attr, _ := query(&doc, "[data-]", .Prefix)
 	defer delete(attr)
 	testing.expect_value(t, len(attr), 1)
 	testing.expect_value(t, node_name(&doc, attr[0]), "span")
 
-	attr_val := query(&doc, "[data-role=button]", .Prefix)
+	attr_val, _ := query(&doc, "[data-role=button]", .Prefix)
 	defer delete(attr_val)
 	testing.expect_value(t, len(attr_val), 1)
 }
@@ -361,7 +362,7 @@ test_query_prefix_structure_stays_exact :: proc(t: ^testing.T) {
 
 	// Combinators and pseudo-classes are structural: prefix mode narrows
 	// names but never loosens structure.
-	refs := query(&doc, "ul > .it:first-child", .Prefix)
+	refs, _ := query(&doc, "ul > .it:first-child", .Prefix)
 	defer delete(refs)
 	expect_ids(t, &doc, refs, {"a"})
 }
@@ -373,11 +374,11 @@ test_query_iter :: proc(t: ^testing.T) {
 	defer document_delete(&doc)
 
 	// Iterator agrees with the slice variant, in order.
-	want := query(&doc, "li")
+	want, _ := query(&doc, "li")
 	defer delete(want)
 
-	it, it_ok := query_iter(&doc, "li")
-	testing.expect(t, it_ok)
+	it, it_err := query_iter(&doc, "li")
+	testing.expect(t, it_err.message == "")
 	got: [dynamic]Node_Ref
 	defer delete(got)
 	for ref in next(&it) {
@@ -398,8 +399,8 @@ test_query_iter_early_stop :: proc(t: ^testing.T) {
 
 	// Abandon after the first match; explicit delete must not leak
 	// (the test runner's memory tracking fails the test on leaks).
-	it, it_ok := query_iter(&doc, "li")
-	testing.expect(t, it_ok)
+	it, it_err := query_iter(&doc, "li")
+	testing.expect(t, it_err.message == "")
 	defer query_iter_delete(&it)
 
 	ref, ok := next(&it)
@@ -414,8 +415,8 @@ test_query_iter_exhaustion_is_terminal :: proc(t: ^testing.T) {
 	doc := parse(`<div><p id="only">x</p></div>`)
 	defer document_delete(&doc)
 
-	it, it_ok := query_iter(&doc, "p")
-	testing.expect(t, it_ok)
+	it, it_err := query_iter(&doc, "p")
+	testing.expect(t, it_err.message == "")
 	_, ok := next(&it)
 	testing.expect(t, ok)
 
@@ -433,8 +434,8 @@ test_query_iter_invalid_selector :: proc(t: ^testing.T) {
 	doc := parse(`<div><p>x</p></div>`)
 	defer document_delete(&doc)
 
-	it, it_ok := query_iter(&doc, "div >")
-	testing.expect(t, !it_ok)
+	it, it_err := query_iter(&doc, "div >")
+	testing.expect(t, it_err.message != "")
 	_, ok := next(&it)
 	testing.expect(t, !ok)
 }
@@ -445,11 +446,11 @@ test_query_whitespace_around_combinators :: proc(t: ^testing.T) {
 	doc := parse(`<div><span id="direct">x</span></div>`)
 	defer document_delete(&doc)
 
-	tight := query(&doc, "div>span")
+	tight, _ := query(&doc, "div>span")
 	defer delete(tight)
 	expect_ids(t, &doc, tight, {"direct"})
 
-	loose := query(&doc, "div   >   span")
+	loose, _ := query(&doc, "div   >   span")
 	defer delete(loose)
 	expect_ids(t, &doc, loose, {"direct"})
 }
