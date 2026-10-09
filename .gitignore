@@ -3,3 +3,12 @@
 /bench-odin
 *.dSYM/
 .DS_Store
+
+# build artifacts and fetched corpora
+build/
+corpus/real/
+/treedump
+/bench-corpus.html
+__pycache__/
+cli_test_log.txt
+.claude/settings.local.json

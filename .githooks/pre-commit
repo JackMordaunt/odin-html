@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# pre-commit — protect conformance ground truth and the baseline it is measured
+# against.
+#
+# Permissions in .claude/settings.json stop an agent from editing these paths
+# with Edit/Write, but git is a wide door: this hook is the backstop that does
+# not care how the bytes changed.
+#
+# Install once per clone:
+#   git config core.hooksPath .githooks
+set -euo pipefail
+
+protected_corpus() {
+	git diff --cached --name-only | grep -E '^(parser|tokenizer)/html5lib-tests/' || true
+}
+
+protected_baseline() {
+	git diff --cached --name-only | grep -E '^(tests/conformance/|docs/conformance-log\.md$)' || true
+}
+
+corpus_changes=$(protected_corpus)
+baseline_changes=$(protected_baseline)
+
+if [ -n "$corpus_changes" ]; then
+	if [ "${CORPUS_REFRESH:-}" != "1" ]; then
+		echo "pre-commit: BLOCKED — staged changes under a conformance corpus:" >&2
+		while IFS= read -r path; do echo "  $path" >&2; done <<< "$corpus_changes"
+		cat >&2 <<'MSG'
+
+Conformance corpora are upstream ground truth (tests/conformance/PROVENANCE.md).
+They are never edited to match this implementation: a failing case belongs in
+tests/conformance/expectations/ as a failure.
+
+Refreshing from upstream is the only legitimate reason to touch them. If that
+is what this is, re-run scripts/verify-corpus.sh --write, update PROVENANCE.md
+with the new upstream commit, and commit with:
+
+  CORPUS_REFRESH=1 git commit ...
+MSG
+		exit 1
+	fi
+	echo "pre-commit: corpus refresh acknowledged (CORPUS_REFRESH=1)" >&2
+fi
+
+if [ -n "$baseline_changes" ]; then
+	# A baseline move must carry its own reason and log row, both produced by
+	# bless_conformance.py. Reject a hand-edited expectations file.
+	if git diff --cached --name-only | grep -q '^tests/conformance/expectations/' &&
+		! git diff --cached --name-only | grep -q '^docs/conformance-log\.md$'; then
+		echo "pre-commit: BLOCKED — expectations changed without a conformance-log row." >&2
+		echo "Move baselines with scripts/bless_conformance.py --reason '...', never by hand." >&2
+		exit 1
+	fi
+fi
+
+# Corpus digests must always describe the corpus that is actually present.
+if ! scripts/verify-corpus.sh > /dev/null 2>&1; then
+	echo "pre-commit: BLOCKED — scripts/verify-corpus.sh fails on the working tree." >&2
+	scripts/verify-corpus.sh >&2 || true
+	exit 1
+fi

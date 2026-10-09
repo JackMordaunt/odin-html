@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(parser/html5lib-tests/**)",
+      "Write(parser/html5lib-tests/**)",
+      "Edit(tokenizer/html5lib-tests/**)",
+      "Write(tokenizer/html5lib-tests/**)",
+      "Edit(tests/conformance/**)",
+      "Write(tests/conformance/**)",
+      "Edit(docs/conformance-log.md)",
+      "Write(docs/conformance-log.md)",
+      "Bash(rm:*html5lib-tests*)",
+      "Bash(mv:*html5lib-tests*)",
+      "Bash(cp:*html5lib-tests*)",
+      "Bash(trash:*html5lib-tests*)",
+      "Bash(rm:*tests/conformance*)",
+      "Bash(mv:*tests/conformance*)",
+      "Bash(cp:*tests/conformance*)",
+      "Bash(trash:*tests/conformance*)",
+      "Bash(*scripts/bless_conformance.py*)",
+      "Bash(*verify-corpus.sh --write*)"
+    ]
+  },
+  "enabledMcpjsonServers": [
+    "context7",
+    "exa"
+  ]
+}
