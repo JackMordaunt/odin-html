@@ -16,9 +16,10 @@ Attr_Expect :: struct {
 }
 
 // collect_dfs collects node indices in depth-first pre-order starting at `root`.
+// The returned slice aliases the dynamic array's backing memory, so the caller
+// must use it before `out` is reused; assert_dfs uses it immediately.
 collect_dfs :: proc(doc: ^Document, root: Node_Ref) -> []Node_Ref {
 	out: [dynamic]Node_Ref
-	defer delete(out)
 	visit_dfs(doc, root, &out)
 	return out[:]
 }
@@ -32,17 +33,18 @@ visit_dfs :: proc(doc: ^Document, i: Node_Ref, out: ^[dynamic]Node_Ref) {
 	}
 }
 
-// assert_dfs walks the document depth-first from root (index 0) and asserts
-// each node matches the `want` slice in order.
+// assert_dfs walks the document depth-first from the Document node (index
+// 0) and asserts each node matches the `want` slice in order.
 assert_dfs :: proc(t: ^testing.T, doc: ^Document, want: []Expected) {
 	order := collect_dfs(doc, 0)
 
-	for i, node_idx in order {
-		if i >= len(want) {
+	for pos in 0 ..< len(order) {
+		node_idx := order[pos]
+		if pos >= len(want) {
 			testing.expectf(t, false, "got %d nodes, expected %d", len(order), len(want))
 			return
 		}
-		w := want[i]
+		w := want[pos]
 		k := doc.nodes.kind[node_idx]
 
 		testing.expect_value(t, k, w.kind)
@@ -64,6 +66,12 @@ assert_dfs :: proc(t: ^testing.T, doc: ^Document, want: []Expected) {
 	}
 }
 
+// body_of returns the <body> element: the last child of the <html> element,
+// which is the Document node's last child in these inputs.
+body_of :: proc(doc: ^Document) -> Node_Ref {
+	return doc.nodes.last_child[doc.nodes.last_child[0]]
+}
+
 // Port of the original parser tests, adapted to the DOD arena model.
 // Each test parses input and asserts the depth-first node order.
 
@@ -71,7 +79,11 @@ assert_dfs :: proc(t: ^testing.T, doc: ^Document, want: []Expected) {
 test_parse_doctype :: proc(t: ^testing.T) {
 	text := "<!DOCTYPE html>"
 	want := []Expected{
+		{kind = .Document},
+		{kind = .Doctype, text = "html"},
 		{kind = .Element, name = "html"},
+		{kind = .Element, name = "head"},
+		{kind = .Element, name = "body"},
 	}
 	defer free_all()
 
@@ -84,7 +96,10 @@ test_parse_doctype :: proc(t: ^testing.T) {
 test_parse_doctype_2 :: proc(t: ^testing.T) {
 	text := "<!DOCTYPE html><html><body><div>foo</div></body></html>"
 	want := []Expected{
+		{kind = .Document},
+		{kind = .Doctype, text = "html"},
 		{kind = .Element, name = "html"},
+		{kind = .Element, name = "head"},
 		{kind = .Element, name = "body"},
 		{kind = .Element, name = "div"},
 		{kind = .Text, text = "foo"},
@@ -100,7 +115,10 @@ test_parse_doctype_2 :: proc(t: ^testing.T) {
 test_parse_single_tag :: proc(t: ^testing.T) {
 	text := "<button />"
 	want := []Expected{
+		{kind = .Document},
 		{kind = .Element, name = "html"},
+		{kind = .Element, name = "head"},
+		{kind = .Element, name = "body"},
 		{kind = .Element, name = "button"},
 	}
 	defer free_all()
@@ -114,7 +132,10 @@ test_parse_single_tag :: proc(t: ^testing.T) {
 test_parse_single_tag_with_attribute :: proc(t: ^testing.T) {
 	text := `<button class=".style"/>`
 	want := []Expected{
+		{kind = .Document},
 		{kind = .Element, name = "html"},
+		{kind = .Element, name = "head"},
+		{kind = .Element, name = "body"},
 		{
 			kind = .Element, name = "button",
 			attrs = {
@@ -133,7 +154,10 @@ test_parse_single_tag_with_attribute :: proc(t: ^testing.T) {
 test_parse_single_tag_with_attributes :: proc(t: ^testing.T) {
 	text := `<button class=".style" attribute foo="bar" data-form/>`
 	want := []Expected{
+		{kind = .Document},
 		{kind = .Element, name = "html"},
+		{kind = .Element, name = "head"},
+		{kind = .Element, name = "body"},
 		{
 			kind = .Element, name = "button",
 			attrs = {
@@ -155,7 +179,10 @@ test_parse_single_tag_with_attributes :: proc(t: ^testing.T) {
 test_parse_nested_tags :: proc(t: ^testing.T) {
 	text := "<ul><li>one</li><li>two</li><li>three</li></ul>"
 	want := []Expected{
+		{kind = .Document},
 		{kind = .Element, name = "html"},
+		{kind = .Element, name = "head"},
+		{kind = .Element, name = "body"},
 		{kind = .Element, name = "ul"},
 		{kind = .Element, name = "li"},
 		{kind = .Text, text = "one"},
@@ -175,7 +202,10 @@ test_parse_nested_tags :: proc(t: ^testing.T) {
 test_parse_raw_text :: proc(t: ^testing.T) {
 	text := "<ul><li> one < two < three </li></ul>"
 	want := []Expected{
+		{kind = .Document},
 		{kind = .Element, name = "html"},
+		{kind = .Element, name = "head"},
+		{kind = .Element, name = "body"},
 		{kind = .Element, name = "ul"},
 		{kind = .Element, name = "li"},
 		{kind = .Text, text = " one < two < three "},
@@ -190,10 +220,14 @@ test_parse_raw_text :: proc(t: ^testing.T) {
 @(test)
 test_parse_invalid_tag :: proc(t: ^testing.T) {
 	text := "<ul><li> one <two three </li></ul>"
-	// <two three> is malformed: "three" becomes a boolean attribute on <two>.
-	// </li> is consumed by the attributes loop (best-effort recovery).
+	// <two three </li> is one malformed start tag: "three", "<" and "li" are
+	// its (boolean) attributes (spec 13.2.5.33/40), so the </li> never
+	// arrives and EOF closes everything.
 	want := []Expected{
+		{kind = .Document},
 		{kind = .Element, name = "html"},
+		{kind = .Element, name = "head"},
+		{kind = .Element, name = "body"},
 		{kind = .Element, name = "ul"},
 		{kind = .Element, name = "li"},
 		{kind = .Text, text = " one "},
@@ -210,7 +244,10 @@ test_parse_invalid_tag :: proc(t: ^testing.T) {
 test_parse_explicit_html_tag :: proc(t: ^testing.T) {
 	text := "<html><ul><li>one</li><li>two</li><li>three</li></ul></html>"
 	want := []Expected{
+		{kind = .Document},
 		{kind = .Element, name = "html"},
+		{kind = .Element, name = "head"},
+		{kind = .Element, name = "body"},
 		{kind = .Element, name = "ul"},
 		{kind = .Element, name = "li"},
 		{kind = .Text, text = "one"},
@@ -232,7 +269,10 @@ test_parse_explicit_html_tag :: proc(t: ^testing.T) {
 test_parse_void_element :: proc(t: ^testing.T) {
 	text := "<div><br><p>hi</p></div>"
 	want := []Expected{
+		{kind = .Document},
 		{kind = .Element, name = "html"},
+		{kind = .Element, name = "head"},
+		{kind = .Element, name = "body"},
 		{kind = .Element, name = "div"},
 		{kind = .Element, name = "br"},
 		{kind = .Element, name = "p"},
@@ -245,7 +285,9 @@ test_parse_void_element :: proc(t: ^testing.T) {
 	assert_dfs(t, &doc, want)
 
 	// br should have no children.
-	br_idx := doc.nodes.first_child[doc.nodes.first_child[0]]
+	body_idx := body_of(&doc)
+	div_idx := doc.nodes.first_child[body_idx]
+	br_idx := doc.nodes.first_child[div_idx]
 	testing.expect_value(t, doc.nodes.child_count[br_idx], 0)
 	testing.expect_value(t, doc.nodes.first_child[br_idx], -1)
 }
@@ -254,7 +296,10 @@ test_parse_void_element :: proc(t: ^testing.T) {
 test_parse_self_closing :: proc(t: ^testing.T) {
 	text := "<div><img src=\"x.png\"/></div>"
 	want := []Expected{
+		{kind = .Document},
 		{kind = .Element, name = "html"},
+		{kind = .Element, name = "head"},
+		{kind = .Element, name = "body"},
 		{kind = .Element, name = "div"},
 		{kind = .Element, name = "img"},
 	}
@@ -265,7 +310,8 @@ test_parse_self_closing :: proc(t: ^testing.T) {
 	assert_dfs(t, &doc, want)
 
 	// img should have no children and the src attribute.
-	div_idx := doc.nodes.first_child[0]
+	body_idx := body_of(&doc)
+	div_idx := doc.nodes.first_child[body_idx]
 	img_idx := doc.nodes.first_child[div_idx]
 	testing.expect_value(t, doc.nodes.child_count[img_idx], 0)
 
@@ -278,9 +324,12 @@ test_parse_self_closing :: proc(t: ^testing.T) {
 test_parse_raw_text_element :: proc(t: ^testing.T) {
 	text := "<script>if (a < b) { c = \"<div>\"; }</script>"
 	want := []Expected{
+		{kind = .Document},
 		{kind = .Element, name = "html"},
+		{kind = .Element, name = "head"},
 		{kind = .Element, name = "script"},
 		{kind = .Text, text = "if (a < b) { c = \"<div>\"; }"},
+		{kind = .Element, name = "body"},
 	}
 	defer free_all()
 
@@ -293,7 +342,10 @@ test_parse_raw_text_element :: proc(t: ^testing.T) {
 test_parse_comment :: proc(t: ^testing.T) {
 	text := "<div><!-- hello --></div>"
 	want := []Expected{
+		{kind = .Document},
 		{kind = .Element, name = "html"},
+		{kind = .Element, name = "head"},
+		{kind = .Element, name = "body"},
 		{kind = .Element, name = "div"},
 		{kind = .Comment, text = " hello "},
 	}
@@ -312,8 +364,8 @@ test_parse_sibling_links :: proc(t: ^testing.T) {
 	doc := parse(text)
 	defer document_delete(&doc)
 
-	// root (0) -> ul (1) -> li(2), li(4), li(6)
-	ul_idx := doc.nodes.first_child[0]
+	body_idx := body_of(&doc)
+	ul_idx := doc.nodes.first_child[body_idx]
 
 	first := doc.nodes.first_child[ul_idx]
 	testing.expect_value(t, node_name(&doc, first), "li")
@@ -338,9 +390,9 @@ test_parse_parent_links :: proc(t: ^testing.T) {
 	doc := parse(text)
 	defer document_delete(&doc)
 
-	// root(0) -> div(1) -> p(2) -> text(3)
-	div_idx := doc.nodes.first_child[0]
-	testing.expect_value(t, doc.nodes.parent[div_idx], 0)
+	body_idx := body_of(&doc)
+	div_idx := doc.nodes.first_child[body_idx]
+	testing.expect_value(t, doc.nodes.parent[div_idx], body_idx)
 
 	p_idx := doc.nodes.first_child[div_idx]
 	testing.expect_value(t, doc.nodes.parent[p_idx], div_idx)
@@ -358,8 +410,8 @@ test_parse_tag_interning :: proc(t: ^testing.T) {
 	doc := parse(text)
 	defer document_delete(&doc)
 
-	// html(0) -> DIV(1) -> p(2), text(3), div(4) -> P(5), text(6)
-	outer_div := doc.nodes.first_child[0]
+	body_idx := body_of(&doc)
+	outer_div := doc.nodes.first_child[body_idx]
 	p1 := doc.nodes.first_child[outer_div]
 	inner_div := doc.nodes.next_sibling[p1]
 	p2 := doc.nodes.first_child[inner_div]
@@ -372,11 +424,13 @@ test_parse_tag_interning :: proc(t: ^testing.T) {
 	testing.expect_value(t, doc.names[doc.nodes.name_id[outer_div]], "div")
 	testing.expect_value(t, doc.names[doc.nodes.name_id[p1]], "p")
 
-	// Lookup resolves case-insensitively; absent tags report ok=false.
+	// Lookup resolves case-insensitively. Names the tree construction
+	// algorithm knows are always interned; other absent names report
+	// ok=false.
 	div_id, div_ok := tag_id(&doc, "DiV")
 	testing.expect(t, div_ok)
 	testing.expect_value(t, div_id, doc.nodes.name_id[outer_div])
-	_, missing_ok := tag_id(&doc, "table")
+	_, missing_ok := tag_id(&doc, "custom-widget")
 	testing.expect(t, !missing_ok)
 
 	// Non-elements carry NO_NAME_ID.
@@ -393,8 +447,8 @@ test_parse_class_interning :: proc(t: ^testing.T) {
 	doc := parse(text)
 	defer document_delete(&doc)
 
-	// html(0) -> div(1) -> p(2) -> text(3); span(4) is p's sibling.
-	div_ref := doc.nodes.first_child[0]
+	body_idx := body_of(&doc)
+	div_ref := doc.nodes.first_child[body_idx]
 	p_ref := doc.nodes.first_child[div_ref]
 	span_ref := doc.nodes.next_sibling[p_ref]
 
@@ -432,7 +486,8 @@ test_parse_node_children :: proc(t: ^testing.T) {
 	doc := parse(text)
 	defer document_delete(&doc)
 
-	ul_ref := doc.nodes.first_child[0]
+	body_idx := body_of(&doc)
+	ul_ref := doc.nodes.first_child[body_idx]
 
 	it := node_children(&doc, ul_ref)
 	count := 0
@@ -449,7 +504,10 @@ test_parse_node_children :: proc(t: ^testing.T) {
 test_parse_unquoted_attribute :: proc(t: ^testing.T) {
 	text := `<input width=100>`
 	want := []Expected{
+		{kind = .Document},
 		{kind = .Element, name = "html"},
+		{kind = .Element, name = "head"},
+		{kind = .Element, name = "body"},
 		{
 			kind = .Element, name = "input",
 			attrs = {
@@ -469,7 +527,10 @@ test_parse_duplicate_attributes :: proc(t: ^testing.T) {
 	// The tokenizer drops duplicate attributes (first occurrence wins).
 	text := `<a x=1 x=2>`
 	want := []Expected{
+		{kind = .Document},
 		{kind = .Element, name = "html"},
+		{kind = .Element, name = "head"},
+		{kind = .Element, name = "body"},
 		{
 			kind = .Element, name = "a",
 			attrs = {
@@ -489,7 +550,10 @@ test_parse_entity_in_text :: proc(t: ^testing.T) {
 	// The tokenizer decodes named entities; &amp; becomes &.
 	text := "<p>&amp;</p>"
 	want := []Expected{
+		{kind = .Document},
 		{kind = .Element, name = "html"},
+		{kind = .Element, name = "head"},
+		{kind = .Element, name = "body"},
 		{kind = .Element, name = "p"},
 		{kind = .Text, text = "&"},
 	}
@@ -507,9 +571,12 @@ test_parse_script_data_escape :: proc(t: ^testing.T) {
 	// token whose text is the raw script content.
 	text := "<script><!--<script></script>--></script>"
 	want := []Expected{
+		{kind = .Document},
 		{kind = .Element, name = "html"},
+		{kind = .Element, name = "head"},
 		{kind = .Element, name = "script"},
 		{kind = .Text, text = "<!--<script></script>-->"},
+		{kind = .Element, name = "body"},
 	}
 	defer free_all()
 
@@ -522,12 +589,14 @@ test_parse_script_data_escape :: proc(t: ^testing.T) {
 
 @(test)
 test_parse_stray_end_tag_ignored :: proc(t: ^testing.T) {
-	// </span> closes nothing, so it is a parse error and dropped. Popping a
-	// level for it would push the trailing content out of <div> and, in a
-	// real document, eventually pop the root and discard the remainder.
+	// spec 13.2.6.4.7 "any other end tag": </span> matches nothing before
+	// the special <div>, so it is a parse error and ignored.
 	text := "<div>a</span>b</div><p>c</p>"
 	want := []Expected{
+		{kind = .Document},
 		{kind = .Element, name = "html"},
+		{kind = .Element, name = "head"},
+		{kind = .Element, name = "body"},
 		{kind = .Element, name = "div"},
 		{kind = .Text, text = "ab"},
 		{kind = .Element, name = "p"},
@@ -542,11 +611,15 @@ test_parse_stray_end_tag_ignored :: proc(t: ^testing.T) {
 
 @(test)
 test_parse_end_tag_closes_through :: proc(t: ^testing.T) {
-	// </b> matches an ancestor, so it closes <i> on the way out; the now
-	// unmatched </i> is dropped and "y" lands beside <b>.
+	// spec 13.2.6.4.7 adoption agency: </b> with no furthest block pops
+	// through <i>; </i> then finds <i> in the formatting list but not on the
+	// stack and drops it, so "y" lands beside <b>.
 	text := "<b><i>x</b></i>y"
 	want := []Expected{
+		{kind = .Document},
 		{kind = .Element, name = "html"},
+		{kind = .Element, name = "head"},
+		{kind = .Element, name = "body"},
 		{kind = .Element, name = "b"},
 		{kind = .Element, name = "i"},
 		{kind = .Text, text = "x"},
@@ -561,18 +634,19 @@ test_parse_end_tag_closes_through :: proc(t: ^testing.T) {
 
 @(test)
 test_parse_content_after_html_end_tag :: proc(t: ^testing.T) {
-	// The root is never on the open-element stack, so </html> cannot close it
-	// and everything after it is still parsed.
+	// spec 13.2.6.4.20 "after after body": a second <html>/<body> is a parse
+	// error handled by merging attributes into the existing elements, and
+	// the content that follows is parsed back "in body".
 	text :=
 		"<html><body><p>one</p></body></html>" +
 		"<html><body><p>two</p></body></html>"
 	want := []Expected{
+		{kind = .Document},
 		{kind = .Element, name = "html"},
+		{kind = .Element, name = "head"},
 		{kind = .Element, name = "body"},
 		{kind = .Element, name = "p"},
 		{kind = .Text, text = "one"},
-		{kind = .Element, name = "html"},
-		{kind = .Element, name = "body"},
 		{kind = .Element, name = "p"},
 		{kind = .Text, text = "two"},
 	}
@@ -588,7 +662,10 @@ test_parse_unclosed_elements_at_eof :: proc(t: ^testing.T) {
 	// Missing end tags: everything stays nested and EOF closes the lot.
 	text := "<div><p>a<span>b"
 	want := []Expected{
+		{kind = .Document},
 		{kind = .Element, name = "html"},
+		{kind = .Element, name = "head"},
+		{kind = .Element, name = "body"},
 		{kind = .Element, name = "div"},
 		{kind = .Element, name = "p"},
 		{kind = .Text, text = "a"},

@@ -1,5 +1,6 @@
 package parser
 
+import "../tokenizer"
 import "base:runtime"
 import "core:mem/virtual"
 
@@ -15,10 +16,31 @@ NO_NAME_ID :: max(u32)
 
 // Node_Kind classifies a node in the document tree.
 Node_Kind :: enum u8 {
+	Document, // the root; index 0 of every Document
 	Element, // an HTML tag: <div>, <p>, ...
 	Text, // raw text content
 	Comment, // <!-- ... -->
 	Doctype, // <!DOCTYPE ...>
+	Processing_Instruction, // <?target data?>; node_name is the target, text the data
+	Fragment, // a <template> element's template contents (spec 13.2.6.1)
+}
+
+// Namespace is the namespace of an Element node (spec 13.2.6.5: foreign
+// content). Text, comments, and doctypes are always .HTML.
+Namespace :: enum u8 {
+	HTML,
+	MathML,
+	SVG,
+}
+
+// Attr_Namespace is the namespace of a foreign-content attribute after
+// "adjust foreign attributes" (spec 13.2.6.1). Attribute.name holds the
+// local name; the prefix is implied by the namespace.
+Attr_Namespace :: enum u8 {
+	None,
+	XLink, // xlink:href etc.
+	XML, // xml:lang, xml:space
+	XMLNS, // xmlns, xmlns:xlink
 }
 
 // Node is a single node in the document tree.
@@ -30,6 +52,7 @@ Node_Kind :: enum u8 {
 // Index conventions: -1 means "none".
 Node :: struct {
 	kind:         Node_Kind,
+	namespace:    Namespace, // element namespace; .HTML for every non-element
 	parent:       Node_Ref, // index of parent node; -1 for root
 	first_child:  Node_Ref, // index of first child; -1 if leaf
 	last_child:   Node_Ref, // index of last child; -1 if leaf
@@ -38,19 +61,36 @@ Node :: struct {
 	child_count:  u16,
 	attrs_offset: Attribute_Ref, // index into Document.attrs; -1 if none
 	attrs_count:  u16,
-	name_id:      u32, // interned tag id for Element (indexes Document.names); NO_NAME_ID otherwise
+	name_id:      u32, // interned name for Element (tag) and Processing_Instruction (target); NO_NAME_ID otherwise
 	class_offset: int, // index into Document.class_ids; -1 if no classes
 	class_count:  u16,
 	id_name_id:   u32, // interned id-attribute value; NO_NAME_ID when absent
-	text:         string, // text/comment body for Text/Comment (slices source)
+	text:         string, // text/comment body for Text/Comment (slices source); DOCTYPE name for Doctype
 }
 
 // Attribute is a single name="value" pair on an Element node.
 // Stored in a flat []Attribute on the Document; a node references a
 // contiguous run [attrs_offset, attrs_offset+attrs_count).
 Attribute :: struct {
-	name:  string, // slices source
-	value: string, // slices source; "" for boolean attributes
+	name:      string, // slices source; the local name for namespaced attributes
+	value:     string, // slices source; "" for boolean attributes
+	namespace: Attr_Namespace,
+}
+
+// attr_prefix returns the serialization prefix for a namespaced attribute
+// ("xlink", "xml", "xmlns"), or "" for an ordinary one.
+attr_prefix :: proc(ns: Attr_Namespace) -> string {
+	switch ns {
+	case .None:
+		return ""
+	case .XLink:
+		return "xlink"
+	case .XML:
+		return "xml"
+	case .XMLNS:
+		return "xmlns"
+	}
+	return ""
 }
 
 // Document is the immutable, fully-parsed HTML document.
@@ -59,13 +99,23 @@ Attribute :: struct {
 // Document owns. Delete with document_delete when done.
 Document :: struct {
 	source:      string, // owned copy of the input
-	nodes:       #soa[]Node, // frozen arena; index 0 is the root
+	nodes:       #soa[]Node, // frozen arena; index 0 is the Document node
 	attrs:       []Attribute,
-	names:       []string, // interned tag names, canonical lowercase, owned; name_id indexes this
+	names:       []string, // interned tag names, owned; name_id indexes this
 	class_ids:   []u32, // flat runs of interned class ids; nodes reference [class_offset, +class_count)
 	class_names: []string, // interned class names, case-sensitive; entries slice source (not owned)
 	id_names:    []string, // interned id-attribute values; node_id_name_id indexes this
-	preamble:    string, // anything before the first tag (e.g. doctype), slices source
+	quirks_mode:     Quirks_Mode, // document mode determined from the DOCTYPE (spec 13.2.6.4.1)
+	encoding:        Encoding, // the encoding the input was decoded with (spec 13.2.3); UTF_8 for parse
+	// restart_encoding is set when a <meta charset> contradicted a tentative
+	// encoding (spec 13.2.3.4); parse_bytes re-parses and never returns it set.
+	restart_encoding: Maybe(Encoding),
+	// errors holds the parse errors (spec 13.2.2) in position order when
+	// Parse_Options.record_errors was set; nil otherwise.
+	errors:          []tokenizer.Parse_Error,
+	doctype:         Node_Ref, // DOCTYPE node index, -1 if none (a child of the Document node)
+	doctype_public:  string, // DOCTYPE public identifier (slices source); valid when doctype >= 0
+	doctype_system:  string, // DOCTYPE system identifier (slices source); valid when doctype >= 0
 	// Backing store for everything above. document_delete destroys it.
 	arena:           ^virtual.Arena,
 	arena_allocator: runtime.Allocator, // allocated the arena box itself
@@ -135,7 +185,8 @@ equal_fold_ascii :: proc(a: string, b: string) -> bool {
 	return true
 }
 
-// node_name returns the tag name of an Element, or "" for other kinds.
+// node_name returns the tag name of an Element or the target of a
+// Processing_Instruction, or "" for other kinds.
 // The name lives in the interned table; nodes only carry its id.
 node_name :: proc(doc: ^Document, ref: Node_Ref) -> string {
 	id := doc.nodes[ref].name_id
@@ -148,6 +199,11 @@ node_name :: proc(doc: ^Document, ref: Node_Ref) -> string {
 // node_kind returns the Node_Kind of the node at ref.
 node_kind :: proc(doc: ^Document, ref: Node_Ref) -> Node_Kind {
 	return doc.nodes[ref].kind
+}
+
+// node_namespace returns the namespace of an Element (.HTML for other kinds).
+node_namespace :: proc(doc: ^Document, ref: Node_Ref) -> Namespace {
+	return doc.nodes[ref].namespace
 }
 
 // node_text returns the text/comment body for Text and Comment nodes.
@@ -254,6 +310,9 @@ document_delete :: proc(doc: ^Document) {
 	doc.id_names = nil
 	doc.class_ids = nil
 	doc.source = ""
-	doc.preamble = ""
+	doc.quirks_mode = .No_Quirks
+	doc.doctype = -1
+	doc.doctype_public = ""
+	doc.doctype_system = ""
 }
 
