@@ -1,0 +1,100 @@
+#data
+foo<!--</xmp>--></xmp>
+#errors
+#output
+["Character", "foo<!--"]
+["EndTag", "xmp"]
+["Character", "-->"]
+["EndTag", "xmp"]
+#initialState
+RCDATA state
+#lastStartTag
+xmp
+#data
+foo<!--</xmp>--></xmp>
+#errors
+#output
+["Character", "foo<!--"]
+["EndTag", "xmp"]
+["Character", "-->"]
+["EndTag", "xmp"]
+#initialState
+RAWTEXT state
+#lastStartTag
+xmp
+#data
+foo<!-->baz</xmp>
+#errors
+#output
+["Character", "foo<!-->baz"]
+["EndTag", "xmp"]
+#initialState
+RCDATA state
+#lastStartTag
+xmp
+#data
+foo<!-->baz</xmp>
+#errors
+#output
+["Character", "foo<!-->baz"]
+["EndTag", "xmp"]
+#initialState
+RAWTEXT state
+#lastStartTag
+xmp
+#data
+foo<!--></xmp><!-->baz</xmp>
+#errors
+#output
+["Character", "foo<!-->"]
+["EndTag", "xmp"]
+["Comment", ""]
+["Character", "baz"]
+["EndTag", "xmp"]
+#initialState
+RCDATA state
+#lastStartTag
+xmp
+#data
+foo<!--></xmp><!-->baz</xmp>
+#errors
+#output
+["Character", "foo<!-->"]
+["EndTag", "xmp"]
+["Comment", ""]
+["Character", "baz"]
+["EndTag", "xmp"]
+#initialState
+RAWTEXT state
+#lastStartTag
+xmp
+#data
+ &amp; <!-- &amp; --> &amp; </xmp>
+#errors
+#output
+["Character", " & <!-- & --> & "]
+["EndTag", "xmp"]
+#initialState
+RCDATA state
+#lastStartTag
+xmp
+#data
+foo<!-- x --x>x-- >x--!>x--<></xmp>
+#errors
+#output
+["Character", "foo<!-- x --x>x-- >x--!>x--<>"]
+["EndTag", "xmp"]
+#initialState
+RCDATA state
+#lastStartTag
+xmp
+#data
+foo<!-- x --x>x-- >x--!>x--<></xmp>
+#errors
+#output
+["Character", "foo<!-- x --x>x-- >x--!>x--<>"]
+["EndTag", "xmp"]
+#initialState
+RAWTEXT state
+#lastStartTag
+xmp

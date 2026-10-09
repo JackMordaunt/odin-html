@@ -1,0 +1,20 @@
+#data
+a￿b
+#errors
+#output
+["Character", "a�b"]
+#data
+ab
+#errors
+#output
+["Character", "a b"]
+#data
+<!-- foo -- bar -->
+#errors
+#output
+["Comment", " foo - - bar "]
+#data
+<a b=''c=''>
+#errors
+#output
+["StartTag", "a", {"b": "", "c": ""}]

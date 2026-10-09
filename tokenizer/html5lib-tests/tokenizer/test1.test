@@ -1,0 +1,378 @@
+#data
+<!DOCTYPE html>
+#errors
+#output
+["DOCTYPE", "html", null, null, true]
+#data
+<!DOCTYPE HTML>
+#errors
+#output
+["DOCTYPE", "html", null, null, true]
+#data
+<!DOCTYPE HtMl>
+#errors
+#output
+["DOCTYPE", "html", null, null, true]
+#data
+<!DOCTYPE HtMl
+#errors
+#output
+["DOCTYPE", "html", null, null, false]
+#data
+<!DOC>
+#errors
+#output
+["Comment", "DOC"]
+#data
+<!DOCTYPE foo>
+#errors
+#output
+["DOCTYPE", "foo", null, null, true]
+#data
+<h>
+#errors
+#output
+["StartTag", "h", {}]
+#data
+</>
+#errors
+#output
+#data
+<>
+#errors
+#output
+["Character", "<>"]
+#data
+<h a='b'>
+#errors
+#output
+["StartTag", "h", {"a": "b"}]
+#data
+<h a=b>
+#errors
+#output
+["StartTag", "h", {"a": "b"}]
+#data
+<h></h>
+#errors
+#output
+["StartTag", "h", {}]
+["EndTag", "h"]
+#data
+<p>One<p>Two
+#errors
+#output
+["StartTag", "p", {}]
+["Character", "One"]
+["StartTag", "p", {}]
+["Character", "Two"]
+#data
+<h></h a='b'>
+#errors
+#output
+["StartTag", "h", {}]
+["EndTag", "h"]
+#data
+<h a='b' c='d'>
+#errors
+#output
+["StartTag", "h", {"a": "b", "c": "d"}]
+#data
+<h a='b'c='d'>
+#errors
+#output
+["StartTag", "h", {"a": "b", "c": "d"}]
+#data
+<h a='b' a='d'>
+#errors
+#output
+["StartTag", "h", {"a": "b"}]
+#data
+<!--comment-->
+#errors
+#output
+["Comment", "comment"]
+#data
+<!----->
+#errors
+#output
+["Comment", "-"]
+#data
+<!-- --comment -->
+#errors
+#output
+["Comment", " --comment "]
+#data
+<!--<!-->
+#errors
+#output
+["Comment", "<!"]
+#data
+<!--comment
+#errors
+#output
+["Comment", "comment"]
+#data
+<!-- <!--
+#errors
+#output
+["Comment", " <!"]
+#data
+<!-
+#errors
+#output
+["Comment", "-"]
+#data
+<!-->
+#errors
+#output
+["Comment", ""]
+#data
+<!--->
+#errors
+#output
+["Comment", ""]
+#data
+<!---->
+#errors
+#output
+["Comment", ""]
+#data
+<!-- <test-->
+#errors
+#output
+["Comment", " <test"]
+#data
+<!--<<-->
+#errors
+#output
+["Comment", "<<"]
+#data
+<!-- <!test-->
+#errors
+#output
+["Comment", " <!test"]
+#data
+<!-- <!-test-->
+#errors
+#output
+["Comment", " <!-test"]
+#data
+<!-- <!--test-->
+#errors
+#output
+["Comment", " <!--test"]
+#data
+<!-- <<!--test-->
+#errors
+#output
+["Comment", " <<!--test"]
+#data
+<test-->
+#errors
+#output
+["Character", "<test-->"]
+#initialState
+Script data state
+#data
+<!test-->
+#errors
+#output
+["Character", "<!test-->"]
+#initialState
+Script data state
+#data
+<!-test-->
+#errors
+#output
+["Character", "<!-test-->"]
+#initialState
+Script data state
+#data
+<!--test-->
+#errors
+#output
+["Character", "<!--test-->"]
+#initialState
+Script data state
+#data
+<!-- < test -->
+#errors
+#output
+["Character", "<!-- < test -->"]
+#initialState
+Script data state
+#data
+<!-- </ test -->
+#errors
+#output
+["Character", "<!-- </ test -->"]
+#initialState
+Script data state
+#data
+<!-- <test> -->
+#errors
+#output
+["Character", "<!-- <test> -->"]
+#initialState
+Script data state
+#data
+<!-- </test> -->
+#errors
+#output
+["Character", "<!-- </test> -->"]
+#initialState
+Script data state
+#data
+<!--<script>-</script>-->
+#errors
+#output
+["Character", "<!--<script>-</script>-->"]
+#initialState
+Script data state
+#data
+<!--<script>--</script>-->
+#errors
+#output
+["Character", "<!--<script>--</script>-->"]
+#initialState
+Script data state
+#data
+<!--<script>---</script>-->
+#errors
+#output
+["Character", "<!--<script>---</script>-->"]
+#initialState
+Script data state
+#data
+<!--<script> - </script>-->
+#errors
+#output
+["Character", "<!--<script> - </script>-->"]
+#initialState
+Script data state
+#data
+<!--<script> -- </script>-->
+#errors
+#output
+["Character", "<!--<script> -- </script>-->"]
+#initialState
+Script data state
+#data
+&
+#errors
+#output
+["Character", "&"]
+#data
+&&
+#errors
+#output
+["Character", "&&"]
+#data
+& 
+#errors
+#output
+["Character", "& "]
+#data
+&f
+#errors
+#output
+["Character", "&f"]
+#data
+&#
+#errors
+#output
+["Character", "&#"]
+#data
+&#x
+#errors
+#output
+["Character", "&#x"]
+#data
+I'm &not;it
+#errors
+#output
+["Character", "I'm ¬it"]
+#data
+I'm &notin;
+#errors
+#output
+["Character", "I'm ∉"]
+#data
+I'm &notit
+#errors
+#output
+["Character", "I'm ¬it"]
+#data
+I'm &notin
+#errors
+#output
+["Character", "I'm ¬in"]
+#data
+I'm &no
+#errors
+#output
+["Character", "I'm &no"]
+#data
+&¬;
+#errors
+#output
+["Character", "&¬;"]
+#data
+&#0036;
+#errors
+#output
+["Character", "$"]
+#data
+&#x3f;
+#errors
+#output
+["Character", "?"]
+#data
+<h a='&#x3f;'></h>
+#errors
+#output
+["StartTag", "h", {"a": "?"}]
+["EndTag", "h"]
+#data
+<h a='&notx'>
+#errors
+#output
+["StartTag", "h", {"a": "&notx"}]
+#data
+<h a='&not1'>
+#errors
+#output
+["StartTag", "h", {"a": "&not1"}]
+#data
+<h a='&noti'>
+#errors
+#output
+["StartTag", "h", {"a": "&noti"}]
+#data
+<h a='&COPY'>
+#errors
+#output
+["StartTag", "h", {"a": "©"}]
+#data
+<s o=& t>
+#errors
+#output
+["StartTag", "s", {"o": "&", "t": ""}]
+#data
+<a a=a&>foo
+#errors
+#output
+["StartTag", "a", {"a": "a&"}]
+["Character", "foo"]
+#data
+<plaintext>foobar
+#errors
+#output
+["StartTag", "plaintext", {}]
+["Character", "foobar"]
+#data
+<a a=f<>
+#errors
+#output
+["StartTag", "a", {"a": "f<"}]

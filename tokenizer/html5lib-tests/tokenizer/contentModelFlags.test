@@ -1,0 +1,228 @@
+#data
+<head>&body;
+#errors
+#output
+["Character", "<head>&body;"]
+#initialState
+PLAINTEXT state
+#lastStartTag
+plaintext
+#data
+</plaintext>&body;
+#errors
+#output
+["Character", "</plaintext>&body;"]
+#initialState
+PLAINTEXT state
+#lastStartTag
+plaintext
+#data
+foo</xmp>
+#errors
+#output
+["Character", "foo"]
+["EndTag", "xmp"]
+#initialState
+RCDATA state
+#lastStartTag
+xmp
+#data
+foo</xmp>
+#errors
+#output
+["Character", "foo"]
+["EndTag", "xmp"]
+#initialState
+RAWTEXT state
+#lastStartTag
+xmp
+#data
+foo</xMp>
+#errors
+#output
+["Character", "foo"]
+["EndTag", "xmp"]
+#initialState
+RCDATA state
+#lastStartTag
+xmp
+#data
+foo</xMp>
+#errors
+#output
+["Character", "foo"]
+["EndTag", "xmp"]
+#initialState
+RAWTEXT state
+#lastStartTag
+xmp
+#data
+foo</xmp 
+#errors
+#output
+["Character", "foo"]
+#initialState
+RCDATA state
+#lastStartTag
+xmp
+#data
+foo</xmp 
+#errors
+#output
+["Character", "foo"]
+#initialState
+RAWTEXT state
+#lastStartTag
+xmp
+#data
+foo</xmp
+#errors
+#output
+["Character", "foo</xmp"]
+#initialState
+RCDATA state
+#lastStartTag
+xmp
+#data
+foo</xmp
+#errors
+#output
+["Character", "foo</xmp"]
+#initialState
+RAWTEXT state
+#lastStartTag
+xmp
+#data
+foo</xmp/
+#errors
+#output
+["Character", "foo"]
+#initialState
+RCDATA state
+#lastStartTag
+xmp
+#data
+foo</xmp/
+#errors
+#output
+["Character", "foo"]
+#initialState
+RAWTEXT state
+#lastStartTag
+xmp
+#data
+foo</xmp<
+#errors
+#output
+["Character", "foo</xmp<"]
+#initialState
+RCDATA state
+#lastStartTag
+xmp
+#data
+foo</xmp<
+#errors
+#output
+["Character", "foo</xmp<"]
+#initialState
+RAWTEXT state
+#lastStartTag
+xmp
+#data
+</foo>bar</xmp>
+#errors
+#output
+["Character", "</foo>bar"]
+["EndTag", "xmp"]
+#initialState
+RCDATA state
+#lastStartTag
+xmp
+#data
+</foo>bar</xmp>
+#errors
+#output
+["Character", "</foo>bar"]
+["EndTag", "xmp"]
+#initialState
+RAWTEXT state
+#lastStartTag
+xmp
+#data
+</xmp</xmp</xmp>
+#errors
+#output
+["Character", "</xmp</xmp"]
+["EndTag", "xmp"]
+#initialState
+RCDATA state
+#lastStartTag
+xmp
+#data
+</xmp</xmp</xmp>
+#errors
+#output
+["Character", "</xmp</xmp"]
+["EndTag", "xmp"]
+#initialState
+RAWTEXT state
+#lastStartTag
+xmp
+#data
+</foo>bar</xmpaar>
+#errors
+#output
+["Character", "</foo>bar</xmpaar>"]
+#initialState
+RCDATA state
+#lastStartTag
+xmp
+#data
+</foo>bar</xmpaar>
+#errors
+#output
+["Character", "</foo>bar</xmpaar>"]
+#initialState
+RAWTEXT state
+#lastStartTag
+xmp
+#data
+foo</xmp></baz>
+#errors
+#output
+["Character", "foo"]
+["EndTag", "xmp"]
+["EndTag", "baz"]
+#initialState
+RCDATA state
+#lastStartTag
+xmp
+#data
+foo</xmp></baz>
+#errors
+#output
+["Character", "foo"]
+["EndTag", "xmp"]
+["EndTag", "baz"]
+#initialState
+RAWTEXT state
+#lastStartTag
+xmp
+#data
+&foo;
+#errors
+#output
+["Character", "&foo;"]
+#initialState
+RAWTEXT state
+#lastStartTag
+xmp
+#data
+&lt;
+#errors
+#output
+["Character", "<"]
+#initialState
+RCDATA state
+#lastStartTag
+textarea

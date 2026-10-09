@@ -1,0 +1,9464 @@
+#data
+
+#errors
+#output
+#data
+
+#errors
+#output
+#initialState
+PLAINTEXT state
+#data
+
+#errors
+#output
+#initialState
+RCDATA state
+#data
+
+#errors
+#output
+#initialState
+RAWTEXT state
+#data
+
+#errors
+#output
+#initialState
+Script data state
+#data
+
+#errors
+#output
+#initialState
+CDATA section state
+#data
+	
+#errors
+#output
+["Character", "\t"]
+#data
+	
+#errors
+#output
+["Character", "\t"]
+#initialState
+PLAINTEXT state
+#data
+	
+#errors
+#output
+["Character", "\t"]
+#initialState
+RCDATA state
+#data
+	
+#errors
+#output
+["Character", "\t"]
+#initialState
+RAWTEXT state
+#data
+	
+#errors
+#output
+["Character", "\t"]
+#initialState
+Script data state
+#data
+	
+#errors
+#output
+["Character", "\t"]
+#initialState
+CDATA section state
+#data
+
+
+#errors
+#output
+["Character", "\n"]
+#data
+
+
+#errors
+#output
+["Character", "\n"]
+#initialState
+PLAINTEXT state
+#data
+
+
+#errors
+#output
+["Character", "\n"]
+#initialState
+RCDATA state
+#data
+
+
+#errors
+#output
+["Character", "\n"]
+#initialState
+RAWTEXT state
+#data
+
+
+#errors
+#output
+["Character", "\n"]
+#initialState
+Script data state
+#data
+
+
+#errors
+#output
+["Character", "\n"]
+#initialState
+CDATA section state
+#data
+
+#errors
+#output
+["Character", "\u000b"]
+#data
+
+#errors
+#output
+["Character", "\u000b"]
+#initialState
+PLAINTEXT state
+#data
+
+#errors
+#output
+["Character", "\u000b"]
+#initialState
+RCDATA state
+#data
+
+#errors
+#output
+["Character", "\u000b"]
+#initialState
+RAWTEXT state
+#data
+
+#errors
+#output
+["Character", "\u000b"]
+#initialState
+Script data state
+#data
+
+#errors
+#output
+["Character", "\u000b"]
+#initialState
+CDATA section state
+#data
+
+#errors
+#output
+["Character", "\f"]
+#data
+
+#errors
+#output
+["Character", "\f"]
+#initialState
+PLAINTEXT state
+#data
+
+#errors
+#output
+["Character", "\f"]
+#initialState
+RCDATA state
+#data
+
+#errors
+#output
+["Character", "\f"]
+#initialState
+RAWTEXT state
+#data
+
+#errors
+#output
+["Character", "\f"]
+#initialState
+Script data state
+#data
+
+#errors
+#output
+["Character", "\f"]
+#initialState
+CDATA section state
+#data
+ 
+#errors
+#output
+["Character", " "]
+#data
+ 
+#errors
+#output
+["Character", " "]
+#initialState
+PLAINTEXT state
+#data
+ 
+#errors
+#output
+["Character", " "]
+#initialState
+RCDATA state
+#data
+ 
+#errors
+#output
+["Character", " "]
+#initialState
+RAWTEXT state
+#data
+ 
+#errors
+#output
+["Character", " "]
+#initialState
+Script data state
+#data
+ 
+#errors
+#output
+["Character", " "]
+#initialState
+CDATA section state
+#data
+!
+#errors
+#output
+["Character", "!"]
+#data
+!
+#errors
+#output
+["Character", "!"]
+#initialState
+PLAINTEXT state
+#data
+!
+#errors
+#output
+["Character", "!"]
+#initialState
+RCDATA state
+#data
+!
+#errors
+#output
+["Character", "!"]
+#initialState
+RAWTEXT state
+#data
+!
+#errors
+#output
+["Character", "!"]
+#initialState
+Script data state
+#data
+!
+#errors
+#output
+["Character", "!"]
+#initialState
+CDATA section state
+#data
+"
+#errors
+#output
+["Character", "\""]
+#data
+"
+#errors
+#output
+["Character", "\""]
+#initialState
+PLAINTEXT state
+#data
+"
+#errors
+#output
+["Character", "\""]
+#initialState
+RCDATA state
+#data
+"
+#errors
+#output
+["Character", "\""]
+#initialState
+RAWTEXT state
+#data
+"
+#errors
+#output
+["Character", "\""]
+#initialState
+Script data state
+#data
+"
+#errors
+#output
+["Character", "\""]
+#initialState
+CDATA section state
+#data
+%
+#errors
+#output
+["Character", "%"]
+#data
+%
+#errors
+#output
+["Character", "%"]
+#initialState
+PLAINTEXT state
+#data
+%
+#errors
+#output
+["Character", "%"]
+#initialState
+RCDATA state
+#data
+%
+#errors
+#output
+["Character", "%"]
+#initialState
+RAWTEXT state
+#data
+%
+#errors
+#output
+["Character", "%"]
+#initialState
+Script data state
+#data
+%
+#errors
+#output
+["Character", "%"]
+#initialState
+CDATA section state
+#data
+&
+#errors
+#output
+["Character", "&"]
+#data
+&
+#errors
+#output
+["Character", "&"]
+#initialState
+PLAINTEXT state
+#data
+&
+#errors
+#output
+["Character", "&"]
+#initialState
+RCDATA state
+#data
+&
+#errors
+#output
+["Character", "&"]
+#initialState
+RAWTEXT state
+#data
+&
+#errors
+#output
+["Character", "&"]
+#initialState
+Script data state
+#data
+&
+#errors
+#output
+["Character", "&"]
+#initialState
+CDATA section state
+#data
+'
+#errors
+#output
+["Character", "'"]
+#data
+'
+#errors
+#output
+["Character", "'"]
+#initialState
+PLAINTEXT state
+#data
+'
+#errors
+#output
+["Character", "'"]
+#initialState
+RCDATA state
+#data
+'
+#errors
+#output
+["Character", "'"]
+#initialState
+RAWTEXT state
+#data
+'
+#errors
+#output
+["Character", "'"]
+#initialState
+Script data state
+#data
+'
+#errors
+#output
+["Character", "'"]
+#initialState
+CDATA section state
+#data
+,
+#errors
+#output
+["Character", ","]
+#data
+,
+#errors
+#output
+["Character", ","]
+#initialState
+PLAINTEXT state
+#data
+,
+#errors
+#output
+["Character", ","]
+#initialState
+RCDATA state
+#data
+,
+#errors
+#output
+["Character", ","]
+#initialState
+RAWTEXT state
+#data
+,
+#errors
+#output
+["Character", ","]
+#initialState
+Script data state
+#data
+,
+#errors
+#output
+["Character", ","]
+#initialState
+CDATA section state
+#data
+-
+#errors
+#output
+["Character", "-"]
+#data
+-
+#errors
+#output
+["Character", "-"]
+#initialState
+PLAINTEXT state
+#data
+-
+#errors
+#output
+["Character", "-"]
+#initialState
+RCDATA state
+#data
+-
+#errors
+#output
+["Character", "-"]
+#initialState
+RAWTEXT state
+#data
+-
+#errors
+#output
+["Character", "-"]
+#initialState
+Script data state
+#data
+-
+#errors
+#output
+["Character", "-"]
+#initialState
+CDATA section state
+#data
+.
+#errors
+#output
+["Character", "."]
+#data
+.
+#errors
+#output
+["Character", "."]
+#initialState
+PLAINTEXT state
+#data
+.
+#errors
+#output
+["Character", "."]
+#initialState
+RCDATA state
+#data
+.
+#errors
+#output
+["Character", "."]
+#initialState
+RAWTEXT state
+#data
+.
+#errors
+#output
+["Character", "."]
+#initialState
+Script data state
+#data
+.
+#errors
+#output
+["Character", "."]
+#initialState
+CDATA section state
+#data
+/
+#errors
+#output
+["Character", "/"]
+#data
+/
+#errors
+#output
+["Character", "/"]
+#initialState
+PLAINTEXT state
+#data
+/
+#errors
+#output
+["Character", "/"]
+#initialState
+RCDATA state
+#data
+/
+#errors
+#output
+["Character", "/"]
+#initialState
+RAWTEXT state
+#data
+/
+#errors
+#output
+["Character", "/"]
+#initialState
+Script data state
+#data
+/
+#errors
+#output
+["Character", "/"]
+#initialState
+CDATA section state
+#data
+0
+#errors
+#output
+["Character", "0"]
+#data
+0
+#errors
+#output
+["Character", "0"]
+#initialState
+PLAINTEXT state
+#data
+0
+#errors
+#output
+["Character", "0"]
+#initialState
+RCDATA state
+#data
+0
+#errors
+#output
+["Character", "0"]
+#initialState
+RAWTEXT state
+#data
+0
+#errors
+#output
+["Character", "0"]
+#initialState
+Script data state
+#data
+0
+#errors
+#output
+["Character", "0"]
+#initialState
+CDATA section state
+#data
+1
+#errors
+#output
+["Character", "1"]
+#data
+1
+#errors
+#output
+["Character", "1"]
+#initialState
+PLAINTEXT state
+#data
+1
+#errors
+#output
+["Character", "1"]
+#initialState
+RCDATA state
+#data
+1
+#errors
+#output
+["Character", "1"]
+#initialState
+RAWTEXT state
+#data
+1
+#errors
+#output
+["Character", "1"]
+#initialState
+Script data state
+#data
+1
+#errors
+#output
+["Character", "1"]
+#initialState
+CDATA section state
+#data
+9
+#errors
+#output
+["Character", "9"]
+#data
+9
+#errors
+#output
+["Character", "9"]
+#initialState
+PLAINTEXT state
+#data
+9
+#errors
+#output
+["Character", "9"]
+#initialState
+RCDATA state
+#data
+9
+#errors
+#output
+["Character", "9"]
+#initialState
+RAWTEXT state
+#data
+9
+#errors
+#output
+["Character", "9"]
+#initialState
+Script data state
+#data
+9
+#errors
+#output
+["Character", "9"]
+#initialState
+CDATA section state
+#data
+;
+#errors
+#output
+["Character", ";"]
+#data
+;
+#errors
+#output
+["Character", ";"]
+#initialState
+PLAINTEXT state
+#data
+;
+#errors
+#output
+["Character", ";"]
+#initialState
+RCDATA state
+#data
+;
+#errors
+#output
+["Character", ";"]
+#initialState
+RAWTEXT state
+#data
+;
+#errors
+#output
+["Character", ";"]
+#initialState
+Script data state
+#data
+;
+#errors
+#output
+["Character", ";"]
+#initialState
+CDATA section state
+#data
+;=
+#errors
+#output
+["Character", ";="]
+#data
+;=
+#errors
+#output
+["Character", ";="]
+#initialState
+PLAINTEXT state
+#data
+;=
+#errors
+#output
+["Character", ";="]
+#initialState
+RCDATA state
+#data
+;=
+#errors
+#output
+["Character", ";="]
+#initialState
+RAWTEXT state
+#data
+;=
+#errors
+#output
+["Character", ";="]
+#initialState
+Script data state
+#data
+;=
+#errors
+#output
+["Character", ";="]
+#initialState
+CDATA section state
+#data
+;>
+#errors
+#output
+["Character", ";>"]
+#data
+;>
+#errors
+#output
+["Character", ";>"]
+#initialState
+PLAINTEXT state
+#data
+;>
+#errors
+#output
+["Character", ";>"]
+#initialState
+RCDATA state
+#data
+;>
+#errors
+#output
+["Character", ";>"]
+#initialState
+RAWTEXT state
+#data
+;>
+#errors
+#output
+["Character", ";>"]
+#initialState
+Script data state
+#data
+;>
+#errors
+#output
+["Character", ";>"]
+#initialState
+CDATA section state
+#data
+;?
+#errors
+#output
+["Character", ";?"]
+#data
+;?
+#errors
+#output
+["Character", ";?"]
+#initialState
+PLAINTEXT state
+#data
+;?
+#errors
+#output
+["Character", ";?"]
+#initialState
+RCDATA state
+#data
+;?
+#errors
+#output
+["Character", ";?"]
+#initialState
+RAWTEXT state
+#data
+;?
+#errors
+#output
+["Character", ";?"]
+#initialState
+Script data state
+#data
+;?
+#errors
+#output
+["Character", ";?"]
+#initialState
+CDATA section state
+#data
+;@
+#errors
+#output
+["Character", ";@"]
+#data
+;@
+#errors
+#output
+["Character", ";@"]
+#initialState
+PLAINTEXT state
+#data
+;@
+#errors
+#output
+["Character", ";@"]
+#initialState
+RCDATA state
+#data
+;@
+#errors
+#output
+["Character", ";@"]
+#initialState
+RAWTEXT state
+#data
+;@
+#errors
+#output
+["Character", ";@"]
+#initialState
+Script data state
+#data
+;@
+#errors
+#output
+["Character", ";@"]
+#initialState
+CDATA section state
+#data
+;A
+#errors
+#output
+["Character", ";A"]
+#data
+;A
+#errors
+#output
+["Character", ";A"]
+#initialState
+PLAINTEXT state
+#data
+;A
+#errors
+#output
+["Character", ";A"]
+#initialState
+RCDATA state
+#data
+;A
+#errors
+#output
+["Character", ";A"]
+#initialState
+RAWTEXT state
+#data
+;A
+#errors
+#output
+["Character", ";A"]
+#initialState
+Script data state
+#data
+;A
+#errors
+#output
+["Character", ";A"]
+#initialState
+CDATA section state
+#data
+;B
+#errors
+#output
+["Character", ";B"]
+#data
+;B
+#errors
+#output
+["Character", ";B"]
+#initialState
+PLAINTEXT state
+#data
+;B
+#errors
+#output
+["Character", ";B"]
+#initialState
+RCDATA state
+#data
+;B
+#errors
+#output
+["Character", ";B"]
+#initialState
+RAWTEXT state
+#data
+;B
+#errors
+#output
+["Character", ";B"]
+#initialState
+Script data state
+#data
+;B
+#errors
+#output
+["Character", ";B"]
+#initialState
+CDATA section state
+#data
+;Y
+#errors
+#output
+["Character", ";Y"]
+#data
+;Y
+#errors
+#output
+["Character", ";Y"]
+#initialState
+PLAINTEXT state
+#data
+;Y
+#errors
+#output
+["Character", ";Y"]
+#initialState
+RCDATA state
+#data
+;Y
+#errors
+#output
+["Character", ";Y"]
+#initialState
+RAWTEXT state
+#data
+;Y
+#errors
+#output
+["Character", ";Y"]
+#initialState
+Script data state
+#data
+;Y
+#errors
+#output
+["Character", ";Y"]
+#initialState
+CDATA section state
+#data
+;Z
+#errors
+#output
+["Character", ";Z"]
+#data
+;Z
+#errors
+#output
+["Character", ";Z"]
+#initialState
+PLAINTEXT state
+#data
+;Z
+#errors
+#output
+["Character", ";Z"]
+#initialState
+RCDATA state
+#data
+;Z
+#errors
+#output
+["Character", ";Z"]
+#initialState
+RAWTEXT state
+#data
+;Z
+#errors
+#output
+["Character", ";Z"]
+#initialState
+Script data state
+#data
+;Z
+#errors
+#output
+["Character", ";Z"]
+#initialState
+CDATA section state
+#data
+;`
+#errors
+#output
+["Character", ";`"]
+#data
+;`
+#errors
+#output
+["Character", ";`"]
+#initialState
+PLAINTEXT state
+#data
+;`
+#errors
+#output
+["Character", ";`"]
+#initialState
+RCDATA state
+#data
+;`
+#errors
+#output
+["Character", ";`"]
+#initialState
+RAWTEXT state
+#data
+;`
+#errors
+#output
+["Character", ";`"]
+#initialState
+Script data state
+#data
+;`
+#errors
+#output
+["Character", ";`"]
+#initialState
+CDATA section state
+#data
+;a
+#errors
+#output
+["Character", ";a"]
+#data
+;a
+#errors
+#output
+["Character", ";a"]
+#initialState
+PLAINTEXT state
+#data
+;a
+#errors
+#output
+["Character", ";a"]
+#initialState
+RCDATA state
+#data
+;a
+#errors
+#output
+["Character", ";a"]
+#initialState
+RAWTEXT state
+#data
+;a
+#errors
+#output
+["Character", ";a"]
+#initialState
+Script data state
+#data
+;a
+#errors
+#output
+["Character", ";a"]
+#initialState
+CDATA section state
+#data
+;b
+#errors
+#output
+["Character", ";b"]
+#data
+;b
+#errors
+#output
+["Character", ";b"]
+#initialState
+PLAINTEXT state
+#data
+;b
+#errors
+#output
+["Character", ";b"]
+#initialState
+RCDATA state
+#data
+;b
+#errors
+#output
+["Character", ";b"]
+#initialState
+RAWTEXT state
+#data
+;b
+#errors
+#output
+["Character", ";b"]
+#initialState
+Script data state
+#data
+;b
+#errors
+#output
+["Character", ";b"]
+#initialState
+CDATA section state
+#data
+;y
+#errors
+#output
+["Character", ";y"]
+#data
+;y
+#errors
+#output
+["Character", ";y"]
+#initialState
+PLAINTEXT state
+#data
+;y
+#errors
+#output
+["Character", ";y"]
+#initialState
+RCDATA state
+#data
+;y
+#errors
+#output
+["Character", ";y"]
+#initialState
+RAWTEXT state
+#data
+;y
+#errors
+#output
+["Character", ";y"]
+#initialState
+Script data state
+#data
+;y
+#errors
+#output
+["Character", ";y"]
+#initialState
+CDATA section state
+#data
+;z
+#errors
+#output
+["Character", ";z"]
+#data
+;z
+#errors
+#output
+["Character", ";z"]
+#initialState
+PLAINTEXT state
+#data
+;z
+#errors
+#output
+["Character", ";z"]
+#initialState
+RCDATA state
+#data
+;z
+#errors
+#output
+["Character", ";z"]
+#initialState
+RAWTEXT state
+#data
+;z
+#errors
+#output
+["Character", ";z"]
+#initialState
+Script data state
+#data
+;z
+#errors
+#output
+["Character", ";z"]
+#initialState
+CDATA section state
+#data
+;{
+#errors
+#output
+["Character", ";{"]
+#data
+;{
+#errors
+#output
+["Character", ";{"]
+#initialState
+PLAINTEXT state
+#data
+;{
+#errors
+#output
+["Character", ";{"]
+#initialState
+RCDATA state
+#data
+;{
+#errors
+#output
+["Character", ";{"]
+#initialState
+RAWTEXT state
+#data
+;{
+#errors
+#output
+["Character", ";{"]
+#initialState
+Script data state
+#data
+;{
+#errors
+#output
+["Character", ";{"]
+#initialState
+CDATA section state
+#data
+;􀀀
+#errors
+#output
+["Character", ";􀀀"]
+#data
+;􀀀
+#errors
+#output
+["Character", ";􀀀"]
+#initialState
+PLAINTEXT state
+#data
+;􀀀
+#errors
+#output
+["Character", ";􀀀"]
+#initialState
+RCDATA state
+#data
+;􀀀
+#errors
+#output
+["Character", ";􀀀"]
+#initialState
+RAWTEXT state
+#data
+;􀀀
+#errors
+#output
+["Character", ";􀀀"]
+#initialState
+Script data state
+#data
+;􀀀
+#errors
+#output
+["Character", ";􀀀"]
+#initialState
+CDATA section state
+#data
+<
+#errors
+#output
+["Character", "<"]
+#data
+< 
+#errors
+#output
+["Character", "<\u0000"]
+#data
+<	
+#errors
+#output
+["Character", "<\t"]
+#data
+<
+
+#errors
+#output
+["Character", "<\n"]
+#data
+<
+#errors
+#output
+["Character", "<\u000b"]
+#data
+<
+#errors
+#output
+["Character", "<\f"]
+#data
+< 
+#errors
+#output
+["Character", "< "]
+#data
+<!
+#errors
+#output
+["Comment", ""]
+#data
+<! 
+#errors
+#output
+["Comment", "�"]
+#data
+<!	
+#errors
+#output
+["Comment", "\t"]
+#data
+<!
+
+#errors
+#output
+["Comment", "\n"]
+#data
+<!
+#errors
+#output
+["Comment", "\u000b"]
+#data
+<!
+#errors
+#output
+["Comment", "\f"]
+#data
+<! 
+#errors
+#output
+["Comment", " "]
+#data
+<!  
+#errors
+#output
+["Comment", " �"]
+#data
+<!!
+#errors
+#output
+["Comment", "!"]
+#data
+<!"
+#errors
+#output
+["Comment", "\""]
+#data
+<!&
+#errors
+#output
+["Comment", "&"]
+#data
+<!'
+#errors
+#output
+["Comment", "'"]
+#data
+<!-
+#errors
+#output
+["Comment", "-"]
+#data
+<!--
+#errors
+#output
+["Comment", ""]
+#data
+<!-- 
+#errors
+#output
+["Comment", "�"]
+#data
+<!--	
+#errors
+#output
+["Comment", "\t"]
+#data
+<!--
+
+#errors
+#output
+["Comment", "\n"]
+#data
+<!--
+#errors
+#output
+["Comment", "\u000b"]
+#data
+<!--
+#errors
+#output
+["Comment", "\f"]
+#data
+<!-- 
+#errors
+#output
+["Comment", " "]
+#data
+<!--  
+#errors
+#output
+["Comment", " �"]
+#data
+<!-- 	
+#errors
+#output
+["Comment", " \t"]
+#data
+<!-- 
+
+#errors
+#output
+["Comment", " \n"]
+#data
+<!-- 
+#errors
+#output
+["Comment", " \u000b"]
+#data
+<!-- 
+#errors
+#output
+["Comment", " \f"]
+#data
+<!--  
+#errors
+#output
+["Comment", "  "]
+#data
+<!-- !
+#errors
+#output
+["Comment", " !"]
+#data
+<!-- "
+#errors
+#output
+["Comment", " \""]
+#data
+<!-- &
+#errors
+#output
+["Comment", " &"]
+#data
+<!-- '
+#errors
+#output
+["Comment", " '"]
+#data
+<!-- ,
+#errors
+#output
+["Comment", " ,"]
+#data
+<!-- -
+#errors
+#output
+["Comment", " "]
+#data
+<!-- - 
+#errors
+#output
+["Comment", " -�"]
+#data
+<!-- -	
+#errors
+#output
+["Comment", " -\t"]
+#data
+<!-- -
+
+#errors
+#output
+["Comment", " -\n"]
+#data
+<!-- -
+#errors
+#output
+["Comment", " -\u000b"]
+#data
+<!-- -
+#errors
+#output
+["Comment", " -\f"]
+#data
+<!-- - 
+#errors
+#output
+["Comment", " - "]
+#data
+<!-- -!
+#errors
+#output
+["Comment", " -!"]
+#data
+<!-- -"
+#errors
+#output
+["Comment", " -\""]
+#data
+<!-- -&
+#errors
+#output
+["Comment", " -&"]
+#data
+<!-- -'
+#errors
+#output
+["Comment", " -'"]
+#data
+<!-- -,
+#errors
+#output
+["Comment", " -,"]
+#data
+<!-- --
+#errors
+#output
+["Comment", " "]
+#data
+<!-- -.
+#errors
+#output
+["Comment", " -."]
+#data
+<!-- -/
+#errors
+#output
+["Comment", " -/"]
+#data
+<!-- -0
+#errors
+#output
+["Comment", " -0"]
+#data
+<!-- -1
+#errors
+#output
+["Comment", " -1"]
+#data
+<!-- -9
+#errors
+#output
+["Comment", " -9"]
+#data
+<!-- -<
+#errors
+#output
+["Comment", " -<"]
+#data
+<!-- -=
+#errors
+#output
+["Comment", " -="]
+#data
+<!-- ->
+#errors
+#output
+["Comment", " ->"]
+#data
+<!-- -?
+#errors
+#output
+["Comment", " -?"]
+#data
+<!-- -@
+#errors
+#output
+["Comment", " -@"]
+#data
+<!-- -A
+#errors
+#output
+["Comment", " -A"]
+#data
+<!-- -B
+#errors
+#output
+["Comment", " -B"]
+#data
+<!-- -Y
+#errors
+#output
+["Comment", " -Y"]
+#data
+<!-- -Z
+#errors
+#output
+["Comment", " -Z"]
+#data
+<!-- -`
+#errors
+#output
+["Comment", " -`"]
+#data
+<!-- -a
+#errors
+#output
+["Comment", " -a"]
+#data
+<!-- -b
+#errors
+#output
+["Comment", " -b"]
+#data
+<!-- -y
+#errors
+#output
+["Comment", " -y"]
+#data
+<!-- -z
+#errors
+#output
+["Comment", " -z"]
+#data
+<!-- -{
+#errors
+#output
+["Comment", " -{"]
+#data
+<!-- -􀀀
+#errors
+#output
+["Comment", " -􀀀"]
+#data
+<!-- .
+#errors
+#output
+["Comment", " ."]
+#data
+<!-- /
+#errors
+#output
+["Comment", " /"]
+#data
+<!-- 0
+#errors
+#output
+["Comment", " 0"]
+#data
+<!-- 1
+#errors
+#output
+["Comment", " 1"]
+#data
+<!-- 9
+#errors
+#output
+["Comment", " 9"]
+#data
+<!-- <
+#errors
+#output
+["Comment", " <"]
+#data
+<!-- =
+#errors
+#output
+["Comment", " ="]
+#data
+<!-- >
+#errors
+#output
+["Comment", " >"]
+#data
+<!-- ?
+#errors
+#output
+["Comment", " ?"]
+#data
+<!-- @
+#errors
+#output
+["Comment", " @"]
+#data
+<!-- A
+#errors
+#output
+["Comment", " A"]
+#data
+<!-- B
+#errors
+#output
+["Comment", " B"]
+#data
+<!-- Y
+#errors
+#output
+["Comment", " Y"]
+#data
+<!-- Z
+#errors
+#output
+["Comment", " Z"]
+#data
+<!-- `
+#errors
+#output
+["Comment", " `"]
+#data
+<!-- a
+#errors
+#output
+["Comment", " a"]
+#data
+<!-- b
+#errors
+#output
+["Comment", " b"]
+#data
+<!-- y
+#errors
+#output
+["Comment", " y"]
+#data
+<!-- z
+#errors
+#output
+["Comment", " z"]
+#data
+<!-- {
+#errors
+#output
+["Comment", " {"]
+#data
+<!-- 􀀀
+#errors
+#output
+["Comment", " 􀀀"]
+#data
+<!--!
+#errors
+#output
+["Comment", "!"]
+#data
+<!--"
+#errors
+#output
+["Comment", "\""]
+#data
+<!--&
+#errors
+#output
+["Comment", "&"]
+#data
+<!--'
+#errors
+#output
+["Comment", "'"]
+#data
+<!--,
+#errors
+#output
+["Comment", ","]
+#data
+<!---
+#errors
+#output
+["Comment", ""]
+#data
+<!--- 
+#errors
+#output
+["Comment", "-�"]
+#data
+<!---	
+#errors
+#output
+["Comment", "-\t"]
+#data
+<!---
+
+#errors
+#output
+["Comment", "-\n"]
+#data
+<!---
+#errors
+#output
+["Comment", "-\u000b"]
+#data
+<!---
+#errors
+#output
+["Comment", "-\f"]
+#data
+<!--- 
+#errors
+#output
+["Comment", "- "]
+#data
+<!---!
+#errors
+#output
+["Comment", "-!"]
+#data
+<!---"
+#errors
+#output
+["Comment", "-\""]
+#data
+<!---&
+#errors
+#output
+["Comment", "-&"]
+#data
+<!---'
+#errors
+#output
+["Comment", "-'"]
+#data
+<!---,
+#errors
+#output
+["Comment", "-,"]
+#data
+<!----
+#errors
+#output
+["Comment", ""]
+#data
+<!---- 
+#errors
+#output
+["Comment", "--�"]
+#data
+<!----	
+#errors
+#output
+["Comment", "--\t"]
+#data
+<!----
+
+#errors
+#output
+["Comment", "--\n"]
+#data
+<!----
+#errors
+#output
+["Comment", "--\u000b"]
+#data
+<!----
+#errors
+#output
+["Comment", "--\f"]
+#data
+<!---- 
+#errors
+#output
+["Comment", "-- "]
+#data
+<!---- -
+#errors
+#output
+["Comment", "-- "]
+#data
+<!---- --
+#errors
+#output
+["Comment", "-- "]
+#data
+<!---- -->
+#errors
+#output
+["Comment", "-- "]
+#data
+<!----  -->
+#errors
+#output
+["Comment", "--  "]
+#data
+<!---- a-->
+#errors
+#output
+["Comment", "-- a"]
+#data
+<!----!
+#errors
+#output
+["Comment", ""]
+#data
+<!----!>
+#errors
+#output
+["Comment", ""]
+#data
+<!----! >
+#errors
+#output
+["Comment", "--! >"]
+#data
+<!----!
+>
+#errors
+#output
+["Comment", "--!\n>"]
+#data
+<!----!>
+#errors
+#output
+["Comment", "--!\n>"]
+#data
+<!----!
+>
+#errors
+#output
+["Comment", "--!\n>"]
+#data
+<!----!a
+#errors
+#output
+["Comment", "--!a"]
+#data
+<!----!a-
+#errors
+#output
+["Comment", "--!a"]
+#data
+<!----!a--
+#errors
+#output
+["Comment", "--!a"]
+#data
+<!----!a-->
+#errors
+#output
+["Comment", "--!a"]
+#data
+<!----!-
+#errors
+#output
+["Comment", "--!"]
+#data
+<!----!--
+#errors
+#output
+["Comment", "--!"]
+#data
+<!----!-->
+#errors
+#output
+["Comment", "--!"]
+#data
+<!----"
+#errors
+#output
+["Comment", "--\""]
+#data
+<!----&
+#errors
+#output
+["Comment", "--&"]
+#data
+<!----'
+#errors
+#output
+["Comment", "--'"]
+#data
+<!----,
+#errors
+#output
+["Comment", "--,"]
+#data
+<!-----
+#errors
+#output
+["Comment", "-"]
+#data
+<!----.
+#errors
+#output
+["Comment", "--."]
+#data
+<!----/
+#errors
+#output
+["Comment", "--/"]
+#data
+<!----0
+#errors
+#output
+["Comment", "--0"]
+#data
+<!----1
+#errors
+#output
+["Comment", "--1"]
+#data
+<!----9
+#errors
+#output
+["Comment", "--9"]
+#data
+<!----<
+#errors
+#output
+["Comment", "--<"]
+#data
+<!----=
+#errors
+#output
+["Comment", "--="]
+#data
+<!---->
+#errors
+#output
+["Comment", ""]
+#data
+<!----?
+#errors
+#output
+["Comment", "--?"]
+#data
+<!----@
+#errors
+#output
+["Comment", "--@"]
+#data
+<!----A
+#errors
+#output
+["Comment", "--A"]
+#data
+<!----B
+#errors
+#output
+["Comment", "--B"]
+#data
+<!----Y
+#errors
+#output
+["Comment", "--Y"]
+#data
+<!----Z
+#errors
+#output
+["Comment", "--Z"]
+#data
+<!----`
+#errors
+#output
+["Comment", "--`"]
+#data
+<!----a
+#errors
+#output
+["Comment", "--a"]
+#data
+<!----b
+#errors
+#output
+["Comment", "--b"]
+#data
+<!----y
+#errors
+#output
+["Comment", "--y"]
+#data
+<!----z
+#errors
+#output
+["Comment", "--z"]
+#data
+<!----{
+#errors
+#output
+["Comment", "--{"]
+#data
+<!----􀀀
+#errors
+#output
+["Comment", "--􀀀"]
+#data
+<!---.
+#errors
+#output
+["Comment", "-."]
+#data
+<!---/
+#errors
+#output
+["Comment", "-/"]
+#data
+<!---0
+#errors
+#output
+["Comment", "-0"]
+#data
+<!---1
+#errors
+#output
+["Comment", "-1"]
+#data
+<!---9
+#errors
+#output
+["Comment", "-9"]
+#data
+<!---<
+#errors
+#output
+["Comment", "-<"]
+#data
+<!---=
+#errors
+#output
+["Comment", "-="]
+#data
+<!---?
+#errors
+#output
+["Comment", "-?"]
+#data
+<!---@
+#errors
+#output
+["Comment", "-@"]
+#data
+<!---A
+#errors
+#output
+["Comment", "-A"]
+#data
+<!---B
+#errors
+#output
+["Comment", "-B"]
+#data
+<!---Y
+#errors
+#output
+["Comment", "-Y"]
+#data
+<!---Z
+#errors
+#output
+["Comment", "-Z"]
+#data
+<!---`
+#errors
+#output
+["Comment", "-`"]
+#data
+<!---a
+#errors
+#output
+["Comment", "-a"]
+#data
+<!---b
+#errors
+#output
+["Comment", "-b"]
+#data
+<!---y
+#errors
+#output
+["Comment", "-y"]
+#data
+<!---z
+#errors
+#output
+["Comment", "-z"]
+#data
+<!---{
+#errors
+#output
+["Comment", "-{"]
+#data
+<!---􀀀
+#errors
+#output
+["Comment", "-􀀀"]
+#data
+<!--.
+#errors
+#output
+["Comment", "."]
+#data
+<!--/
+#errors
+#output
+["Comment", "/"]
+#data
+<!--0
+#errors
+#output
+["Comment", "0"]
+#data
+<!--1
+#errors
+#output
+["Comment", "1"]
+#data
+<!--9
+#errors
+#output
+["Comment", "9"]
+#data
+<!--<
+#errors
+#output
+["Comment", "<"]
+#data
+<!--=
+#errors
+#output
+["Comment", "="]
+#data
+<!--?
+#errors
+#output
+["Comment", "?"]
+#data
+<!--@
+#errors
+#output
+["Comment", "@"]
+#data
+<!--A
+#errors
+#output
+["Comment", "A"]
+#data
+<!--B
+#errors
+#output
+["Comment", "B"]
+#data
+<!--Y
+#errors
+#output
+["Comment", "Y"]
+#data
+<!--Z
+#errors
+#output
+["Comment", "Z"]
+#data
+<!--`
+#errors
+#output
+["Comment", "`"]
+#data
+<!--a
+#errors
+#output
+["Comment", "a"]
+#data
+<!--b
+#errors
+#output
+["Comment", "b"]
+#data
+<!--y
+#errors
+#output
+["Comment", "y"]
+#data
+<!--z
+#errors
+#output
+["Comment", "z"]
+#data
+<!--{
+#errors
+#output
+["Comment", "{"]
+#data
+<!--􀀀
+#errors
+#output
+["Comment", "􀀀"]
+#data
+<!/
+#errors
+#output
+["Comment", "/"]
+#data
+<!0
+#errors
+#output
+["Comment", "0"]
+#data
+<!1
+#errors
+#output
+["Comment", "1"]
+#data
+<!9
+#errors
+#output
+["Comment", "9"]
+#data
+<!<
+#errors
+#output
+["Comment", "<"]
+#data
+<!=
+#errors
+#output
+["Comment", "="]
+#data
+<!>
+#errors
+#output
+["Comment", ""]
+#data
+<!?
+#errors
+#output
+["Comment", "?"]
+#data
+<!@
+#errors
+#output
+["Comment", "@"]
+#data
+<!A
+#errors
+#output
+["Comment", "A"]
+#data
+<!B
+#errors
+#output
+["Comment", "B"]
+#data
+<!DOCTYPE
+#errors
+#output
+["DOCTYPE", null, null, null, false]
+#data
+<!DOCTYPE 
+#errors
+#output
+["DOCTYPE", "�", null, null, false]
+#data
+<!DOCTYPE
+#errors
+#output
+["DOCTYPE", "\b", null, null, false]
+#data
+<!DOCTYPE	
+#errors
+#output
+["DOCTYPE", null, null, null, false]
+#data
+<!DOCTYPE
+
+#errors
+#output
+["DOCTYPE", null, null, null, false]
+#data
+<!DOCTYPE
+#errors
+#output
+["DOCTYPE", "\u000b", null, null, false]
+#data
+<!DOCTYPE
+#errors
+#output
+["DOCTYPE", null, null, null, false]
+#data
+<!DOCTYPE
+#errors
+#output
+["DOCTYPE", null, null, null, false]
+#data
+<!DOCTYPE
+#errors
+#output
+["DOCTYPE", "\u001f", null, null, false]
+#data
+<!DOCTYPE 
+#errors
+#output
+["DOCTYPE", null, null, null, false]
+#data
+<!DOCTYPE  
+#errors
+#output
+["DOCTYPE", "�", null, null, false]
+#data
+<!DOCTYPE 
+#errors
+#output
+["DOCTYPE", "\b", null, null, false]
+#data
+<!DOCTYPE 	
+#errors
+#output
+["DOCTYPE", null, null, null, false]
+#data
+<!DOCTYPE 
+
+#errors
+#output
+["DOCTYPE", null, null, null, false]
+#data
+<!DOCTYPE 
+#errors
+#output
+["DOCTYPE", "\u000b", null, null, false]
+#data
+<!DOCTYPE 
+#errors
+#output
+["DOCTYPE", null, null, null, false]
+#data
+<!DOCTYPE 
+#errors
+#output
+["DOCTYPE", null, null, null, false]
+#data
+<!DOCTYPE 
+#errors
+#output
+["DOCTYPE", "\u001f", null, null, false]
+#data
+<!DOCTYPE  
+#errors
+#output
+["DOCTYPE", null, null, null, false]
+#data
+<!DOCTYPE !
+#errors
+#output
+["DOCTYPE", "!", null, null, false]
+#data
+<!DOCTYPE "
+#errors
+#output
+["DOCTYPE", "\"", null, null, false]
+#data
+<!DOCTYPE &
+#errors
+#output
+["DOCTYPE", "&", null, null, false]
+#data
+<!DOCTYPE '
+#errors
+#output
+["DOCTYPE", "'", null, null, false]
+#data
+<!DOCTYPE -
+#errors
+#output
+["DOCTYPE", "-", null, null, false]
+#data
+<!DOCTYPE /
+#errors
+#output
+["DOCTYPE", "/", null, null, false]
+#data
+<!DOCTYPE 0
+#errors
+#output
+["DOCTYPE", "0", null, null, false]
+#data
+<!DOCTYPE 1
+#errors
+#output
+["DOCTYPE", "1", null, null, false]
+#data
+<!DOCTYPE 9
+#errors
+#output
+["DOCTYPE", "9", null, null, false]
+#data
+<!DOCTYPE <
+#errors
+#output
+["DOCTYPE", "<", null, null, false]
+#data
+<!DOCTYPE =
+#errors
+#output
+["DOCTYPE", "=", null, null, false]
+#data
+<!DOCTYPE >
+#errors
+#output
+["DOCTYPE", null, null, null, false]
+#data
+<!DOCTYPE ?
+#errors
+#output
+["DOCTYPE", "?", null, null, false]
+#data
+<!DOCTYPE @
+#errors
+#output
+["DOCTYPE", "@", null, null, false]
+#data
+<!DOCTYPE A
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE B
+#errors
+#output
+["DOCTYPE", "b", null, null, false]
+#data
+<!DOCTYPE Y
+#errors
+#output
+["DOCTYPE", "y", null, null, false]
+#data
+<!DOCTYPE Z
+#errors
+#output
+["DOCTYPE", "z", null, null, false]
+#data
+<!DOCTYPE [
+#errors
+#output
+["DOCTYPE", "[", null, null, false]
+#data
+<!DOCTYPE `
+#errors
+#output
+["DOCTYPE", "`", null, null, false]
+#data
+<!DOCTYPE a
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a 
+#errors
+#output
+["DOCTYPE", "a�", null, null, false]
+#data
+<!DOCTYPE a
+#errors
+#output
+["DOCTYPE", "a\b", null, null, false]
+#data
+<!DOCTYPE a	
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a
+
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a
+#errors
+#output
+["DOCTYPE", "a\u000b", null, null, false]
+#data
+<!DOCTYPE a
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a
+#errors
+#output
+["DOCTYPE", "a\u001f", null, null, false]
+#data
+<!DOCTYPE a 
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a  
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a 
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a 	
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a 
+
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a 
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a 
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a 
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a 
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a  
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a !
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a "
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a &
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a '
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a -
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a /
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a 0
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a 1
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a 9
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a <
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a =
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a >
+#errors
+#output
+["DOCTYPE", "a", null, null, true]
+#data
+<!DOCTYPE a ?
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a @
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a A
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a B
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLIC
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLIC 
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLIC
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLIC	
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLIC
+
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLIC
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLIC
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLIC
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLIC
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLIC 
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLIC!
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLIC"
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC" 
+#errors
+#output
+["DOCTYPE", "a", "�", null, false]
+#data
+<!DOCTYPE a PUBLIC"	
+#errors
+#output
+["DOCTYPE", "a", "\t", null, false]
+#data
+<!DOCTYPE a PUBLIC"
+
+#errors
+#output
+["DOCTYPE", "a", "\n", null, false]
+#data
+<!DOCTYPE a PUBLIC"
+#errors
+#output
+["DOCTYPE", "a", "\u000b", null, false]
+#data
+<!DOCTYPE a PUBLIC"
+#errors
+#output
+["DOCTYPE", "a", "\f", null, false]
+#data
+<!DOCTYPE a PUBLIC" 
+#errors
+#output
+["DOCTYPE", "a", " ", null, false]
+#data
+<!DOCTYPE a PUBLIC"!
+#errors
+#output
+["DOCTYPE", "a", "!", null, false]
+#data
+<!DOCTYPE a PUBLIC""
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC"" 
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC""  
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC"#
+#errors
+#output
+["DOCTYPE", "a", "#", null, false]
+#data
+<!DOCTYPE a PUBLIC"&
+#errors
+#output
+["DOCTYPE", "a", "&", null, false]
+#data
+<!DOCTYPE a PUBLIC"'
+#errors
+#output
+["DOCTYPE", "a", "'", null, false]
+#data
+<!DOCTYPE a PUBLIC"-
+#errors
+#output
+["DOCTYPE", "a", "-", null, false]
+#data
+<!DOCTYPE a PUBLIC"/
+#errors
+#output
+["DOCTYPE", "a", "/", null, false]
+#data
+<!DOCTYPE a PUBLIC"0
+#errors
+#output
+["DOCTYPE", "a", "0", null, false]
+#data
+<!DOCTYPE a PUBLIC"1
+#errors
+#output
+["DOCTYPE", "a", "1", null, false]
+#data
+<!DOCTYPE a PUBLIC"9
+#errors
+#output
+["DOCTYPE", "a", "9", null, false]
+#data
+<!DOCTYPE a PUBLIC"<
+#errors
+#output
+["DOCTYPE", "a", "<", null, false]
+#data
+<!DOCTYPE a PUBLIC"=
+#errors
+#output
+["DOCTYPE", "a", "=", null, false]
+#data
+<!DOCTYPE a PUBLIC">
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC"?
+#errors
+#output
+["DOCTYPE", "a", "?", null, false]
+#data
+<!DOCTYPE a PUBLIC"@
+#errors
+#output
+["DOCTYPE", "a", "@", null, false]
+#data
+<!DOCTYPE a PUBLIC"A
+#errors
+#output
+["DOCTYPE", "a", "A", null, false]
+#data
+<!DOCTYPE a PUBLIC"B
+#errors
+#output
+["DOCTYPE", "a", "B", null, false]
+#data
+<!DOCTYPE a PUBLIC"Y
+#errors
+#output
+["DOCTYPE", "a", "Y", null, false]
+#data
+<!DOCTYPE a PUBLIC"Z
+#errors
+#output
+["DOCTYPE", "a", "Z", null, false]
+#data
+<!DOCTYPE a PUBLIC"`
+#errors
+#output
+["DOCTYPE", "a", "`", null, false]
+#data
+<!DOCTYPE a PUBLIC"a
+#errors
+#output
+["DOCTYPE", "a", "a", null, false]
+#data
+<!DOCTYPE a PUBLIC"b
+#errors
+#output
+["DOCTYPE", "a", "b", null, false]
+#data
+<!DOCTYPE a PUBLIC"y
+#errors
+#output
+["DOCTYPE", "a", "y", null, false]
+#data
+<!DOCTYPE a PUBLIC"z
+#errors
+#output
+["DOCTYPE", "a", "z", null, false]
+#data
+<!DOCTYPE a PUBLIC"{
+#errors
+#output
+["DOCTYPE", "a", "{", null, false]
+#data
+<!DOCTYPE a PUBLIC"􀀀
+#errors
+#output
+["DOCTYPE", "a", "􀀀", null, false]
+#data
+<!DOCTYPE a PUBLIC#
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLIC&
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLIC'
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC' 
+#errors
+#output
+["DOCTYPE", "a", "�", null, false]
+#data
+<!DOCTYPE a PUBLIC'	
+#errors
+#output
+["DOCTYPE", "a", "\t", null, false]
+#data
+<!DOCTYPE a PUBLIC'
+
+#errors
+#output
+["DOCTYPE", "a", "\n", null, false]
+#data
+<!DOCTYPE a PUBLIC'
+#errors
+#output
+["DOCTYPE", "a", "\u000b", null, false]
+#data
+<!DOCTYPE a PUBLIC'
+#errors
+#output
+["DOCTYPE", "a", "\f", null, false]
+#data
+<!DOCTYPE a PUBLIC' 
+#errors
+#output
+["DOCTYPE", "a", " ", null, false]
+#data
+<!DOCTYPE a PUBLIC'!
+#errors
+#output
+["DOCTYPE", "a", "!", null, false]
+#data
+<!DOCTYPE a PUBLIC'"
+#errors
+#output
+["DOCTYPE", "a", "\"", null, false]
+#data
+<!DOCTYPE a PUBLIC'&
+#errors
+#output
+["DOCTYPE", "a", "&", null, false]
+#data
+<!DOCTYPE a PUBLIC''
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC'' 
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC''
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC''	
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC''
+
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC''
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC''
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC''
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC''
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC'' 
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC''!
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC''"
+#errors
+#output
+["DOCTYPE", "a", "", "", false]
+#data
+<!DOCTYPE a PUBLIC''#
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC''&
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC'''
+#errors
+#output
+["DOCTYPE", "a", "", "", false]
+#data
+<!DOCTYPE a PUBLIC'''' 
+#errors
+#output
+["DOCTYPE", "a", "", "", true]
+#data
+<!DOCTYPE a PUBLIC''''x 
+#errors
+#output
+["DOCTYPE", "a", "", "", true]
+#data
+<!DOCTYPE a PUBLIC''''  
+#errors
+#output
+["DOCTYPE", "a", "", "", true]
+#data
+<!DOCTYPE a PUBLIC'''' x 
+#errors
+#output
+["DOCTYPE", "a", "", "", true]
+#data
+<!DOCTYPE a PUBLIC''(
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC''-
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC''/
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC''0
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC''1
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC''9
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC''<
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC''=
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC''>
+#errors
+#output
+["DOCTYPE", "a", "", null, true]
+#data
+<!DOCTYPE a PUBLIC''?
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC''@
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC''A
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC''B
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC''Y
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC''Z
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC''`
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC''a
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC''b
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC''y
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC''z
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC''{
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC''􀀀
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC'(
+#errors
+#output
+["DOCTYPE", "a", "(", null, false]
+#data
+<!DOCTYPE a PUBLIC'-
+#errors
+#output
+["DOCTYPE", "a", "-", null, false]
+#data
+<!DOCTYPE a PUBLIC'/
+#errors
+#output
+["DOCTYPE", "a", "/", null, false]
+#data
+<!DOCTYPE a PUBLIC'0
+#errors
+#output
+["DOCTYPE", "a", "0", null, false]
+#data
+<!DOCTYPE a PUBLIC'1
+#errors
+#output
+["DOCTYPE", "a", "1", null, false]
+#data
+<!DOCTYPE a PUBLIC'9
+#errors
+#output
+["DOCTYPE", "a", "9", null, false]
+#data
+<!DOCTYPE a PUBLIC'<
+#errors
+#output
+["DOCTYPE", "a", "<", null, false]
+#data
+<!DOCTYPE a PUBLIC'=
+#errors
+#output
+["DOCTYPE", "a", "=", null, false]
+#data
+<!DOCTYPE a PUBLIC'>
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPE a PUBLIC'?
+#errors
+#output
+["DOCTYPE", "a", "?", null, false]
+#data
+<!DOCTYPE a PUBLIC'@
+#errors
+#output
+["DOCTYPE", "a", "@", null, false]
+#data
+<!DOCTYPE a PUBLIC'A
+#errors
+#output
+["DOCTYPE", "a", "A", null, false]
+#data
+<!DOCTYPE a PUBLIC'B
+#errors
+#output
+["DOCTYPE", "a", "B", null, false]
+#data
+<!DOCTYPE a PUBLIC'Y
+#errors
+#output
+["DOCTYPE", "a", "Y", null, false]
+#data
+<!DOCTYPE a PUBLIC'Z
+#errors
+#output
+["DOCTYPE", "a", "Z", null, false]
+#data
+<!DOCTYPE a PUBLIC'`
+#errors
+#output
+["DOCTYPE", "a", "`", null, false]
+#data
+<!DOCTYPE a PUBLIC'a
+#errors
+#output
+["DOCTYPE", "a", "a", null, false]
+#data
+<!DOCTYPE a PUBLIC'b
+#errors
+#output
+["DOCTYPE", "a", "b", null, false]
+#data
+<!DOCTYPE a PUBLIC'y
+#errors
+#output
+["DOCTYPE", "a", "y", null, false]
+#data
+<!DOCTYPE a PUBLIC'z
+#errors
+#output
+["DOCTYPE", "a", "z", null, false]
+#data
+<!DOCTYPE a PUBLIC'{
+#errors
+#output
+["DOCTYPE", "a", "{", null, false]
+#data
+<!DOCTYPE a PUBLIC'􀀀
+#errors
+#output
+["DOCTYPE", "a", "􀀀", null, false]
+#data
+<!DOCTYPE a PUBLIC(
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLIC-
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLIC/
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLIC0
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLIC1
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLIC9
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLIC<
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLIC=
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLIC>
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLIC?
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLIC@
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLICA
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLICB
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLICY
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLICZ
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLIC`
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLICa
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLICb
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLICy
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLICz
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLIC{
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a PUBLIC􀀀
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEM
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEM 
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEM  
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEM  
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEM
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEM	
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEM
+
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEM
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEM
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEM
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEM
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEM 
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEM!
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEM"
+#errors
+#output
+["DOCTYPE", "a", null, "", false]
+#data
+<!DOCTYPE a SYSTEM" 
+#errors
+#output
+["DOCTYPE", "a", null, "�", false]
+#data
+<!DOCTYPE a SYSTEM"	
+#errors
+#output
+["DOCTYPE", "a", null, "\t", false]
+#data
+<!DOCTYPE a SYSTEM"
+
+#errors
+#output
+["DOCTYPE", "a", null, "\n", false]
+#data
+<!DOCTYPE a SYSTEM"
+#errors
+#output
+["DOCTYPE", "a", null, "\u000b", false]
+#data
+<!DOCTYPE a SYSTEM"
+#errors
+#output
+["DOCTYPE", "a", null, "\f", false]
+#data
+<!DOCTYPE a SYSTEM" 
+#errors
+#output
+["DOCTYPE", "a", null, " ", false]
+#data
+<!DOCTYPE a SYSTEM"!
+#errors
+#output
+["DOCTYPE", "a", null, "!", false]
+#data
+<!DOCTYPE a SYSTEM""
+#errors
+#output
+["DOCTYPE", "a", null, "", false]
+#data
+<!DOCTYPE a SYSTEM"#
+#errors
+#output
+["DOCTYPE", "a", null, "#", false]
+#data
+<!DOCTYPE a SYSTEM"&
+#errors
+#output
+["DOCTYPE", "a", null, "&", false]
+#data
+<!DOCTYPE a SYSTEM"'
+#errors
+#output
+["DOCTYPE", "a", null, "'", false]
+#data
+<!DOCTYPE a SYSTEM"-
+#errors
+#output
+["DOCTYPE", "a", null, "-", false]
+#data
+<!DOCTYPE a SYSTEM"/
+#errors
+#output
+["DOCTYPE", "a", null, "/", false]
+#data
+<!DOCTYPE a SYSTEM"0
+#errors
+#output
+["DOCTYPE", "a", null, "0", false]
+#data
+<!DOCTYPE a SYSTEM"1
+#errors
+#output
+["DOCTYPE", "a", null, "1", false]
+#data
+<!DOCTYPE a SYSTEM"9
+#errors
+#output
+["DOCTYPE", "a", null, "9", false]
+#data
+<!DOCTYPE a SYSTEM"<
+#errors
+#output
+["DOCTYPE", "a", null, "<", false]
+#data
+<!DOCTYPE a SYSTEM"=
+#errors
+#output
+["DOCTYPE", "a", null, "=", false]
+#data
+<!DOCTYPE a SYSTEM">
+#errors
+#output
+["DOCTYPE", "a", null, "", false]
+#data
+<!DOCTYPE a SYSTEM"?
+#errors
+#output
+["DOCTYPE", "a", null, "?", false]
+#data
+<!DOCTYPE a SYSTEM"@
+#errors
+#output
+["DOCTYPE", "a", null, "@", false]
+#data
+<!DOCTYPE a SYSTEM"A
+#errors
+#output
+["DOCTYPE", "a", null, "A", false]
+#data
+<!DOCTYPE a SYSTEM"B
+#errors
+#output
+["DOCTYPE", "a", null, "B", false]
+#data
+<!DOCTYPE a SYSTEM"Y
+#errors
+#output
+["DOCTYPE", "a", null, "Y", false]
+#data
+<!DOCTYPE a SYSTEM"Z
+#errors
+#output
+["DOCTYPE", "a", null, "Z", false]
+#data
+<!DOCTYPE a SYSTEM"`
+#errors
+#output
+["DOCTYPE", "a", null, "`", false]
+#data
+<!DOCTYPE a SYSTEM"a
+#errors
+#output
+["DOCTYPE", "a", null, "a", false]
+#data
+<!DOCTYPE a SYSTEM"b
+#errors
+#output
+["DOCTYPE", "a", null, "b", false]
+#data
+<!DOCTYPE a SYSTEM"y
+#errors
+#output
+["DOCTYPE", "a", null, "y", false]
+#data
+<!DOCTYPE a SYSTEM"z
+#errors
+#output
+["DOCTYPE", "a", null, "z", false]
+#data
+<!DOCTYPE a SYSTEM"{
+#errors
+#output
+["DOCTYPE", "a", null, "{", false]
+#data
+<!DOCTYPE a SYSTEM"􀀀
+#errors
+#output
+["DOCTYPE", "a", null, "􀀀", false]
+#data
+<!DOCTYPE a SYSTEM#
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEM&
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEM'
+#errors
+#output
+["DOCTYPE", "a", null, "", false]
+#data
+<!DOCTYPE a SYSTEM' 
+#errors
+#output
+["DOCTYPE", "a", null, "�", false]
+#data
+<!DOCTYPE a SYSTEM'	
+#errors
+#output
+["DOCTYPE", "a", null, "\t", false]
+#data
+<!DOCTYPE a SYSTEM'
+
+#errors
+#output
+["DOCTYPE", "a", null, "\n", false]
+#data
+<!DOCTYPE a SYSTEM'
+#errors
+#output
+["DOCTYPE", "a", null, "\u000b", false]
+#data
+<!DOCTYPE a SYSTEM'
+#errors
+#output
+["DOCTYPE", "a", null, "\f", false]
+#data
+<!DOCTYPE a SYSTEM' 
+#errors
+#output
+["DOCTYPE", "a", null, " ", false]
+#data
+<!DOCTYPE a SYSTEM'!
+#errors
+#output
+["DOCTYPE", "a", null, "!", false]
+#data
+<!DOCTYPE a SYSTEM'"
+#errors
+#output
+["DOCTYPE", "a", null, "\"", false]
+#data
+<!DOCTYPE a SYSTEM'&
+#errors
+#output
+["DOCTYPE", "a", null, "&", false]
+#data
+<!DOCTYPE a SYSTEM''
+#errors
+#output
+["DOCTYPE", "a", null, "", false]
+#data
+<!DOCTYPE a SYSTEM'' 
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPE a SYSTEM''
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPE a SYSTEM''	
+#errors
+#output
+["DOCTYPE", "a", null, "", false]
+#data
+<!DOCTYPE a SYSTEM''
+
+#errors
+#output
+["DOCTYPE", "a", null, "", false]
+#data
+<!DOCTYPE a SYSTEM''
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPE a SYSTEM''
+#errors
+#output
+["DOCTYPE", "a", null, "", false]
+#data
+<!DOCTYPE a SYSTEM''
+#errors
+#output
+["DOCTYPE", "a", null, "", false]
+#data
+<!DOCTYPE a SYSTEM''
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPE a SYSTEM'' 
+#errors
+#output
+["DOCTYPE", "a", null, "", false]
+#data
+<!DOCTYPE a SYSTEM''  
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPE a SYSTEM'' x 
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPE a SYSTEM''!
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPE a SYSTEM''"
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPE a SYSTEM''&
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPE a SYSTEM'''
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPE a SYSTEM''-
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPE a SYSTEM''/
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPE a SYSTEM''0
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPE a SYSTEM''1
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPE a SYSTEM''9
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPE a SYSTEM''<
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPE a SYSTEM''=
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPE a SYSTEM''>
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPE a SYSTEM''?
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPE a SYSTEM''@
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPE a SYSTEM''A
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPE a SYSTEM''B
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPE a SYSTEM''Y
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPE a SYSTEM''Z
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPE a SYSTEM''`
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPE a SYSTEM''a
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPE a SYSTEM''b
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPE a SYSTEM''y
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPE a SYSTEM''z
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPE a SYSTEM''{
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPE a SYSTEM''􀀀
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPE a SYSTEM'(
+#errors
+#output
+["DOCTYPE", "a", null, "(", false]
+#data
+<!DOCTYPE a SYSTEM'-
+#errors
+#output
+["DOCTYPE", "a", null, "-", false]
+#data
+<!DOCTYPE a SYSTEM'/
+#errors
+#output
+["DOCTYPE", "a", null, "/", false]
+#data
+<!DOCTYPE a SYSTEM'0
+#errors
+#output
+["DOCTYPE", "a", null, "0", false]
+#data
+<!DOCTYPE a SYSTEM'1
+#errors
+#output
+["DOCTYPE", "a", null, "1", false]
+#data
+<!DOCTYPE a SYSTEM'9
+#errors
+#output
+["DOCTYPE", "a", null, "9", false]
+#data
+<!DOCTYPE a SYSTEM'<
+#errors
+#output
+["DOCTYPE", "a", null, "<", false]
+#data
+<!DOCTYPE a SYSTEM'=
+#errors
+#output
+["DOCTYPE", "a", null, "=", false]
+#data
+<!DOCTYPE a SYSTEM'>
+#errors
+#output
+["DOCTYPE", "a", null, "", false]
+#data
+<!DOCTYPE a SYSTEM'?
+#errors
+#output
+["DOCTYPE", "a", null, "?", false]
+#data
+<!DOCTYPE a SYSTEM'@
+#errors
+#output
+["DOCTYPE", "a", null, "@", false]
+#data
+<!DOCTYPE a SYSTEM'A
+#errors
+#output
+["DOCTYPE", "a", null, "A", false]
+#data
+<!DOCTYPE a SYSTEM'B
+#errors
+#output
+["DOCTYPE", "a", null, "B", false]
+#data
+<!DOCTYPE a SYSTEM'Y
+#errors
+#output
+["DOCTYPE", "a", null, "Y", false]
+#data
+<!DOCTYPE a SYSTEM'Z
+#errors
+#output
+["DOCTYPE", "a", null, "Z", false]
+#data
+<!DOCTYPE a SYSTEM'`
+#errors
+#output
+["DOCTYPE", "a", null, "`", false]
+#data
+<!DOCTYPE a SYSTEM'a
+#errors
+#output
+["DOCTYPE", "a", null, "a", false]
+#data
+<!DOCTYPE a SYSTEM'b
+#errors
+#output
+["DOCTYPE", "a", null, "b", false]
+#data
+<!DOCTYPE a SYSTEM'y
+#errors
+#output
+["DOCTYPE", "a", null, "y", false]
+#data
+<!DOCTYPE a SYSTEM'z
+#errors
+#output
+["DOCTYPE", "a", null, "z", false]
+#data
+<!DOCTYPE a SYSTEM'{
+#errors
+#output
+["DOCTYPE", "a", null, "{", false]
+#data
+<!DOCTYPE a SYSTEM'􀀀
+#errors
+#output
+["DOCTYPE", "a", null, "􀀀", false]
+#data
+<!DOCTYPE a SYSTEM(
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEM-
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEM/
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEM0
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEM1
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEM9
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEM<
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEM=
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEM>
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEM?
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEM@
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEMA
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEMB
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEMY
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEMZ
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEM`
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEMa
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEMb
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEMy
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEMz
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEM{
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a SYSTEM􀀀
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a Y
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a Z
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a `
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a a
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a a 
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a a	
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a a
+
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a a
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a a
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a a 
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a a!
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a a"
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a a&
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a a'
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a a-
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a a/
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a a0
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a a1
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a a9
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a a<
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a a=
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a a>
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a a?
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a a@
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a aA
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a aB
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a aY
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a aZ
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a a`
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a aa
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a ab
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a ay
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a az
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a a{
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a a􀀀
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a b
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a y
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a z
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a {
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a 􀀀
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPE a!
+#errors
+#output
+["DOCTYPE", "a!", null, null, false]
+#data
+<!DOCTYPE a"
+#errors
+#output
+["DOCTYPE", "a\"", null, null, false]
+#data
+<!DOCTYPE a&
+#errors
+#output
+["DOCTYPE", "a&", null, null, false]
+#data
+<!DOCTYPE a'
+#errors
+#output
+["DOCTYPE", "a'", null, null, false]
+#data
+<!DOCTYPE a-
+#errors
+#output
+["DOCTYPE", "a-", null, null, false]
+#data
+<!DOCTYPE a/
+#errors
+#output
+["DOCTYPE", "a/", null, null, false]
+#data
+<!DOCTYPE a0
+#errors
+#output
+["DOCTYPE", "a0", null, null, false]
+#data
+<!DOCTYPE a1
+#errors
+#output
+["DOCTYPE", "a1", null, null, false]
+#data
+<!DOCTYPE a9
+#errors
+#output
+["DOCTYPE", "a9", null, null, false]
+#data
+<!DOCTYPE a<
+#errors
+#output
+["DOCTYPE", "a<", null, null, false]
+#data
+<!DOCTYPE a=
+#errors
+#output
+["DOCTYPE", "a=", null, null, false]
+#data
+<!DOCTYPE a>
+#errors
+#output
+["DOCTYPE", "a", null, null, true]
+#data
+<!DOCTYPE a?
+#errors
+#output
+["DOCTYPE", "a?", null, null, false]
+#data
+<!DOCTYPE a@
+#errors
+#output
+["DOCTYPE", "a@", null, null, false]
+#data
+<!DOCTYPE aA
+#errors
+#output
+["DOCTYPE", "aa", null, null, false]
+#data
+<!DOCTYPE aB
+#errors
+#output
+["DOCTYPE", "ab", null, null, false]
+#data
+<!DOCTYPE aY
+#errors
+#output
+["DOCTYPE", "ay", null, null, false]
+#data
+<!DOCTYPE aZ
+#errors
+#output
+["DOCTYPE", "az", null, null, false]
+#data
+<!DOCTYPE a[
+#errors
+#output
+["DOCTYPE", "a[", null, null, false]
+#data
+<!DOCTYPE a`
+#errors
+#output
+["DOCTYPE", "a`", null, null, false]
+#data
+<!DOCTYPE aa
+#errors
+#output
+["DOCTYPE", "aa", null, null, false]
+#data
+<!DOCTYPE ab
+#errors
+#output
+["DOCTYPE", "ab", null, null, false]
+#data
+<!DOCTYPE ay
+#errors
+#output
+["DOCTYPE", "ay", null, null, false]
+#data
+<!DOCTYPE az
+#errors
+#output
+["DOCTYPE", "az", null, null, false]
+#data
+<!DOCTYPE a{
+#errors
+#output
+["DOCTYPE", "a{", null, null, false]
+#data
+<!DOCTYPE a􀀀
+#errors
+#output
+["DOCTYPE", "a􀀀", null, null, false]
+#data
+<!DOCTYPE b
+#errors
+#output
+["DOCTYPE", "b", null, null, false]
+#data
+<!DOCTYPE y
+#errors
+#output
+["DOCTYPE", "y", null, null, false]
+#data
+<!DOCTYPE z
+#errors
+#output
+["DOCTYPE", "z", null, null, false]
+#data
+<!DOCTYPE {
+#errors
+#output
+["DOCTYPE", "{", null, null, false]
+#data
+<!DOCTYPE 􀀀
+#errors
+#output
+["DOCTYPE", "􀀀", null, null, false]
+#data
+<!DOCTYPE!
+#errors
+#output
+["DOCTYPE", "!", null, null, false]
+#data
+<!DOCTYPE"
+#errors
+#output
+["DOCTYPE", "\"", null, null, false]
+#data
+<!DOCTYPE&
+#errors
+#output
+["DOCTYPE", "&", null, null, false]
+#data
+<!DOCTYPE'
+#errors
+#output
+["DOCTYPE", "'", null, null, false]
+#data
+<!DOCTYPE-
+#errors
+#output
+["DOCTYPE", "-", null, null, false]
+#data
+<!DOCTYPE/
+#errors
+#output
+["DOCTYPE", "/", null, null, false]
+#data
+<!DOCTYPE0
+#errors
+#output
+["DOCTYPE", "0", null, null, false]
+#data
+<!DOCTYPE1
+#errors
+#output
+["DOCTYPE", "1", null, null, false]
+#data
+<!DOCTYPE9
+#errors
+#output
+["DOCTYPE", "9", null, null, false]
+#data
+<!DOCTYPE<
+#errors
+#output
+["DOCTYPE", "<", null, null, false]
+#data
+<!DOCTYPE=
+#errors
+#output
+["DOCTYPE", "=", null, null, false]
+#data
+<!DOCTYPE>
+#errors
+#output
+["DOCTYPE", null, null, null, false]
+#data
+<!DOCTYPE?
+#errors
+#output
+["DOCTYPE", "?", null, null, false]
+#data
+<!DOCTYPE@
+#errors
+#output
+["DOCTYPE", "@", null, null, false]
+#data
+<!DOCTYPEA
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEB
+#errors
+#output
+["DOCTYPE", "b", null, null, false]
+#data
+<!DOCTYPEY
+#errors
+#output
+["DOCTYPE", "y", null, null, false]
+#data
+<!DOCTYPEZ
+#errors
+#output
+["DOCTYPE", "z", null, null, false]
+#data
+<!DOCTYPE`
+#errors
+#output
+["DOCTYPE", "`", null, null, false]
+#data
+<!DOCTYPEa
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa 
+#errors
+#output
+["DOCTYPE", "a�", null, null, false]
+#data
+<!DOCTYPEa
+#errors
+#output
+["DOCTYPE", "a\b", null, null, false]
+#data
+<!DOCTYPEa	
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa
+
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa
+#errors
+#output
+["DOCTYPE", "a\u000b", null, null, false]
+#data
+<!DOCTYPEa
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa
+#errors
+#output
+["DOCTYPE", "a\u001f", null, null, false]
+#data
+<!DOCTYPEa 
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa  
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa 
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa 	
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa 
+
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa 
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa 
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa 
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa 
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa  
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa !
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa "
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa &
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa '
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa -
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa /
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa 0
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa 1
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa 9
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa <
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa =
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa >
+#errors
+#output
+["DOCTYPE", "a", null, null, true]
+#data
+<!DOCTYPEa ?
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa @
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa A
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa B
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLIC
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLIC 
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLIC
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLIC	
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLIC
+
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLIC
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLIC
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLIC
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLIC
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLIC 
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLIC!
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLIC"
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC" 
+#errors
+#output
+["DOCTYPE", "a", "�", null, false]
+#data
+<!DOCTYPEa PUBLIC"	
+#errors
+#output
+["DOCTYPE", "a", "\t", null, false]
+#data
+<!DOCTYPEa PUBLIC"
+
+#errors
+#output
+["DOCTYPE", "a", "\n", null, false]
+#data
+<!DOCTYPEa PUBLIC"
+#errors
+#output
+["DOCTYPE", "a", "\u000b", null, false]
+#data
+<!DOCTYPEa PUBLIC"
+#errors
+#output
+["DOCTYPE", "a", "\f", null, false]
+#data
+<!DOCTYPEa PUBLIC" 
+#errors
+#output
+["DOCTYPE", "a", " ", null, false]
+#data
+<!DOCTYPEa PUBLIC"!
+#errors
+#output
+["DOCTYPE", "a", "!", null, false]
+#data
+<!DOCTYPEa PUBLIC""
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC"#
+#errors
+#output
+["DOCTYPE", "a", "#", null, false]
+#data
+<!DOCTYPEa PUBLIC"&
+#errors
+#output
+["DOCTYPE", "a", "&", null, false]
+#data
+<!DOCTYPEa PUBLIC"'
+#errors
+#output
+["DOCTYPE", "a", "'", null, false]
+#data
+<!DOCTYPEa PUBLIC"-
+#errors
+#output
+["DOCTYPE", "a", "-", null, false]
+#data
+<!DOCTYPEa PUBLIC"/
+#errors
+#output
+["DOCTYPE", "a", "/", null, false]
+#data
+<!DOCTYPEa PUBLIC"0
+#errors
+#output
+["DOCTYPE", "a", "0", null, false]
+#data
+<!DOCTYPEa PUBLIC"1
+#errors
+#output
+["DOCTYPE", "a", "1", null, false]
+#data
+<!DOCTYPEa PUBLIC"9
+#errors
+#output
+["DOCTYPE", "a", "9", null, false]
+#data
+<!DOCTYPEa PUBLIC"<
+#errors
+#output
+["DOCTYPE", "a", "<", null, false]
+#data
+<!DOCTYPEa PUBLIC"=
+#errors
+#output
+["DOCTYPE", "a", "=", null, false]
+#data
+<!DOCTYPEa PUBLIC">
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC"?
+#errors
+#output
+["DOCTYPE", "a", "?", null, false]
+#data
+<!DOCTYPEa PUBLIC"@
+#errors
+#output
+["DOCTYPE", "a", "@", null, false]
+#data
+<!DOCTYPEa PUBLIC"A
+#errors
+#output
+["DOCTYPE", "a", "A", null, false]
+#data
+<!DOCTYPEa PUBLIC"B
+#errors
+#output
+["DOCTYPE", "a", "B", null, false]
+#data
+<!DOCTYPEa PUBLIC"Y
+#errors
+#output
+["DOCTYPE", "a", "Y", null, false]
+#data
+<!DOCTYPEa PUBLIC"Z
+#errors
+#output
+["DOCTYPE", "a", "Z", null, false]
+#data
+<!DOCTYPEa PUBLIC"`
+#errors
+#output
+["DOCTYPE", "a", "`", null, false]
+#data
+<!DOCTYPEa PUBLIC"a
+#errors
+#output
+["DOCTYPE", "a", "a", null, false]
+#data
+<!DOCTYPEa PUBLIC"b
+#errors
+#output
+["DOCTYPE", "a", "b", null, false]
+#data
+<!DOCTYPEa PUBLIC"y
+#errors
+#output
+["DOCTYPE", "a", "y", null, false]
+#data
+<!DOCTYPEa PUBLIC"z
+#errors
+#output
+["DOCTYPE", "a", "z", null, false]
+#data
+<!DOCTYPEa PUBLIC"{
+#errors
+#output
+["DOCTYPE", "a", "{", null, false]
+#data
+<!DOCTYPEa PUBLIC"􀀀
+#errors
+#output
+["DOCTYPE", "a", "􀀀", null, false]
+#data
+<!DOCTYPEa PUBLIC#
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLIC&
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLIC'
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC' 
+#errors
+#output
+["DOCTYPE", "a", "�", null, false]
+#data
+<!DOCTYPEa PUBLIC'	
+#errors
+#output
+["DOCTYPE", "a", "\t", null, false]
+#data
+<!DOCTYPEa PUBLIC'
+
+#errors
+#output
+["DOCTYPE", "a", "\n", null, false]
+#data
+<!DOCTYPEa PUBLIC'
+#errors
+#output
+["DOCTYPE", "a", "\u000b", null, false]
+#data
+<!DOCTYPEa PUBLIC'
+#errors
+#output
+["DOCTYPE", "a", "\f", null, false]
+#data
+<!DOCTYPEa PUBLIC' 
+#errors
+#output
+["DOCTYPE", "a", " ", null, false]
+#data
+<!DOCTYPEa PUBLIC'!
+#errors
+#output
+["DOCTYPE", "a", "!", null, false]
+#data
+<!DOCTYPEa PUBLIC'"
+#errors
+#output
+["DOCTYPE", "a", "\"", null, false]
+#data
+<!DOCTYPEa PUBLIC'&
+#errors
+#output
+["DOCTYPE", "a", "&", null, false]
+#data
+<!DOCTYPEa PUBLIC''
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC'' 
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC''
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC''	
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC''
+
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC''
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC''
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC''
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC''
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC'' 
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC''!
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC''"
+#errors
+#output
+["DOCTYPE", "a", "", "", false]
+#data
+<!DOCTYPEa PUBLIC''#
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC''&
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC'''
+#errors
+#output
+["DOCTYPE", "a", "", "", false]
+#data
+<!DOCTYPEa PUBLIC''(
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC''-
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC''/
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC''0
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC''1
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC''9
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC''<
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC''=
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC''>
+#errors
+#output
+["DOCTYPE", "a", "", null, true]
+#data
+<!DOCTYPEa PUBLIC''?
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC''@
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC''A
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC''B
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC''Y
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC''Z
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC''`
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC''a
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC''b
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC''y
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC''z
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC''{
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC''􀀀
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC'(
+#errors
+#output
+["DOCTYPE", "a", "(", null, false]
+#data
+<!DOCTYPEa PUBLIC'-
+#errors
+#output
+["DOCTYPE", "a", "-", null, false]
+#data
+<!DOCTYPEa PUBLIC'/
+#errors
+#output
+["DOCTYPE", "a", "/", null, false]
+#data
+<!DOCTYPEa PUBLIC'0
+#errors
+#output
+["DOCTYPE", "a", "0", null, false]
+#data
+<!DOCTYPEa PUBLIC'1
+#errors
+#output
+["DOCTYPE", "a", "1", null, false]
+#data
+<!DOCTYPEa PUBLIC'9
+#errors
+#output
+["DOCTYPE", "a", "9", null, false]
+#data
+<!DOCTYPEa PUBLIC'<
+#errors
+#output
+["DOCTYPE", "a", "<", null, false]
+#data
+<!DOCTYPEa PUBLIC'=
+#errors
+#output
+["DOCTYPE", "a", "=", null, false]
+#data
+<!DOCTYPEa PUBLIC'>
+#errors
+#output
+["DOCTYPE", "a", "", null, false]
+#data
+<!DOCTYPEa PUBLIC'?
+#errors
+#output
+["DOCTYPE", "a", "?", null, false]
+#data
+<!DOCTYPEa PUBLIC'@
+#errors
+#output
+["DOCTYPE", "a", "@", null, false]
+#data
+<!DOCTYPEa PUBLIC'A
+#errors
+#output
+["DOCTYPE", "a", "A", null, false]
+#data
+<!DOCTYPEa PUBLIC'B
+#errors
+#output
+["DOCTYPE", "a", "B", null, false]
+#data
+<!DOCTYPEa PUBLIC'Y
+#errors
+#output
+["DOCTYPE", "a", "Y", null, false]
+#data
+<!DOCTYPEa PUBLIC'Z
+#errors
+#output
+["DOCTYPE", "a", "Z", null, false]
+#data
+<!DOCTYPEa PUBLIC'`
+#errors
+#output
+["DOCTYPE", "a", "`", null, false]
+#data
+<!DOCTYPEa PUBLIC'a
+#errors
+#output
+["DOCTYPE", "a", "a", null, false]
+#data
+<!DOCTYPEa PUBLIC'b
+#errors
+#output
+["DOCTYPE", "a", "b", null, false]
+#data
+<!DOCTYPEa PUBLIC'y
+#errors
+#output
+["DOCTYPE", "a", "y", null, false]
+#data
+<!DOCTYPEa PUBLIC'z
+#errors
+#output
+["DOCTYPE", "a", "z", null, false]
+#data
+<!DOCTYPEa PUBLIC'{
+#errors
+#output
+["DOCTYPE", "a", "{", null, false]
+#data
+<!DOCTYPEa PUBLIC'􀀀
+#errors
+#output
+["DOCTYPE", "a", "􀀀", null, false]
+#data
+<!DOCTYPEa PUBLIC(
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLIC-
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLIC/
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLIC0
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLIC1
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLIC9
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLIC<
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLIC=
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLIC>
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLIC?
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLIC@
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLICA
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLICB
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLICY
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLICZ
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLIC`
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLICa
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLICb
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLICy
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLICz
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLIC{
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa PUBLIC􀀀
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEM
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEM 
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEM
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEM	
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEM
+
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEM
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEM
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEM
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEM
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEM 
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEM!
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEM"
+#errors
+#output
+["DOCTYPE", "a", null, "", false]
+#data
+<!DOCTYPEa SYSTEM" 
+#errors
+#output
+["DOCTYPE", "a", null, "�", false]
+#data
+<!DOCTYPEa SYSTEM"	
+#errors
+#output
+["DOCTYPE", "a", null, "\t", false]
+#data
+<!DOCTYPEa SYSTEM"
+
+#errors
+#output
+["DOCTYPE", "a", null, "\n", false]
+#data
+<!DOCTYPEa SYSTEM"
+#errors
+#output
+["DOCTYPE", "a", null, "\u000b", false]
+#data
+<!DOCTYPEa SYSTEM"
+#errors
+#output
+["DOCTYPE", "a", null, "\f", false]
+#data
+<!DOCTYPEa SYSTEM" 
+#errors
+#output
+["DOCTYPE", "a", null, " ", false]
+#data
+<!DOCTYPEa SYSTEM"!
+#errors
+#output
+["DOCTYPE", "a", null, "!", false]
+#data
+<!DOCTYPEa SYSTEM""
+#errors
+#output
+["DOCTYPE", "a", null, "", false]
+#data
+<!DOCTYPEa SYSTEM"#
+#errors
+#output
+["DOCTYPE", "a", null, "#", false]
+#data
+<!DOCTYPEa SYSTEM"&
+#errors
+#output
+["DOCTYPE", "a", null, "&", false]
+#data
+<!DOCTYPEa SYSTEM"'
+#errors
+#output
+["DOCTYPE", "a", null, "'", false]
+#data
+<!DOCTYPEa SYSTEM"-
+#errors
+#output
+["DOCTYPE", "a", null, "-", false]
+#data
+<!DOCTYPEa SYSTEM"/
+#errors
+#output
+["DOCTYPE", "a", null, "/", false]
+#data
+<!DOCTYPEa SYSTEM"0
+#errors
+#output
+["DOCTYPE", "a", null, "0", false]
+#data
+<!DOCTYPEa SYSTEM"1
+#errors
+#output
+["DOCTYPE", "a", null, "1", false]
+#data
+<!DOCTYPEa SYSTEM"9
+#errors
+#output
+["DOCTYPE", "a", null, "9", false]
+#data
+<!DOCTYPEa SYSTEM"<
+#errors
+#output
+["DOCTYPE", "a", null, "<", false]
+#data
+<!DOCTYPEa SYSTEM"=
+#errors
+#output
+["DOCTYPE", "a", null, "=", false]
+#data
+<!DOCTYPEa SYSTEM">
+#errors
+#output
+["DOCTYPE", "a", null, "", false]
+#data
+<!DOCTYPEa SYSTEM"?
+#errors
+#output
+["DOCTYPE", "a", null, "?", false]
+#data
+<!DOCTYPEa SYSTEM"@
+#errors
+#output
+["DOCTYPE", "a", null, "@", false]
+#data
+<!DOCTYPEa SYSTEM"A
+#errors
+#output
+["DOCTYPE", "a", null, "A", false]
+#data
+<!DOCTYPEa SYSTEM"B
+#errors
+#output
+["DOCTYPE", "a", null, "B", false]
+#data
+<!DOCTYPEa SYSTEM"Y
+#errors
+#output
+["DOCTYPE", "a", null, "Y", false]
+#data
+<!DOCTYPEa SYSTEM"Z
+#errors
+#output
+["DOCTYPE", "a", null, "Z", false]
+#data
+<!DOCTYPEa SYSTEM"`
+#errors
+#output
+["DOCTYPE", "a", null, "`", false]
+#data
+<!DOCTYPEa SYSTEM"a
+#errors
+#output
+["DOCTYPE", "a", null, "a", false]
+#data
+<!DOCTYPEa SYSTEM"b
+#errors
+#output
+["DOCTYPE", "a", null, "b", false]
+#data
+<!DOCTYPEa SYSTEM"y
+#errors
+#output
+["DOCTYPE", "a", null, "y", false]
+#data
+<!DOCTYPEa SYSTEM"z
+#errors
+#output
+["DOCTYPE", "a", null, "z", false]
+#data
+<!DOCTYPEa SYSTEM"{
+#errors
+#output
+["DOCTYPE", "a", null, "{", false]
+#data
+<!DOCTYPEa SYSTEM"􀀀
+#errors
+#output
+["DOCTYPE", "a", null, "􀀀", false]
+#data
+<!DOCTYPEa SYSTEM#
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEM&
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEM'
+#errors
+#output
+["DOCTYPE", "a", null, "", false]
+#data
+<!DOCTYPEa SYSTEM' 
+#errors
+#output
+["DOCTYPE", "a", null, "�", false]
+#data
+<!DOCTYPEa SYSTEM'	
+#errors
+#output
+["DOCTYPE", "a", null, "\t", false]
+#data
+<!DOCTYPEa SYSTEM'
+
+#errors
+#output
+["DOCTYPE", "a", null, "\n", false]
+#data
+<!DOCTYPEa SYSTEM'
+#errors
+#output
+["DOCTYPE", "a", null, "\u000b", false]
+#data
+<!DOCTYPEa SYSTEM'
+#errors
+#output
+["DOCTYPE", "a", null, "\f", false]
+#data
+<!DOCTYPEa SYSTEM' 
+#errors
+#output
+["DOCTYPE", "a", null, " ", false]
+#data
+<!DOCTYPEa SYSTEM'!
+#errors
+#output
+["DOCTYPE", "a", null, "!", false]
+#data
+<!DOCTYPEa SYSTEM'"
+#errors
+#output
+["DOCTYPE", "a", null, "\"", false]
+#data
+<!DOCTYPEa SYSTEM'&
+#errors
+#output
+["DOCTYPE", "a", null, "&", false]
+#data
+<!DOCTYPEa SYSTEM''
+#errors
+#output
+["DOCTYPE", "a", null, "", false]
+#data
+<!DOCTYPEa SYSTEM'' 
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPEa SYSTEM''
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPEa SYSTEM''	
+#errors
+#output
+["DOCTYPE", "a", null, "", false]
+#data
+<!DOCTYPEa SYSTEM''
+
+#errors
+#output
+["DOCTYPE", "a", null, "", false]
+#data
+<!DOCTYPEa SYSTEM''
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPEa SYSTEM''
+#errors
+#output
+["DOCTYPE", "a", null, "", false]
+#data
+<!DOCTYPEa SYSTEM''
+#errors
+#output
+["DOCTYPE", "a", null, "", false]
+#data
+<!DOCTYPEa SYSTEM''
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPEa SYSTEM'' 
+#errors
+#output
+["DOCTYPE", "a", null, "", false]
+#data
+<!DOCTYPEa SYSTEM''!
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPEa SYSTEM''"
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPEa SYSTEM''&
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPEa SYSTEM'''
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPEa SYSTEM''-
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPEa SYSTEM''/
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPEa SYSTEM''0
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPEa SYSTEM''1
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPEa SYSTEM''9
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPEa SYSTEM''<
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPEa SYSTEM''=
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPEa SYSTEM''>
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPEa SYSTEM''?
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPEa SYSTEM''@
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPEa SYSTEM''A
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPEa SYSTEM''B
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPEa SYSTEM''Y
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPEa SYSTEM''Z
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPEa SYSTEM''`
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPEa SYSTEM''a
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPEa SYSTEM''b
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPEa SYSTEM''y
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPEa SYSTEM''z
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPEa SYSTEM''{
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPEa SYSTEM''􀀀
+#errors
+#output
+["DOCTYPE", "a", null, "", true]
+#data
+<!DOCTYPEa SYSTEM'(
+#errors
+#output
+["DOCTYPE", "a", null, "(", false]
+#data
+<!DOCTYPEa SYSTEM'-
+#errors
+#output
+["DOCTYPE", "a", null, "-", false]
+#data
+<!DOCTYPEa SYSTEM'/
+#errors
+#output
+["DOCTYPE", "a", null, "/", false]
+#data
+<!DOCTYPEa SYSTEM'0
+#errors
+#output
+["DOCTYPE", "a", null, "0", false]
+#data
+<!DOCTYPEa SYSTEM'1
+#errors
+#output
+["DOCTYPE", "a", null, "1", false]
+#data
+<!DOCTYPEa SYSTEM'9
+#errors
+#output
+["DOCTYPE", "a", null, "9", false]
+#data
+<!DOCTYPEa SYSTEM'<
+#errors
+#output
+["DOCTYPE", "a", null, "<", false]
+#data
+<!DOCTYPEa SYSTEM'=
+#errors
+#output
+["DOCTYPE", "a", null, "=", false]
+#data
+<!DOCTYPEa SYSTEM'>
+#errors
+#output
+["DOCTYPE", "a", null, "", false]
+#data
+<!DOCTYPEa SYSTEM'?
+#errors
+#output
+["DOCTYPE", "a", null, "?", false]
+#data
+<!DOCTYPEa SYSTEM'@
+#errors
+#output
+["DOCTYPE", "a", null, "@", false]
+#data
+<!DOCTYPEa SYSTEM'A
+#errors
+#output
+["DOCTYPE", "a", null, "A", false]
+#data
+<!DOCTYPEa SYSTEM'B
+#errors
+#output
+["DOCTYPE", "a", null, "B", false]
+#data
+<!DOCTYPEa SYSTEM'Y
+#errors
+#output
+["DOCTYPE", "a", null, "Y", false]
+#data
+<!DOCTYPEa SYSTEM'Z
+#errors
+#output
+["DOCTYPE", "a", null, "Z", false]
+#data
+<!DOCTYPEa SYSTEM'`
+#errors
+#output
+["DOCTYPE", "a", null, "`", false]
+#data
+<!DOCTYPEa SYSTEM'a
+#errors
+#output
+["DOCTYPE", "a", null, "a", false]
+#data
+<!DOCTYPEa SYSTEM'b
+#errors
+#output
+["DOCTYPE", "a", null, "b", false]
+#data
+<!DOCTYPEa SYSTEM'y
+#errors
+#output
+["DOCTYPE", "a", null, "y", false]
+#data
+<!DOCTYPEa SYSTEM'z
+#errors
+#output
+["DOCTYPE", "a", null, "z", false]
+#data
+<!DOCTYPEa SYSTEM'{
+#errors
+#output
+["DOCTYPE", "a", null, "{", false]
+#data
+<!DOCTYPEa SYSTEM'􀀀
+#errors
+#output
+["DOCTYPE", "a", null, "􀀀", false]
+#data
+<!DOCTYPEa SYSTEM(
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEM-
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEM/
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEM0
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEM1
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEM9
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEM<
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEM=
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEM>
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEM?
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEM@
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEMA
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEMB
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEMY
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEMZ
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEM`
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEMa
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEMb
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEMy
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEMz
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEM{
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa SYSTEM􀀀
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa Y
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa Z
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa `
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa a
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa a 
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa a	
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa a
+
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa a
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa a
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa a 
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa a!
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa a"
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa a&
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa a'
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa a-
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa a/
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa a0
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa a1
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa a9
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa a<
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa a=
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa a>
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa a?
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa a@
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa aA
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa aB
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa aY
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa aZ
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa a`
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa aa
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa ab
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa ay
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa az
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa a{
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa a􀀀
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa b
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa y
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa z
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa {
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa 􀀀
+#errors
+#output
+["DOCTYPE", "a", null, null, false]
+#data
+<!DOCTYPEa!
+#errors
+#output
+["DOCTYPE", "a!", null, null, false]
+#data
+<!DOCTYPEa"
+#errors
+#output
+["DOCTYPE", "a\"", null, null, false]
+#data
+<!DOCTYPEa&
+#errors
+#output
+["DOCTYPE", "a&", null, null, false]
+#data
+<!DOCTYPEa'
+#errors
+#output
+["DOCTYPE", "a'", null, null, false]
+#data
+<!DOCTYPEa-
+#errors
+#output
+["DOCTYPE", "a-", null, null, false]
+#data
+<!DOCTYPEa/
+#errors
+#output
+["DOCTYPE", "a/", null, null, false]
+#data
+<!DOCTYPEa0
+#errors
+#output
+["DOCTYPE", "a0", null, null, false]
+#data
+<!DOCTYPEa1
+#errors
+#output
+["DOCTYPE", "a1", null, null, false]
+#data
+<!DOCTYPEa9
+#errors
+#output
+["DOCTYPE", "a9", null, null, false]
+#data
+<!DOCTYPEa<
+#errors
+#output
+["DOCTYPE", "a<", null, null, false]
+#data
+<!DOCTYPEa=
+#errors
+#output
+["DOCTYPE", "a=", null, null, false]
+#data
+<!DOCTYPEa>
+#errors
+#output
+["DOCTYPE", "a", null, null, true]
+#data
+<!DOCTYPEa?
+#errors
+#output
+["DOCTYPE", "a?", null, null, false]
+#data
+<!DOCTYPEa@
+#errors
+#output
+["DOCTYPE", "a@", null, null, false]
+#data
+<!DOCTYPEaA
+#errors
+#output
+["DOCTYPE", "aa", null, null, false]
+#data
+<!DOCTYPEaB
+#errors
+#output
+["DOCTYPE", "ab", null, null, false]
+#data
+<!DOCTYPEaY
+#errors
+#output
+["DOCTYPE", "ay", null, null, false]
+#data
+<!DOCTYPEaZ
+#errors
+#output
+["DOCTYPE", "az", null, null, false]
+#data
+<!DOCTYPEa[
+#errors
+#output
+["DOCTYPE", "a[", null, null, false]
+#data
+<!DOCTYPEa`
+#errors
+#output
+["DOCTYPE", "a`", null, null, false]
+#data
+<!DOCTYPEaa
+#errors
+#output
+["DOCTYPE", "aa", null, null, false]
+#data
+<!DOCTYPEab
+#errors
+#output
+["DOCTYPE", "ab", null, null, false]
+#data
+<!DOCTYPEay
+#errors
+#output
+["DOCTYPE", "ay", null, null, false]
+#data
+<!DOCTYPEaz
+#errors
+#output
+["DOCTYPE", "az", null, null, false]
+#data
+<!DOCTYPEa{
+#errors
+#output
+["DOCTYPE", "a{", null, null, false]
+#data
+<!DOCTYPEa􀀀
+#errors
+#output
+["DOCTYPE", "a􀀀", null, null, false]
+#data
+<!DOCTYPEb
+#errors
+#output
+["DOCTYPE", "b", null, null, false]
+#data
+<!DOCTYPEy
+#errors
+#output
+["DOCTYPE", "y", null, null, false]
+#data
+<!DOCTYPEz
+#errors
+#output
+["DOCTYPE", "z", null, null, false]
+#data
+<!DOCTYPE{
+#errors
+#output
+["DOCTYPE", "{", null, null, false]
+#data
+<!DOCTYPE􀀀
+#errors
+#output
+["DOCTYPE", "􀀀", null, null, false]
+#data
+<!Y
+#errors
+#output
+["Comment", "Y"]
+#data
+<!Z
+#errors
+#output
+["Comment", "Z"]
+#data
+<!`
+#errors
+#output
+["Comment", "`"]
+#data
+<!a
+#errors
+#output
+["Comment", "a"]
+#data
+<!b
+#errors
+#output
+["Comment", "b"]
+#data
+<!y
+#errors
+#output
+["Comment", "y"]
+#data
+<!z
+#errors
+#output
+["Comment", "z"]
+#data
+<!{
+#errors
+#output
+["Comment", "{"]
+#data
+<!􀀀
+#errors
+#output
+["Comment", "􀀀"]
+#data
+<"
+#errors
+#output
+["Character", "<\""]
+#data
+<&
+#errors
+#output
+["Character", "<&"]
+#data
+<'
+#errors
+#output
+["Character", "<'"]
+#data
+<-
+#errors
+#output
+["Character", "<-"]
+#data
+<.
+#errors
+#output
+["Character", "<."]
+#data
+</
+#errors
+#output
+["Character", "</"]
+#data
+</ 
+#errors
+#output
+["Comment", "�"]
+#data
+</	
+#errors
+#output
+["Comment", "\t"]
+#data
+</
+
+#errors
+#output
+["Comment", "\n"]
+#data
+</
+#errors
+#output
+["Comment", "\u000b"]
+#data
+</
+#errors
+#output
+["Comment", "\f"]
+#data
+</ 
+#errors
+#output
+["Comment", " "]
+#data
+</  
+#errors
+#output
+["Comment", " �"]
+#data
+</!
+#errors
+#output
+["Comment", "!"]
+#data
+</"
+#errors
+#output
+["Comment", "\""]
+#data
+</&
+#errors
+#output
+["Comment", "&"]
+#data
+</'
+#errors
+#output
+["Comment", "'"]
+#data
+</-
+#errors
+#output
+["Comment", "-"]
+#data
+<//
+#errors
+#output
+["Comment", "/"]
+#data
+</0
+#errors
+#output
+["Comment", "0"]
+#data
+</1
+#errors
+#output
+["Comment", "1"]
+#data
+</9
+#errors
+#output
+["Comment", "9"]
+#data
+</<
+#errors
+#output
+["Comment", "<"]
+#data
+</=
+#errors
+#output
+["Comment", "="]
+#data
+</>
+#errors
+#output
+#data
+</?
+#errors
+#output
+["Comment", "?"]
+#data
+</@
+#errors
+#output
+["Comment", "@"]
+#data
+</A>
+#errors
+#output
+["EndTag", "a"]
+#data
+</B>
+#errors
+#output
+["EndTag", "b"]
+#data
+</Y>
+#errors
+#output
+["EndTag", "y"]
+#data
+</Z>
+#errors
+#output
+["EndTag", "z"]
+#data
+</[
+#errors
+#output
+["Comment", "["]
+#data
+</`
+#errors
+#output
+["Comment", "`"]
+#data
+</a>
+#errors
+#output
+["EndTag", "a"]
+#data
+</b>
+#errors
+#output
+["EndTag", "b"]
+#data
+</y>
+#errors
+#output
+["EndTag", "y"]
+#data
+</z>
+#errors
+#output
+["EndTag", "z"]
+#data
+</{
+#errors
+#output
+["Comment", "{"]
+#data
+</􀀀
+#errors
+#output
+["Comment", "􀀀"]
+#data
+<0
+#errors
+#output
+["Character", "<0"]
+#data
+<1
+#errors
+#output
+["Character", "<1"]
+#data
+<9
+#errors
+#output
+["Character", "<9"]
+#data
+<<
+#errors
+#output
+["Character", "<<"]
+#data
+<=
+#errors
+#output
+["Character", "<="]
+#data
+<>
+#errors
+#output
+["Character", "<>"]
+#data
+<?
+#errors
+#output
+["Comment", "?"]
+#data
+<? 
+#errors
+#output
+["Comment", "?�"]
+#data
+<?	
+#errors
+#output
+["Comment", "?\t"]
+#data
+<?
+
+#errors
+#output
+["Comment", "?\n"]
+#data
+<?
+#errors
+#output
+["Comment", "?\u000b"]
+#data
+<?
+#errors
+#output
+["Comment", "?\f"]
+#data
+<? 
+#errors
+#output
+["Comment", "? "]
+#data
+<?  
+#errors
+#output
+["Comment", "? �"]
+#data
+<?!
+#errors
+#output
+["Comment", "?!"]
+#data
+<?"
+#errors
+#output
+["Comment", "?\""]
+#data
+<?&
+#errors
+#output
+["Comment", "?&"]
+#data
+<?'
+#errors
+#output
+["Comment", "?'"]
+#data
+<?-
+#errors
+#output
+["Comment", "?-"]
+#data
+<?/
+#errors
+#output
+["Comment", "?/"]
+#data
+<?0
+#errors
+#output
+["Comment", "?0"]
+#data
+<?1
+#errors
+#output
+["Comment", "?1"]
+#data
+<?9
+#errors
+#output
+["Comment", "?9"]
+#data
+<?<
+#errors
+#output
+["Comment", "?<"]
+#data
+<?=
+#errors
+#output
+["Comment", "?="]
+#data
+<?>
+#errors
+#output
+["Comment", "?"]
+#data
+<??
+#errors
+#output
+["Comment", "??"]
+#data
+<?@
+#errors
+#output
+["Comment", "?@"]
+#data
+<?A
+#errors
+#output
+["Comment", "?A"]
+#data
+<?B
+#errors
+#output
+["Comment", "?B"]
+#data
+<?Y
+#errors
+#output
+["Comment", "?Y"]
+#data
+<?Z
+#errors
+#output
+["Comment", "?Z"]
+#data
+<?`
+#errors
+#output
+["Comment", "?`"]
+#data
+<?a
+#errors
+#output
+["Comment", "?a"]
+#data
+<?b
+#errors
+#output
+["Comment", "?b"]
+#data
+<?y
+#errors
+#output
+["Comment", "?y"]
+#data
+<?z
+#errors
+#output
+["Comment", "?z"]
+#data
+<?{
+#errors
+#output
+["Comment", "?{"]
+#data
+<?􀀀
+#errors
+#output
+["Comment", "?􀀀"]
+#data
+<@
+#errors
+#output
+["Character", "<@"]
+#data
+<A>
+#errors
+#output
+["StartTag", "a", {}]
+#data
+<B>
+#errors
+#output
+["StartTag", "b", {}]
+#data
+<Y>
+#errors
+#output
+["StartTag", "y", {}]
+#data
+<Z>
+#errors
+#output
+["StartTag", "z", {}]
+#data
+<[
+#errors
+#output
+["Character", "<["]
+#data
+<`
+#errors
+#output
+["Character", "<`"]
+#data
+<a>
+#errors
+#output
+["StartTag", "a", {}]
+#data
+<a >
+#errors
+#output
+["StartTag", "a�", {}]
+#data
+<a>
+#errors
+#output
+["StartTag", "a\b", {}]
+#data
+<a	>
+#errors
+#output
+["StartTag", "a", {}]
+#data
+<a
+>
+#errors
+#output
+["StartTag", "a", {}]
+#data
+<a>
+#errors
+#output
+["StartTag", "a\u000b", {}]
+#data
+<a>
+#errors
+#output
+["StartTag", "a", {}]
+#data
+<a>
+#errors
+#output
+["StartTag", "a", {}]
+#data
+<a>
+#errors
+#output
+["StartTag", "a\u001f", {}]
+#data
+<a >
+#errors
+#output
+["StartTag", "a", {}]
+#data
+<a  >
+#errors
+#output
+["StartTag", "a", {"�": ""}]
+#data
+<a >
+#errors
+#output
+["StartTag", "a", {"\b": ""}]
+#data
+<a 	>
+#errors
+#output
+["StartTag", "a", {}]
+#data
+<a 
+>
+#errors
+#output
+["StartTag", "a", {}]
+#data
+<a >
+#errors
+#output
+["StartTag", "a", {"\u000b": ""}]
+#data
+<a >
+#errors
+#output
+["StartTag", "a", {}]
+#data
+<a >
+#errors
+#output
+["StartTag", "a", {}]
+#data
+<a >
+#errors
+#output
+["StartTag", "a", {"\u001f": ""}]
+#data
+<a  >
+#errors
+#output
+["StartTag", "a", {}]
+#data
+<a !>
+#errors
+#output
+["StartTag", "a", {"!": ""}]
+#data
+<a ">
+#errors
+#output
+["StartTag", "a", {"\"": ""}]
+#data
+<a #>
+#errors
+#output
+["StartTag", "a", {"#": ""}]
+#data
+<a &>
+#errors
+#output
+["StartTag", "a", {"&": ""}]
+#data
+<a '>
+#errors
+#output
+["StartTag", "a", {"'": ""}]
+#data
+<a (>
+#errors
+#output
+["StartTag", "a", {"(": ""}]
+#data
+<a ->
+#errors
+#output
+["StartTag", "a", {"-": ""}]
+#data
+<a .>
+#errors
+#output
+["StartTag", "a", {".": ""}]
+#data
+<a />
+#errors
+#output
+["StartTag", "a", {}, true]
+#data
+<a 0>
+#errors
+#output
+["StartTag", "a", {"0": ""}]
+#data
+<a 1>
+#errors
+#output
+["StartTag", "a", {"1": ""}]
+#data
+<a 9>
+#errors
+#output
+["StartTag", "a", {"9": ""}]
+#data
+<a <>
+#errors
+#output
+["StartTag", "a", {"<": ""}]
+#data
+<a =>
+#errors
+#output
+["StartTag", "a", {"=": ""}]
+#data
+<a >
+#errors
+#output
+["StartTag", "a", {}]
+#data
+<a ?>
+#errors
+#output
+["StartTag", "a", {"?": ""}]
+#data
+<a @>
+#errors
+#output
+["StartTag", "a", {"@": ""}]
+#data
+<a A>
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a B>
+#errors
+#output
+["StartTag", "a", {"b": ""}]
+#data
+<a Y>
+#errors
+#output
+["StartTag", "a", {"y": ""}]
+#data
+<a Z>
+#errors
+#output
+["StartTag", "a", {"z": ""}]
+#data
+<a [>
+#errors
+#output
+["StartTag", "a", {"[": ""}]
+#data
+<a `>
+#errors
+#output
+["StartTag", "a", {"`": ""}]
+#data
+<a a>
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a >
+#errors
+#output
+["StartTag", "a", {"a�": ""}]
+#data
+<a a>
+#errors
+#output
+["StartTag", "a", {"a\b": ""}]
+#data
+<a a	>
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a
+>
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a>
+#errors
+#output
+["StartTag", "a", {"a\u000b": ""}]
+#data
+<a a>
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a>
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a>
+#errors
+#output
+["StartTag", "a", {"a\u001f": ""}]
+#data
+<a a >
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a  >
+#errors
+#output
+["StartTag", "a", {"a": "", "�": ""}]
+#data
+<a a >
+#errors
+#output
+["StartTag", "a", {"a": "", "\b": ""}]
+#data
+<a a 	>
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a 
+>
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a >
+#errors
+#output
+["StartTag", "a", {"a": "", "\u000b": ""}]
+#data
+<a a >
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a >
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a >
+#errors
+#output
+["StartTag", "a", {"a": "", "\u001f": ""}]
+#data
+<a a  >
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a !>
+#errors
+#output
+["StartTag", "a", {"a": "", "!": ""}]
+#data
+<a a ">
+#errors
+#output
+["StartTag", "a", {"a": "", "\"": ""}]
+#data
+<a a #>
+#errors
+#output
+["StartTag", "a", {"a": "", "#": ""}]
+#data
+<a a &>
+#errors
+#output
+["StartTag", "a", {"a": "", "&": ""}]
+#data
+<a a '>
+#errors
+#output
+["StartTag", "a", {"a": "", "'": ""}]
+#data
+<a a (>
+#errors
+#output
+["StartTag", "a", {"a": "", "(": ""}]
+#data
+<a a ->
+#errors
+#output
+["StartTag", "a", {"a": "", "-": ""}]
+#data
+<a a .>
+#errors
+#output
+["StartTag", "a", {"a": "", ".": ""}]
+#data
+<a a />
+#errors
+#output
+["StartTag", "a", {"a": ""}, true]
+#data
+<a a 0>
+#errors
+#output
+["StartTag", "a", {"a": "", "0": ""}]
+#data
+<a a 1>
+#errors
+#output
+["StartTag", "a", {"a": "", "1": ""}]
+#data
+<a a 9>
+#errors
+#output
+["StartTag", "a", {"a": "", "9": ""}]
+#data
+<a a <>
+#errors
+#output
+["StartTag", "a", {"a": "", "<": ""}]
+#data
+<a a =>
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a >
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a ?>
+#errors
+#output
+["StartTag", "a", {"a": "", "?": ""}]
+#data
+<a a @>
+#errors
+#output
+["StartTag", "a", {"a": "", "@": ""}]
+#data
+<a a A>
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a B>
+#errors
+#output
+["StartTag", "a", {"a": "", "b": ""}]
+#data
+<a a Y>
+#errors
+#output
+["StartTag", "a", {"a": "", "y": ""}]
+#data
+<a a Z>
+#errors
+#output
+["StartTag", "a", {"a": "", "z": ""}]
+#data
+<a a [>
+#errors
+#output
+["StartTag", "a", {"a": "", "[": ""}]
+#data
+<a a `>
+#errors
+#output
+["StartTag", "a", {"a": "", "`": ""}]
+#data
+<a a a>
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a b>
+#errors
+#output
+["StartTag", "a", {"a": "", "b": ""}]
+#data
+<a a y>
+#errors
+#output
+["StartTag", "a", {"a": "", "y": ""}]
+#data
+<a a z>
+#errors
+#output
+["StartTag", "a", {"a": "", "z": ""}]
+#data
+<a a {>
+#errors
+#output
+["StartTag", "a", {"a": "", "{": ""}]
+#data
+<a a 􀀀>
+#errors
+#output
+["StartTag", "a", {"a": "", "􀀀": ""}]
+#data
+<a a!>
+#errors
+#output
+["StartTag", "a", {"a!": ""}]
+#data
+<a a">
+#errors
+#output
+["StartTag", "a", {"a\"": ""}]
+#data
+<a a#>
+#errors
+#output
+["StartTag", "a", {"a#": ""}]
+#data
+<a a&>
+#errors
+#output
+["StartTag", "a", {"a&": ""}]
+#data
+<a a'>
+#errors
+#output
+["StartTag", "a", {"a'": ""}]
+#data
+<a a(>
+#errors
+#output
+["StartTag", "a", {"a(": ""}]
+#data
+<a a->
+#errors
+#output
+["StartTag", "a", {"a-": ""}]
+#data
+<a a.>
+#errors
+#output
+["StartTag", "a", {"a.": ""}]
+#data
+<a a/>
+#errors
+#output
+["StartTag", "a", {"a": ""}, true]
+#data
+<a a0>
+#errors
+#output
+["StartTag", "a", {"a0": ""}]
+#data
+<a a1>
+#errors
+#output
+["StartTag", "a", {"a1": ""}]
+#data
+<a a9>
+#errors
+#output
+["StartTag", "a", {"a9": ""}]
+#data
+<a a<>
+#errors
+#output
+["StartTag", "a", {"a<": ""}]
+#data
+<a a=>
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a= >
+#errors
+#output
+["StartTag", "a", {"a": "�"}]
+#data
+<a a=>
+#errors
+#output
+["StartTag", "a", {"a": "\b"}]
+#data
+<a a=	>
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a=
+>
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a=>
+#errors
+#output
+["StartTag", "a", {"a": "\u000b"}]
+#data
+<a a=>
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a=>
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a=>
+#errors
+#output
+["StartTag", "a", {"a": "\u001f"}]
+#data
+<a a= >
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a=!>
+#errors
+#output
+["StartTag", "a", {"a": "!"}]
+#data
+<a a="">
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a=" ">
+#errors
+#output
+["StartTag", "a", {"a": "�"}]
+#data
+<a a="	">
+#errors
+#output
+["StartTag", "a", {"a": "\t"}]
+#data
+<a a="
+">
+#errors
+#output
+["StartTag", "a", {"a": "\n"}]
+#data
+<a a="">
+#errors
+#output
+["StartTag", "a", {"a": "\u000b"}]
+#data
+<a a="">
+#errors
+#output
+["StartTag", "a", {"a": "\f"}]
+#data
+<a a=" ">
+#errors
+#output
+["StartTag", "a", {"a": " "}]
+#data
+<a a="!">
+#errors
+#output
+["StartTag", "a", {"a": "!"}]
+#data
+<a a="">
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a="#">
+#errors
+#output
+["StartTag", "a", {"a": "#"}]
+#data
+<a a="%">
+#errors
+#output
+["StartTag", "a", {"a": "%"}]
+#data
+<a a="&">
+#errors
+#output
+["StartTag", "a", {"a": "&"}]
+#data
+<a a="'">
+#errors
+#output
+["StartTag", "a", {"a": "'"}]
+#data
+<a a="-">
+#errors
+#output
+["StartTag", "a", {"a": "-"}]
+#data
+<a a="/">
+#errors
+#output
+["StartTag", "a", {"a": "/"}]
+#data
+<a a="0">
+#errors
+#output
+["StartTag", "a", {"a": "0"}]
+#data
+<a a="1">
+#errors
+#output
+["StartTag", "a", {"a": "1"}]
+#data
+<a a="9">
+#errors
+#output
+["StartTag", "a", {"a": "9"}]
+#data
+<a a="<">
+#errors
+#output
+["StartTag", "a", {"a": "<"}]
+#data
+<a a="=">
+#errors
+#output
+["StartTag", "a", {"a": "="}]
+#data
+<a a=">">
+#errors
+#output
+["StartTag", "a", {"a": ">"}]
+#data
+<a a="?">
+#errors
+#output
+["StartTag", "a", {"a": "?"}]
+#data
+<a a="@">
+#errors
+#output
+["StartTag", "a", {"a": "@"}]
+#data
+<a a="A">
+#errors
+#output
+["StartTag", "a", {"a": "A"}]
+#data
+<a a="B">
+#errors
+#output
+["StartTag", "a", {"a": "B"}]
+#data
+<a a="Y">
+#errors
+#output
+["StartTag", "a", {"a": "Y"}]
+#data
+<a a="Z">
+#errors
+#output
+["StartTag", "a", {"a": "Z"}]
+#data
+<a a="`">
+#errors
+#output
+["StartTag", "a", {"a": "`"}]
+#data
+<a a="a">
+#errors
+#output
+["StartTag", "a", {"a": "a"}]
+#data
+<a a="b">
+#errors
+#output
+["StartTag", "a", {"a": "b"}]
+#data
+<a a="y">
+#errors
+#output
+["StartTag", "a", {"a": "y"}]
+#data
+<a a="z">
+#errors
+#output
+["StartTag", "a", {"a": "z"}]
+#data
+<a a="{">
+#errors
+#output
+["StartTag", "a", {"a": "{"}]
+#data
+<a a="􀀀">
+#errors
+#output
+["StartTag", "a", {"a": "􀀀"}]
+#data
+<a a=#>
+#errors
+#output
+["StartTag", "a", {"a": "#"}]
+#data
+<a a=%>
+#errors
+#output
+["StartTag", "a", {"a": "%"}]
+#data
+<a a=&>
+#errors
+#output
+["StartTag", "a", {"a": "&"}]
+#data
+<a a=''>
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a=' '>
+#errors
+#output
+["StartTag", "a", {"a": "�"}]
+#data
+<a a='	'>
+#errors
+#output
+["StartTag", "a", {"a": "\t"}]
+#data
+<a a='
+'>
+#errors
+#output
+["StartTag", "a", {"a": "\n"}]
+#data
+<a a=''>
+#errors
+#output
+["StartTag", "a", {"a": "\u000b"}]
+#data
+<a a=''>
+#errors
+#output
+["StartTag", "a", {"a": "\f"}]
+#data
+<a a=' '>
+#errors
+#output
+["StartTag", "a", {"a": " "}]
+#data
+<a a='!'>
+#errors
+#output
+["StartTag", "a", {"a": "!"}]
+#data
+<a a='"'>
+#errors
+#output
+["StartTag", "a", {"a": "\""}]
+#data
+<a a='%'>
+#errors
+#output
+["StartTag", "a", {"a": "%"}]
+#data
+<a a='&'>
+#errors
+#output
+["StartTag", "a", {"a": "&"}]
+#data
+<a a=''>
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a='' >
+#errors
+#output
+["StartTag", "a", {"a": "", "�": ""}]
+#data
+<a a=''>
+#errors
+#output
+["StartTag", "a", {"a": "", "\b": ""}]
+#data
+<a a=''	>
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a=''
+>
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a=''>
+#errors
+#output
+["StartTag", "a", {"a": "", "\u000b": ""}]
+#data
+<a a=''>
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a=''>
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a=''>
+#errors
+#output
+["StartTag", "a", {"a": "", "\u001f": ""}]
+#data
+<a a='' >
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a=''!>
+#errors
+#output
+["StartTag", "a", {"a": "", "!": ""}]
+#data
+<a a=''">
+#errors
+#output
+["StartTag", "a", {"a": "", "\"": ""}]
+#data
+<a a=''&>
+#errors
+#output
+["StartTag", "a", {"a": "", "&": ""}]
+#data
+<a a='''>
+#errors
+#output
+["StartTag", "a", {"a": "", "'": ""}]
+#data
+<a a=''->
+#errors
+#output
+["StartTag", "a", {"a": "", "-": ""}]
+#data
+<a a=''.>
+#errors
+#output
+["StartTag", "a", {"a": "", ".": ""}]
+#data
+<a a=''/>
+#errors
+#output
+["StartTag", "a", {"a": ""}, true]
+#data
+<a a=''0>
+#errors
+#output
+["StartTag", "a", {"a": "", "0": ""}]
+#data
+<a a=''1>
+#errors
+#output
+["StartTag", "a", {"a": "", "1": ""}]
+#data
+<a a=''9>
+#errors
+#output
+["StartTag", "a", {"a": "", "9": ""}]
+#data
+<a a=''<>
+#errors
+#output
+["StartTag", "a", {"a": "", "<": ""}]
+#data
+<a a=''=>
+#errors
+#output
+["StartTag", "a", {"a": "", "=": ""}]
+#data
+<a a=''>
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a=''?>
+#errors
+#output
+["StartTag", "a", {"a": "", "?": ""}]
+#data
+<a a=''@>
+#errors
+#output
+["StartTag", "a", {"a": "", "@": ""}]
+#data
+<a a=''A>
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a=''B>
+#errors
+#output
+["StartTag", "a", {"a": "", "b": ""}]
+#data
+<a a=''Y>
+#errors
+#output
+["StartTag", "a", {"a": "", "y": ""}]
+#data
+<a a=''Z>
+#errors
+#output
+["StartTag", "a", {"a": "", "z": ""}]
+#data
+<a a=''`>
+#errors
+#output
+["StartTag", "a", {"a": "", "`": ""}]
+#data
+<a a=''a>
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a=''b>
+#errors
+#output
+["StartTag", "a", {"a": "", "b": ""}]
+#data
+<a a=''y>
+#errors
+#output
+["StartTag", "a", {"a": "", "y": ""}]
+#data
+<a a=''z>
+#errors
+#output
+["StartTag", "a", {"a": "", "z": ""}]
+#data
+<a a=''{>
+#errors
+#output
+["StartTag", "a", {"a": "", "{": ""}]
+#data
+<a a=''􀀀>
+#errors
+#output
+["StartTag", "a", {"a": "", "􀀀": ""}]
+#data
+<a a='('>
+#errors
+#output
+["StartTag", "a", {"a": "("}]
+#data
+<a a='-'>
+#errors
+#output
+["StartTag", "a", {"a": "-"}]
+#data
+<a a='/'>
+#errors
+#output
+["StartTag", "a", {"a": "/"}]
+#data
+<a a='0'>
+#errors
+#output
+["StartTag", "a", {"a": "0"}]
+#data
+<a a='1'>
+#errors
+#output
+["StartTag", "a", {"a": "1"}]
+#data
+<a a='9'>
+#errors
+#output
+["StartTag", "a", {"a": "9"}]
+#data
+<a a='<'>
+#errors
+#output
+["StartTag", "a", {"a": "<"}]
+#data
+<a a='='>
+#errors
+#output
+["StartTag", "a", {"a": "="}]
+#data
+<a a='>'>
+#errors
+#output
+["StartTag", "a", {"a": ">"}]
+#data
+<a a='?'>
+#errors
+#output
+["StartTag", "a", {"a": "?"}]
+#data
+<a a='@'>
+#errors
+#output
+["StartTag", "a", {"a": "@"}]
+#data
+<a a='A'>
+#errors
+#output
+["StartTag", "a", {"a": "A"}]
+#data
+<a a='B'>
+#errors
+#output
+["StartTag", "a", {"a": "B"}]
+#data
+<a a='Y'>
+#errors
+#output
+["StartTag", "a", {"a": "Y"}]
+#data
+<a a='Z'>
+#errors
+#output
+["StartTag", "a", {"a": "Z"}]
+#data
+<a a='`'>
+#errors
+#output
+["StartTag", "a", {"a": "`"}]
+#data
+<a a='a'>
+#errors
+#output
+["StartTag", "a", {"a": "a"}]
+#data
+<a a='b'>
+#errors
+#output
+["StartTag", "a", {"a": "b"}]
+#data
+<a a='y'>
+#errors
+#output
+["StartTag", "a", {"a": "y"}]
+#data
+<a a='z'>
+#errors
+#output
+["StartTag", "a", {"a": "z"}]
+#data
+<a a='{'>
+#errors
+#output
+["StartTag", "a", {"a": "{"}]
+#data
+<a a='􀀀'>
+#errors
+#output
+["StartTag", "a", {"a": "􀀀"}]
+#data
+<a a=(>
+#errors
+#output
+["StartTag", "a", {"a": "("}]
+#data
+<a a=->
+#errors
+#output
+["StartTag", "a", {"a": "-"}]
+#data
+<a a=/>
+#errors
+#output
+["StartTag", "a", {"a": "/"}]
+#data
+<a a=0>
+#errors
+#output
+["StartTag", "a", {"a": "0"}]
+#data
+<a a=1>
+#errors
+#output
+["StartTag", "a", {"a": "1"}]
+#data
+<a a=9>
+#errors
+#output
+["StartTag", "a", {"a": "9"}]
+#data
+<a a=<>
+#errors
+#output
+["StartTag", "a", {"a": "<"}]
+#data
+<a a==>
+#errors
+#output
+["StartTag", "a", {"a": "="}]
+#data
+<a a=>
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a=?>
+#errors
+#output
+["StartTag", "a", {"a": "?"}]
+#data
+<a a=@>
+#errors
+#output
+["StartTag", "a", {"a": "@"}]
+#data
+<a a=A>
+#errors
+#output
+["StartTag", "a", {"a": "A"}]
+#data
+<a a=B>
+#errors
+#output
+["StartTag", "a", {"a": "B"}]
+#data
+<a a=Y>
+#errors
+#output
+["StartTag", "a", {"a": "Y"}]
+#data
+<a a=Z>
+#errors
+#output
+["StartTag", "a", {"a": "Z"}]
+#data
+<a a=`>
+#errors
+#output
+["StartTag", "a", {"a": "`"}]
+#data
+<a a=a>
+#errors
+#output
+["StartTag", "a", {"a": "a"}]
+#data
+<a a=a >
+#errors
+#output
+["StartTag", "a", {"a": "a�"}]
+#data
+<a a=a>
+#errors
+#output
+["StartTag", "a", {"a": "a\b"}]
+#data
+<a a=a	>
+#errors
+#output
+["StartTag", "a", {"a": "a"}]
+#data
+<a a=a
+>
+#errors
+#output
+["StartTag", "a", {"a": "a"}]
+#data
+<a a=a>
+#errors
+#output
+["StartTag", "a", {"a": "a\u000b"}]
+#data
+<a a=a>
+#errors
+#output
+["StartTag", "a", {"a": "a"}]
+#data
+<a a=a>
+#errors
+#output
+["StartTag", "a", {"a": "a"}]
+#data
+<a a=a>
+#errors
+#output
+["StartTag", "a", {"a": "a\u001f"}]
+#data
+<a a=a >
+#errors
+#output
+["StartTag", "a", {"a": "a"}]
+#data
+<a a=a!>
+#errors
+#output
+["StartTag", "a", {"a": "a!"}]
+#data
+<a a=a">
+#errors
+#output
+["StartTag", "a", {"a": "a\""}]
+#data
+<a a=a#>
+#errors
+#output
+["StartTag", "a", {"a": "a#"}]
+#data
+<a a=a%>
+#errors
+#output
+["StartTag", "a", {"a": "a%"}]
+#data
+<a a=a&>
+#errors
+#output
+["StartTag", "a", {"a": "a&"}]
+#data
+<a a=a'>
+#errors
+#output
+["StartTag", "a", {"a": "a'"}]
+#data
+<a a=a(>
+#errors
+#output
+["StartTag", "a", {"a": "a("}]
+#data
+<a a=a->
+#errors
+#output
+["StartTag", "a", {"a": "a-"}]
+#data
+<a a=a/>
+#errors
+#output
+["StartTag", "a", {"a": "a/"}]
+#data
+<a a=a0>
+#errors
+#output
+["StartTag", "a", {"a": "a0"}]
+#data
+<a a=a1>
+#errors
+#output
+["StartTag", "a", {"a": "a1"}]
+#data
+<a a=a9>
+#errors
+#output
+["StartTag", "a", {"a": "a9"}]
+#data
+<a a=a<>
+#errors
+#output
+["StartTag", "a", {"a": "a<"}]
+#data
+<a a=a=>
+#errors
+#output
+["StartTag", "a", {"a": "a="}]
+#data
+<a a=a>
+#errors
+#output
+["StartTag", "a", {"a": "a"}]
+#data
+<a a=a?>
+#errors
+#output
+["StartTag", "a", {"a": "a?"}]
+#data
+<a a=a@>
+#errors
+#output
+["StartTag", "a", {"a": "a@"}]
+#data
+<a a=aA>
+#errors
+#output
+["StartTag", "a", {"a": "aA"}]
+#data
+<a a=aB>
+#errors
+#output
+["StartTag", "a", {"a": "aB"}]
+#data
+<a a=aY>
+#errors
+#output
+["StartTag", "a", {"a": "aY"}]
+#data
+<a a=aZ>
+#errors
+#output
+["StartTag", "a", {"a": "aZ"}]
+#data
+<a a=a`>
+#errors
+#output
+["StartTag", "a", {"a": "a`"}]
+#data
+<a a=aa>
+#errors
+#output
+["StartTag", "a", {"a": "aa"}]
+#data
+<a a=ab>
+#errors
+#output
+["StartTag", "a", {"a": "ab"}]
+#data
+<a a=ay>
+#errors
+#output
+["StartTag", "a", {"a": "ay"}]
+#data
+<a a=az>
+#errors
+#output
+["StartTag", "a", {"a": "az"}]
+#data
+<a a=a{>
+#errors
+#output
+["StartTag", "a", {"a": "a{"}]
+#data
+<a a=a􀀀>
+#errors
+#output
+["StartTag", "a", {"a": "a􀀀"}]
+#data
+<a a=b>
+#errors
+#output
+["StartTag", "a", {"a": "b"}]
+#data
+<a a=y>
+#errors
+#output
+["StartTag", "a", {"a": "y"}]
+#data
+<a a=z>
+#errors
+#output
+["StartTag", "a", {"a": "z"}]
+#data
+<a a={>
+#errors
+#output
+["StartTag", "a", {"a": "{"}]
+#data
+<a a=􀀀>
+#errors
+#output
+["StartTag", "a", {"a": "􀀀"}]
+#data
+<a a>
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a a?>
+#errors
+#output
+["StartTag", "a", {"a?": ""}]
+#data
+<a a@>
+#errors
+#output
+["StartTag", "a", {"a@": ""}]
+#data
+<a aA>
+#errors
+#output
+["StartTag", "a", {"aa": ""}]
+#data
+<a aB>
+#errors
+#output
+["StartTag", "a", {"ab": ""}]
+#data
+<a aY>
+#errors
+#output
+["StartTag", "a", {"ay": ""}]
+#data
+<a aZ>
+#errors
+#output
+["StartTag", "a", {"az": ""}]
+#data
+<a a[>
+#errors
+#output
+["StartTag", "a", {"a[": ""}]
+#data
+<a a`>
+#errors
+#output
+["StartTag", "a", {"a`": ""}]
+#data
+<a aa>
+#errors
+#output
+["StartTag", "a", {"aa": ""}]
+#data
+<a ab>
+#errors
+#output
+["StartTag", "a", {"ab": ""}]
+#data
+<a ay>
+#errors
+#output
+["StartTag", "a", {"ay": ""}]
+#data
+<a az>
+#errors
+#output
+["StartTag", "a", {"az": ""}]
+#data
+<a a{>
+#errors
+#output
+["StartTag", "a", {"a{": ""}]
+#data
+<a a􀀀>
+#errors
+#output
+["StartTag", "a", {"a􀀀": ""}]
+#data
+<a b>
+#errors
+#output
+["StartTag", "a", {"b": ""}]
+#data
+<a y>
+#errors
+#output
+["StartTag", "a", {"y": ""}]
+#data
+<a z>
+#errors
+#output
+["StartTag", "a", {"z": ""}]
+#data
+<a {>
+#errors
+#output
+["StartTag", "a", {"{": ""}]
+#data
+<a 􀀀>
+#errors
+#output
+["StartTag", "a", {"􀀀": ""}]
+#data
+<a!>
+#errors
+#output
+["StartTag", "a!", {}]
+#data
+<a">
+#errors
+#output
+["StartTag", "a\"", {}]
+#data
+<a&>
+#errors
+#output
+["StartTag", "a&", {}]
+#data
+<a'>
+#errors
+#output
+["StartTag", "a'", {}]
+#data
+<a->
+#errors
+#output
+["StartTag", "a-", {}]
+#data
+<a.>
+#errors
+#output
+["StartTag", "a.", {}]
+#data
+<a/>
+#errors
+#output
+["StartTag", "a", {}, true]
+#data
+<a/ >
+#errors
+#output
+["StartTag", "a", {"�": ""}]
+#data
+<a/	>
+#errors
+#output
+["StartTag", "a", {}]
+#data
+<a/
+>
+#errors
+#output
+["StartTag", "a", {}]
+#data
+<a/>
+#errors
+#output
+["StartTag", "a", {"\u000b": ""}]
+#data
+<a/>
+#errors
+#output
+["StartTag", "a", {}]
+#data
+<a/ >
+#errors
+#output
+["StartTag", "a", {}]
+#data
+<a/!>
+#errors
+#output
+["StartTag", "a", {"!": ""}]
+#data
+<a/">
+#errors
+#output
+["StartTag", "a", {"\"": ""}]
+#data
+<a/&>
+#errors
+#output
+["StartTag", "a", {"&": ""}]
+#data
+<a/'>
+#errors
+#output
+["StartTag", "a", {"'": ""}]
+#data
+<a/->
+#errors
+#output
+["StartTag", "a", {"-": ""}]
+#data
+<a//>
+#errors
+#output
+["StartTag", "a", {}, true]
+#data
+<a/0>
+#errors
+#output
+["StartTag", "a", {"0": ""}]
+#data
+<a/1>
+#errors
+#output
+["StartTag", "a", {"1": ""}]
+#data
+<a/9>
+#errors
+#output
+["StartTag", "a", {"9": ""}]
+#data
+<a/<>
+#errors
+#output
+["StartTag", "a", {"<": ""}]
+#data
+<a/=>
+#errors
+#output
+["StartTag", "a", {"=": ""}]
+#data
+<a/>
+#errors
+#output
+["StartTag", "a", {}, true]
+#data
+<a/?>
+#errors
+#output
+["StartTag", "a", {"?": ""}]
+#data
+<a/@>
+#errors
+#output
+["StartTag", "a", {"@": ""}]
+#data
+<a/A>
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a/B>
+#errors
+#output
+["StartTag", "a", {"b": ""}]
+#data
+<a/Y>
+#errors
+#output
+["StartTag", "a", {"y": ""}]
+#data
+<a/Z>
+#errors
+#output
+["StartTag", "a", {"z": ""}]
+#data
+<a/`>
+#errors
+#output
+["StartTag", "a", {"`": ""}]
+#data
+<a/a>
+#errors
+#output
+["StartTag", "a", {"a": ""}]
+#data
+<a/b>
+#errors
+#output
+["StartTag", "a", {"b": ""}]
+#data
+<a/y>
+#errors
+#output
+["StartTag", "a", {"y": ""}]
+#data
+<a/z>
+#errors
+#output
+["StartTag", "a", {"z": ""}]
+#data
+<a/{>
+#errors
+#output
+["StartTag", "a", {"{": ""}]
+#data
+<a/􀀀>
+#errors
+#output
+["StartTag", "a", {"􀀀": ""}]
+#data
+<a0>
+#errors
+#output
+["StartTag", "a0", {}]
+#data
+<a1>
+#errors
+#output
+["StartTag", "a1", {}]
+#data
+<a9>
+#errors
+#output
+["StartTag", "a9", {}]
+#data
+<a<>
+#errors
+#output
+["StartTag", "a<", {}]
+#data
+<a=>
+#errors
+#output
+["StartTag", "a=", {}]
+#data
+<a>
+#errors
+#output
+["StartTag", "a", {}]
+#data
+<a?>
+#errors
+#output
+["StartTag", "a?", {}]
+#data
+<a@>
+#errors
+#output
+["StartTag", "a@", {}]
+#data
+<aA>
+#errors
+#output
+["StartTag", "aa", {}]
+#data
+<aB>
+#errors
+#output
+["StartTag", "ab", {}]
+#data
+<aY>
+#errors
+#output
+["StartTag", "ay", {}]
+#data
+<aZ>
+#errors
+#output
+["StartTag", "az", {}]
+#data
+<a[>
+#errors
+#output
+["StartTag", "a[", {}]
+#data
+<a`>
+#errors
+#output
+["StartTag", "a`", {}]
+#data
+<aa>
+#errors
+#output
+["StartTag", "aa", {}]
+#data
+<ab>
+#errors
+#output
+["StartTag", "ab", {}]
+#data
+<ay>
+#errors
+#output
+["StartTag", "ay", {}]
+#data
+<az>
+#errors
+#output
+["StartTag", "az", {}]
+#data
+<a{>
+#errors
+#output
+["StartTag", "a{", {}]
+#data
+<a􀀀>
+#errors
+#output
+["StartTag", "a􀀀", {}]
+#data
+<b>
+#errors
+#output
+["StartTag", "b", {}]
+#data
+<y>
+#errors
+#output
+["StartTag", "y", {}]
+#data
+<z>
+#errors
+#output
+["StartTag", "z", {}]
+#data
+<{
+#errors
+#output
+["Character", "<{"]
+#data
+<􀀀
+#errors
+#output
+["Character", "<􀀀"]
+#data
+=
+#errors
+#output
+["Character", "="]
+#data
+=
+#errors
+#output
+["Character", "="]
+#initialState
+PLAINTEXT state
+#data
+=
+#errors
+#output
+["Character", "="]
+#initialState
+RCDATA state
+#data
+=
+#errors
+#output
+["Character", "="]
+#initialState
+RAWTEXT state
+#data
+=
+#errors
+#output
+["Character", "="]
+#initialState
+Script data state
+#data
+=
+#errors
+#output
+["Character", "="]
+#initialState
+CDATA section state
+#data
+>
+#errors
+#output
+["Character", ">"]
+#data
+>
+#errors
+#output
+["Character", ">"]
+#initialState
+PLAINTEXT state
+#data
+>
+#errors
+#output
+["Character", ">"]
+#initialState
+RCDATA state
+#data
+>
+#errors
+#output
+["Character", ">"]
+#initialState
+RAWTEXT state
+#data
+>
+#errors
+#output
+["Character", ">"]
+#initialState
+Script data state
+#data
+>
+#errors
+#output
+["Character", ">"]
+#initialState
+CDATA section state
+#data
+?
+#errors
+#output
+["Character", "?"]
+#data
+?
+#errors
+#output
+["Character", "?"]
+#initialState
+PLAINTEXT state
+#data
+?
+#errors
+#output
+["Character", "?"]
+#initialState
+RCDATA state
+#data
+?
+#errors
+#output
+["Character", "?"]
+#initialState
+RAWTEXT state
+#data
+?
+#errors
+#output
+["Character", "?"]
+#initialState
+Script data state
+#data
+?
+#errors
+#output
+["Character", "?"]
+#initialState
+CDATA section state
+#data
+@
+#errors
+#output
+["Character", "@"]
+#data
+@
+#errors
+#output
+["Character", "@"]
+#initialState
+PLAINTEXT state
+#data
+@
+#errors
+#output
+["Character", "@"]
+#initialState
+RCDATA state
+#data
+@
+#errors
+#output
+["Character", "@"]
+#initialState
+RAWTEXT state
+#data
+@
+#errors
+#output
+["Character", "@"]
+#initialState
+Script data state
+#data
+@
+#errors
+#output
+["Character", "@"]
+#initialState
+CDATA section state
+#data
+A
+#errors
+#output
+["Character", "A"]
+#data
+A
+#errors
+#output
+["Character", "A"]
+#initialState
+PLAINTEXT state
+#data
+A
+#errors
+#output
+["Character", "A"]
+#initialState
+RCDATA state
+#data
+A
+#errors
+#output
+["Character", "A"]
+#initialState
+RAWTEXT state
+#data
+A
+#errors
+#output
+["Character", "A"]
+#initialState
+Script data state
+#data
+A
+#errors
+#output
+["Character", "A"]
+#initialState
+CDATA section state
+#data
+B
+#errors
+#output
+["Character", "B"]
+#data
+B
+#errors
+#output
+["Character", "B"]
+#initialState
+PLAINTEXT state
+#data
+B
+#errors
+#output
+["Character", "B"]
+#initialState
+RCDATA state
+#data
+B
+#errors
+#output
+["Character", "B"]
+#initialState
+RAWTEXT state
+#data
+B
+#errors
+#output
+["Character", "B"]
+#initialState
+Script data state
+#data
+B
+#errors
+#output
+["Character", "B"]
+#initialState
+CDATA section state
+#data
+Y
+#errors
+#output
+["Character", "Y"]
+#data
+Y
+#errors
+#output
+["Character", "Y"]
+#initialState
+PLAINTEXT state
+#data
+Y
+#errors
+#output
+["Character", "Y"]
+#initialState
+RCDATA state
+#data
+Y
+#errors
+#output
+["Character", "Y"]
+#initialState
+RAWTEXT state
+#data
+Y
+#errors
+#output
+["Character", "Y"]
+#initialState
+Script data state
+#data
+Y
+#errors
+#output
+["Character", "Y"]
+#initialState
+CDATA section state
+#data
+Z
+#errors
+#output
+["Character", "Z"]
+#data
+Z
+#errors
+#output
+["Character", "Z"]
+#initialState
+PLAINTEXT state
+#data
+Z
+#errors
+#output
+["Character", "Z"]
+#initialState
+RCDATA state
+#data
+Z
+#errors
+#output
+["Character", "Z"]
+#initialState
+RAWTEXT state
+#data
+Z
+#errors
+#output
+["Character", "Z"]
+#initialState
+Script data state
+#data
+Z
+#errors
+#output
+["Character", "Z"]
+#initialState
+CDATA section state
+#data
+`
+#errors
+#output
+["Character", "`"]
+#data
+`
+#errors
+#output
+["Character", "`"]
+#initialState
+PLAINTEXT state
+#data
+`
+#errors
+#output
+["Character", "`"]
+#initialState
+RCDATA state
+#data
+`
+#errors
+#output
+["Character", "`"]
+#initialState
+RAWTEXT state
+#data
+`
+#errors
+#output
+["Character", "`"]
+#initialState
+Script data state
+#data
+`
+#errors
+#output
+["Character", "`"]
+#initialState
+CDATA section state
+#data
+a
+#errors
+#output
+["Character", "a"]
+#data
+a
+#errors
+#output
+["Character", "a"]
+#initialState
+PLAINTEXT state
+#data
+a
+#errors
+#output
+["Character", "a"]
+#initialState
+RCDATA state
+#data
+a
+#errors
+#output
+["Character", "a"]
+#initialState
+RAWTEXT state
+#data
+a
+#errors
+#output
+["Character", "a"]
+#initialState
+Script data state
+#data
+a
+#errors
+#output
+["Character", "a"]
+#initialState
+CDATA section state
+#data
+b
+#errors
+#output
+["Character", "b"]
+#data
+b
+#errors
+#output
+["Character", "b"]
+#initialState
+PLAINTEXT state
+#data
+b
+#errors
+#output
+["Character", "b"]
+#initialState
+RCDATA state
+#data
+b
+#errors
+#output
+["Character", "b"]
+#initialState
+RAWTEXT state
+#data
+b
+#errors
+#output
+["Character", "b"]
+#initialState
+Script data state
+#data
+b
+#errors
+#output
+["Character", "b"]
+#initialState
+CDATA section state
+#data
+y
+#errors
+#output
+["Character", "y"]
+#data
+y
+#errors
+#output
+["Character", "y"]
+#initialState
+PLAINTEXT state
+#data
+y
+#errors
+#output
+["Character", "y"]
+#initialState
+RCDATA state
+#data
+y
+#errors
+#output
+["Character", "y"]
+#initialState
+RAWTEXT state
+#data
+y
+#errors
+#output
+["Character", "y"]
+#initialState
+Script data state
+#data
+y
+#errors
+#output
+["Character", "y"]
+#initialState
+CDATA section state
+#data
+z
+#errors
+#output
+["Character", "z"]
+#data
+z
+#errors
+#output
+["Character", "z"]
+#initialState
+PLAINTEXT state
+#data
+z
+#errors
+#output
+["Character", "z"]
+#initialState
+RCDATA state
+#data
+z
+#errors
+#output
+["Character", "z"]
+#initialState
+RAWTEXT state
+#data
+z
+#errors
+#output
+["Character", "z"]
+#initialState
+Script data state
+#data
+z
+#errors
+#output
+["Character", "z"]
+#initialState
+CDATA section state
+#data
+{
+#errors
+#output
+["Character", "{"]
+#data
+{
+#errors
+#output
+["Character", "{"]
+#initialState
+PLAINTEXT state
+#data
+{
+#errors
+#output
+["Character", "{"]
+#initialState
+RCDATA state
+#data
+{
+#errors
+#output
+["Character", "{"]
+#initialState
+RAWTEXT state
+#data
+{
+#errors
+#output
+["Character", "{"]
+#initialState
+Script data state
+#data
+{
+#errors
+#output
+["Character", "{"]
+#initialState
+CDATA section state
+#data
+􀀀
+#errors
+#output
+["Character", "􀀀"]
+#data
+􀀀
+#errors
+#output
+["Character", "􀀀"]
+#initialState
+PLAINTEXT state
+#data
+􀀀
+#errors
+#output
+["Character", "􀀀"]
+#initialState
+RCDATA state
+#data
+􀀀
+#errors
+#output
+["Character", "􀀀"]
+#initialState
+RAWTEXT state
+#data
+􀀀
+#errors
+#output
+["Character", "􀀀"]
+#initialState
+Script data state
+#data
+􀀀
+#errors
+#output
+["Character", "􀀀"]
+#initialState
+CDATA section state

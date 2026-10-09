@@ -1,0 +1,1680 @@
+#data
+&#11111111111
+#errors
+#output
+["Character", "�"]
+#data
+&#1111111111
+#errors
+#output
+["Character", "�"]
+#data
+&#111111111111
+#errors
+#output
+["Character", "�"]
+#data
+&#11111111111x
+#errors
+#output
+["Character", "�x"]
+#data
+&#1111111111x
+#errors
+#output
+["Character", "�x"]
+#data
+&#111111111111x
+#errors
+#output
+["Character", "�x"]
+#data
+&#11111111111;
+#errors
+#output
+["Character", "�"]
+#data
+&#1111111111;
+#errors
+#output
+["Character", "�"]
+#data
+&#111111111111;
+#errors
+#output
+["Character", "�"]
+#data
+&#x0000;
+#errors
+#output
+["Character", "�"]
+#data
+&#x0001;
+#errors
+#output
+["Character", "\u0001"]
+#data
+&#x0002;
+#errors
+#output
+["Character", "\u0002"]
+#data
+&#x0003;
+#errors
+#output
+["Character", "\u0003"]
+#data
+&#x0004;
+#errors
+#output
+["Character", "\u0004"]
+#data
+&#x0005;
+#errors
+#output
+["Character", "\u0005"]
+#data
+&#x0006;
+#errors
+#output
+["Character", "\u0006"]
+#data
+&#x0007;
+#errors
+#output
+["Character", "\u0007"]
+#data
+&#x0008;
+#errors
+#output
+["Character", "\b"]
+#data
+&#x000b;
+#errors
+#output
+["Character", "\u000b"]
+#data
+&#x000e;
+#errors
+#output
+["Character", "\u000e"]
+#data
+&#x000f;
+#errors
+#output
+["Character", "\u000f"]
+#data
+&#x0010;
+#errors
+#output
+["Character", "\u0010"]
+#data
+&#x0011;
+#errors
+#output
+["Character", "\u0011"]
+#data
+&#x0012;
+#errors
+#output
+["Character", "\u0012"]
+#data
+&#x0013;
+#errors
+#output
+["Character", "\u0013"]
+#data
+&#x0014;
+#errors
+#output
+["Character", "\u0014"]
+#data
+&#x0015;
+#errors
+#output
+["Character", "\u0015"]
+#data
+&#x0016;
+#errors
+#output
+["Character", "\u0016"]
+#data
+&#x0017;
+#errors
+#output
+["Character", "\u0017"]
+#data
+&#x0018;
+#errors
+#output
+["Character", "\u0018"]
+#data
+&#x0019;
+#errors
+#output
+["Character", "\u0019"]
+#data
+&#x001a;
+#errors
+#output
+["Character", "\u001a"]
+#data
+&#x001b;
+#errors
+#output
+["Character", "\u001b"]
+#data
+&#x001c;
+#errors
+#output
+["Character", "\u001c"]
+#data
+&#x001d;
+#errors
+#output
+["Character", "\u001d"]
+#data
+&#x001e;
+#errors
+#output
+["Character", "\u001e"]
+#data
+&#x001f;
+#errors
+#output
+["Character", "\u001f"]
+#data
+&#x007f;
+#errors
+#output
+["Character", ""]
+#data
+&#xd800;
+#errors
+#output
+["Character", "�"]
+#data
+&#xdfff;
+#errors
+#output
+["Character", "�"]
+#data
+&#xfdd0;
+#errors
+#output
+["Character", "﷐"]
+#data
+&#xfdd1;
+#errors
+#output
+["Character", "﷑"]
+#data
+&#xfdd2;
+#errors
+#output
+["Character", "﷒"]
+#data
+&#xfdd3;
+#errors
+#output
+["Character", "﷓"]
+#data
+&#xfdd4;
+#errors
+#output
+["Character", "﷔"]
+#data
+&#xfdd5;
+#errors
+#output
+["Character", "﷕"]
+#data
+&#xfdd6;
+#errors
+#output
+["Character", "﷖"]
+#data
+&#xfdd7;
+#errors
+#output
+["Character", "﷗"]
+#data
+&#xfdd8;
+#errors
+#output
+["Character", "﷘"]
+#data
+&#xfdd9;
+#errors
+#output
+["Character", "﷙"]
+#data
+&#xfdda;
+#errors
+#output
+["Character", "﷚"]
+#data
+&#xfddb;
+#errors
+#output
+["Character", "﷛"]
+#data
+&#xfddc;
+#errors
+#output
+["Character", "﷜"]
+#data
+&#xfddd;
+#errors
+#output
+["Character", "﷝"]
+#data
+&#xfdde;
+#errors
+#output
+["Character", "﷞"]
+#data
+&#xfddf;
+#errors
+#output
+["Character", "﷟"]
+#data
+&#xfde0;
+#errors
+#output
+["Character", "﷠"]
+#data
+&#xfde1;
+#errors
+#output
+["Character", "﷡"]
+#data
+&#xfde2;
+#errors
+#output
+["Character", "﷢"]
+#data
+&#xfde3;
+#errors
+#output
+["Character", "﷣"]
+#data
+&#xfde4;
+#errors
+#output
+["Character", "﷤"]
+#data
+&#xfde5;
+#errors
+#output
+["Character", "﷥"]
+#data
+&#xfde6;
+#errors
+#output
+["Character", "﷦"]
+#data
+&#xfde7;
+#errors
+#output
+["Character", "﷧"]
+#data
+&#xfde8;
+#errors
+#output
+["Character", "﷨"]
+#data
+&#xfde9;
+#errors
+#output
+["Character", "﷩"]
+#data
+&#xfdea;
+#errors
+#output
+["Character", "﷪"]
+#data
+&#xfdeb;
+#errors
+#output
+["Character", "﷫"]
+#data
+&#xfdec;
+#errors
+#output
+["Character", "﷬"]
+#data
+&#xfded;
+#errors
+#output
+["Character", "﷭"]
+#data
+&#xfdee;
+#errors
+#output
+["Character", "﷮"]
+#data
+&#xfdef;
+#errors
+#output
+["Character", "﷯"]
+#data
+&#xfffe;
+#errors
+#output
+["Character", "￾"]
+#data
+&#xffff;
+#errors
+#output
+["Character", "￿"]
+#data
+&#x1fffe;
+#errors
+#output
+["Character", "🿾"]
+#data
+&#x1ffff;
+#errors
+#output
+["Character", "🿿"]
+#data
+&#x2fffe;
+#errors
+#output
+["Character", "𯿾"]
+#data
+&#x2ffff;
+#errors
+#output
+["Character", "𯿿"]
+#data
+&#x3fffe;
+#errors
+#output
+["Character", "𿿾"]
+#data
+&#x3ffff;
+#errors
+#output
+["Character", "𿿿"]
+#data
+&#x4fffe;
+#errors
+#output
+["Character", "񏿾"]
+#data
+&#x4ffff;
+#errors
+#output
+["Character", "񏿿"]
+#data
+&#x5fffe;
+#errors
+#output
+["Character", "񟿾"]
+#data
+&#x5ffff;
+#errors
+#output
+["Character", "񟿿"]
+#data
+&#x6fffe;
+#errors
+#output
+["Character", "񯿾"]
+#data
+&#x6ffff;
+#errors
+#output
+["Character", "񯿿"]
+#data
+&#x7fffe;
+#errors
+#output
+["Character", "񿿾"]
+#data
+&#x7ffff;
+#errors
+#output
+["Character", "񿿿"]
+#data
+&#x8fffe;
+#errors
+#output
+["Character", "򏿾"]
+#data
+&#x8ffff;
+#errors
+#output
+["Character", "򏿿"]
+#data
+&#x9fffe;
+#errors
+#output
+["Character", "򟿾"]
+#data
+&#x9ffff;
+#errors
+#output
+["Character", "򟿿"]
+#data
+&#xafffe;
+#errors
+#output
+["Character", "򯿾"]
+#data
+&#xaffff;
+#errors
+#output
+["Character", "򯿿"]
+#data
+&#xbfffe;
+#errors
+#output
+["Character", "򿿾"]
+#data
+&#xbffff;
+#errors
+#output
+["Character", "򿿿"]
+#data
+&#xcfffe;
+#errors
+#output
+["Character", "󏿾"]
+#data
+&#xcffff;
+#errors
+#output
+["Character", "󏿿"]
+#data
+&#xdfffe;
+#errors
+#output
+["Character", "󟿾"]
+#data
+&#xdffff;
+#errors
+#output
+["Character", "󟿿"]
+#data
+&#xefffe;
+#errors
+#output
+["Character", "󯿾"]
+#data
+&#xeffff;
+#errors
+#output
+["Character", "󯿿"]
+#data
+&#xffffe;
+#errors
+#output
+["Character", "󿿾"]
+#data
+&#xfffff;
+#errors
+#output
+["Character", "󿿿"]
+#data
+&#x10fffe;
+#errors
+#output
+["Character", "􏿾"]
+#data
+&#x10ffff;
+#errors
+#output
+["Character", "􏿿"]
+#data
+&#x0009;
+#errors
+#output
+["Character", "\t"]
+#data
+&#x000a;
+#errors
+#output
+["Character", "\n"]
+#data
+&#x0020;
+#errors
+#output
+["Character", " "]
+#data
+&#x0021;
+#errors
+#output
+["Character", "!"]
+#data
+&#x0022;
+#errors
+#output
+["Character", "\""]
+#data
+&#x0023;
+#errors
+#output
+["Character", "#"]
+#data
+&#x0024;
+#errors
+#output
+["Character", "$"]
+#data
+&#x0025;
+#errors
+#output
+["Character", "%"]
+#data
+&#x0026;
+#errors
+#output
+["Character", "&"]
+#data
+&#x0027;
+#errors
+#output
+["Character", "'"]
+#data
+&#x0028;
+#errors
+#output
+["Character", "("]
+#data
+&#x0029;
+#errors
+#output
+["Character", ")"]
+#data
+&#x002a;
+#errors
+#output
+["Character", "*"]
+#data
+&#x002b;
+#errors
+#output
+["Character", "+"]
+#data
+&#x002c;
+#errors
+#output
+["Character", ","]
+#data
+&#x002d;
+#errors
+#output
+["Character", "-"]
+#data
+&#x002e;
+#errors
+#output
+["Character", "."]
+#data
+&#x002f;
+#errors
+#output
+["Character", "/"]
+#data
+&#x0030;
+#errors
+#output
+["Character", "0"]
+#data
+&#x0031;
+#errors
+#output
+["Character", "1"]
+#data
+&#x0032;
+#errors
+#output
+["Character", "2"]
+#data
+&#x0033;
+#errors
+#output
+["Character", "3"]
+#data
+&#x0034;
+#errors
+#output
+["Character", "4"]
+#data
+&#x0035;
+#errors
+#output
+["Character", "5"]
+#data
+&#x0036;
+#errors
+#output
+["Character", "6"]
+#data
+&#x0037;
+#errors
+#output
+["Character", "7"]
+#data
+&#x0038;
+#errors
+#output
+["Character", "8"]
+#data
+&#x0039;
+#errors
+#output
+["Character", "9"]
+#data
+&#x003a;
+#errors
+#output
+["Character", ":"]
+#data
+&#x003b;
+#errors
+#output
+["Character", ";"]
+#data
+&#x003c;
+#errors
+#output
+["Character", "<"]
+#data
+&#x003d;
+#errors
+#output
+["Character", "="]
+#data
+&#x003e;
+#errors
+#output
+["Character", ">"]
+#data
+&#x003f;
+#errors
+#output
+["Character", "?"]
+#data
+&#x0040;
+#errors
+#output
+["Character", "@"]
+#data
+&#x0041;
+#errors
+#output
+["Character", "A"]
+#data
+&#x0042;
+#errors
+#output
+["Character", "B"]
+#data
+&#x0043;
+#errors
+#output
+["Character", "C"]
+#data
+&#x0044;
+#errors
+#output
+["Character", "D"]
+#data
+&#x0045;
+#errors
+#output
+["Character", "E"]
+#data
+&#x0046;
+#errors
+#output
+["Character", "F"]
+#data
+&#x0047;
+#errors
+#output
+["Character", "G"]
+#data
+&#x0048;
+#errors
+#output
+["Character", "H"]
+#data
+&#x0049;
+#errors
+#output
+["Character", "I"]
+#data
+&#x004a;
+#errors
+#output
+["Character", "J"]
+#data
+&#x004b;
+#errors
+#output
+["Character", "K"]
+#data
+&#x004c;
+#errors
+#output
+["Character", "L"]
+#data
+&#x004d;
+#errors
+#output
+["Character", "M"]
+#data
+&#x004e;
+#errors
+#output
+["Character", "N"]
+#data
+&#x004f;
+#errors
+#output
+["Character", "O"]
+#data
+&#x0050;
+#errors
+#output
+["Character", "P"]
+#data
+&#x0051;
+#errors
+#output
+["Character", "Q"]
+#data
+&#x0052;
+#errors
+#output
+["Character", "R"]
+#data
+&#x0053;
+#errors
+#output
+["Character", "S"]
+#data
+&#x0054;
+#errors
+#output
+["Character", "T"]
+#data
+&#x0055;
+#errors
+#output
+["Character", "U"]
+#data
+&#x0056;
+#errors
+#output
+["Character", "V"]
+#data
+&#x0057;
+#errors
+#output
+["Character", "W"]
+#data
+&#x0058;
+#errors
+#output
+["Character", "X"]
+#data
+&#x0059;
+#errors
+#output
+["Character", "Y"]
+#data
+&#x005a;
+#errors
+#output
+["Character", "Z"]
+#data
+&#x005b;
+#errors
+#output
+["Character", "["]
+#data
+&#x005c;
+#errors
+#output
+["Character", "\\"]
+#data
+&#x005d;
+#errors
+#output
+["Character", "]"]
+#data
+&#x005e;
+#errors
+#output
+["Character", "^"]
+#data
+&#x005f;
+#errors
+#output
+["Character", "_"]
+#data
+&#x0060;
+#errors
+#output
+["Character", "`"]
+#data
+&#x0061;
+#errors
+#output
+["Character", "a"]
+#data
+&#x0062;
+#errors
+#output
+["Character", "b"]
+#data
+&#x0063;
+#errors
+#output
+["Character", "c"]
+#data
+&#x0064;
+#errors
+#output
+["Character", "d"]
+#data
+&#x0065;
+#errors
+#output
+["Character", "e"]
+#data
+&#x0066;
+#errors
+#output
+["Character", "f"]
+#data
+&#x0067;
+#errors
+#output
+["Character", "g"]
+#data
+&#x0068;
+#errors
+#output
+["Character", "h"]
+#data
+&#x0069;
+#errors
+#output
+["Character", "i"]
+#data
+&#x006a;
+#errors
+#output
+["Character", "j"]
+#data
+&#x006b;
+#errors
+#output
+["Character", "k"]
+#data
+&#x006c;
+#errors
+#output
+["Character", "l"]
+#data
+&#x006d;
+#errors
+#output
+["Character", "m"]
+#data
+&#x006e;
+#errors
+#output
+["Character", "n"]
+#data
+&#x006f;
+#errors
+#output
+["Character", "o"]
+#data
+&#x0070;
+#errors
+#output
+["Character", "p"]
+#data
+&#x0071;
+#errors
+#output
+["Character", "q"]
+#data
+&#x0072;
+#errors
+#output
+["Character", "r"]
+#data
+&#x0073;
+#errors
+#output
+["Character", "s"]
+#data
+&#x0074;
+#errors
+#output
+["Character", "t"]
+#data
+&#x0075;
+#errors
+#output
+["Character", "u"]
+#data
+&#x0076;
+#errors
+#output
+["Character", "v"]
+#data
+&#x0077;
+#errors
+#output
+["Character", "w"]
+#data
+&#x0078;
+#errors
+#output
+["Character", "x"]
+#data
+&#x0079;
+#errors
+#output
+["Character", "y"]
+#data
+&#x007a;
+#errors
+#output
+["Character", "z"]
+#data
+&#x007b;
+#errors
+#output
+["Character", "{"]
+#data
+&#x007c;
+#errors
+#output
+["Character", "|"]
+#data
+&#x007d;
+#errors
+#output
+["Character", "}"]
+#data
+&#x007e;
+#errors
+#output
+["Character", "~"]
+#data
+&#x00a0;
+#errors
+#output
+["Character", " "]
+#data
+&#x00a1;
+#errors
+#output
+["Character", "¡"]
+#data
+&#x00a2;
+#errors
+#output
+["Character", "¢"]
+#data
+&#x00a3;
+#errors
+#output
+["Character", "£"]
+#data
+&#x00a4;
+#errors
+#output
+["Character", "¤"]
+#data
+&#x00a5;
+#errors
+#output
+["Character", "¥"]
+#data
+&#x00a6;
+#errors
+#output
+["Character", "¦"]
+#data
+&#x00a7;
+#errors
+#output
+["Character", "§"]
+#data
+&#x00a8;
+#errors
+#output
+["Character", "¨"]
+#data
+&#x00a9;
+#errors
+#output
+["Character", "©"]
+#data
+&#x00aa;
+#errors
+#output
+["Character", "ª"]
+#data
+&#x00ab;
+#errors
+#output
+["Character", "«"]
+#data
+&#x00ac;
+#errors
+#output
+["Character", "¬"]
+#data
+&#x00ad;
+#errors
+#output
+["Character", "­"]
+#data
+&#x00ae;
+#errors
+#output
+["Character", "®"]
+#data
+&#x00af;
+#errors
+#output
+["Character", "¯"]
+#data
+&#x00b0;
+#errors
+#output
+["Character", "°"]
+#data
+&#x00b1;
+#errors
+#output
+["Character", "±"]
+#data
+&#x00b2;
+#errors
+#output
+["Character", "²"]
+#data
+&#x00b3;
+#errors
+#output
+["Character", "³"]
+#data
+&#x00b4;
+#errors
+#output
+["Character", "´"]
+#data
+&#x00b5;
+#errors
+#output
+["Character", "µ"]
+#data
+&#x00b6;
+#errors
+#output
+["Character", "¶"]
+#data
+&#x00b7;
+#errors
+#output
+["Character", "·"]
+#data
+&#x00b8;
+#errors
+#output
+["Character", "¸"]
+#data
+&#x00b9;
+#errors
+#output
+["Character", "¹"]
+#data
+&#x00ba;
+#errors
+#output
+["Character", "º"]
+#data
+&#x00bb;
+#errors
+#output
+["Character", "»"]
+#data
+&#x00bc;
+#errors
+#output
+["Character", "¼"]
+#data
+&#x00bd;
+#errors
+#output
+["Character", "½"]
+#data
+&#x00be;
+#errors
+#output
+["Character", "¾"]
+#data
+&#x00bf;
+#errors
+#output
+["Character", "¿"]
+#data
+&#x00c0;
+#errors
+#output
+["Character", "À"]
+#data
+&#x00c1;
+#errors
+#output
+["Character", "Á"]
+#data
+&#x00c2;
+#errors
+#output
+["Character", "Â"]
+#data
+&#x00c3;
+#errors
+#output
+["Character", "Ã"]
+#data
+&#x00c4;
+#errors
+#output
+["Character", "Ä"]
+#data
+&#x00c5;
+#errors
+#output
+["Character", "Å"]
+#data
+&#x00c6;
+#errors
+#output
+["Character", "Æ"]
+#data
+&#x00c7;
+#errors
+#output
+["Character", "Ç"]
+#data
+&#x00c8;
+#errors
+#output
+["Character", "È"]
+#data
+&#x00c9;
+#errors
+#output
+["Character", "É"]
+#data
+&#x00ca;
+#errors
+#output
+["Character", "Ê"]
+#data
+&#x00cb;
+#errors
+#output
+["Character", "Ë"]
+#data
+&#x00cc;
+#errors
+#output
+["Character", "Ì"]
+#data
+&#x00cd;
+#errors
+#output
+["Character", "Í"]
+#data
+&#x00ce;
+#errors
+#output
+["Character", "Î"]
+#data
+&#x00cf;
+#errors
+#output
+["Character", "Ï"]
+#data
+&#x00d0;
+#errors
+#output
+["Character", "Ð"]
+#data
+&#x00d1;
+#errors
+#output
+["Character", "Ñ"]
+#data
+&#x00d2;
+#errors
+#output
+["Character", "Ò"]
+#data
+&#x00d3;
+#errors
+#output
+["Character", "Ó"]
+#data
+&#x00d4;
+#errors
+#output
+["Character", "Ô"]
+#data
+&#x00d5;
+#errors
+#output
+["Character", "Õ"]
+#data
+&#x00d6;
+#errors
+#output
+["Character", "Ö"]
+#data
+&#x00d7;
+#errors
+#output
+["Character", "×"]
+#data
+&#x00d8;
+#errors
+#output
+["Character", "Ø"]
+#data
+&#x00d9;
+#errors
+#output
+["Character", "Ù"]
+#data
+&#x00da;
+#errors
+#output
+["Character", "Ú"]
+#data
+&#x00db;
+#errors
+#output
+["Character", "Û"]
+#data
+&#x00dc;
+#errors
+#output
+["Character", "Ü"]
+#data
+&#x00dd;
+#errors
+#output
+["Character", "Ý"]
+#data
+&#x00de;
+#errors
+#output
+["Character", "Þ"]
+#data
+&#x00df;
+#errors
+#output
+["Character", "ß"]
+#data
+&#x00e0;
+#errors
+#output
+["Character", "à"]
+#data
+&#x00e1;
+#errors
+#output
+["Character", "á"]
+#data
+&#x00e2;
+#errors
+#output
+["Character", "â"]
+#data
+&#x00e3;
+#errors
+#output
+["Character", "ã"]
+#data
+&#x00e4;
+#errors
+#output
+["Character", "ä"]
+#data
+&#x00e5;
+#errors
+#output
+["Character", "å"]
+#data
+&#x00e6;
+#errors
+#output
+["Character", "æ"]
+#data
+&#x00e7;
+#errors
+#output
+["Character", "ç"]
+#data
+&#x00e8;
+#errors
+#output
+["Character", "è"]
+#data
+&#x00e9;
+#errors
+#output
+["Character", "é"]
+#data
+&#x00ea;
+#errors
+#output
+["Character", "ê"]
+#data
+&#x00eb;
+#errors
+#output
+["Character", "ë"]
+#data
+&#x00ec;
+#errors
+#output
+["Character", "ì"]
+#data
+&#x00ed;
+#errors
+#output
+["Character", "í"]
+#data
+&#x00ee;
+#errors
+#output
+["Character", "î"]
+#data
+&#x00ef;
+#errors
+#output
+["Character", "ï"]
+#data
+&#x00f0;
+#errors
+#output
+["Character", "ð"]
+#data
+&#x00f1;
+#errors
+#output
+["Character", "ñ"]
+#data
+&#x00f2;
+#errors
+#output
+["Character", "ò"]
+#data
+&#x00f3;
+#errors
+#output
+["Character", "ó"]
+#data
+&#x00f4;
+#errors
+#output
+["Character", "ô"]
+#data
+&#x00f5;
+#errors
+#output
+["Character", "õ"]
+#data
+&#x00f6;
+#errors
+#output
+["Character", "ö"]
+#data
+&#x00f7;
+#errors
+#output
+["Character", "÷"]
+#data
+&#x00f8;
+#errors
+#output
+["Character", "ø"]
+#data
+&#x00f9;
+#errors
+#output
+["Character", "ù"]
+#data
+&#x00fa;
+#errors
+#output
+["Character", "ú"]
+#data
+&#x00fb;
+#errors
+#output
+["Character", "û"]
+#data
+&#x00fc;
+#errors
+#output
+["Character", "ü"]
+#data
+&#x00fd;
+#errors
+#output
+["Character", "ý"]
+#data
+&#x00fe;
+#errors
+#output
+["Character", "þ"]
+#data
+&#x00ff;
+#errors
+#output
+["Character", "ÿ"]
+#data
+&#xd7ff;
+#errors
+#output
+["Character", "퟿"]
+#data
+&#xe000;
+#errors
+#output
+["Character", ""]
+#data
+&#xfdcf;
+#errors
+#output
+["Character", "﷏"]
+#data
+&#xfdf0;
+#errors
+#output
+["Character", "ﷰ"]
+#data
+&#xfffd;
+#errors
+#output
+["Character", "�"]
+#data
+&#x10000;
+#errors
+#output
+["Character", "𐀀"]
+#data
+&#x1fffd;
+#errors
+#output
+["Character", "🿽"]
+#data
+&#x20000;
+#errors
+#output
+["Character", "𠀀"]
+#data
+&#x2fffd;
+#errors
+#output
+["Character", "𯿽"]
+#data
+&#x30000;
+#errors
+#output
+["Character", "𰀀"]
+#data
+&#x3fffd;
+#errors
+#output
+["Character", "𿿽"]
+#data
+&#x40000;
+#errors
+#output
+["Character", "񀀀"]
+#data
+&#x4fffd;
+#errors
+#output
+["Character", "񏿽"]
+#data
+&#x50000;
+#errors
+#output
+["Character", "񐀀"]
+#data
+&#x5fffd;
+#errors
+#output
+["Character", "񟿽"]
+#data
+&#x60000;
+#errors
+#output
+["Character", "񠀀"]
+#data
+&#x6fffd;
+#errors
+#output
+["Character", "񯿽"]
+#data
+&#x70000;
+#errors
+#output
+["Character", "񰀀"]
+#data
+&#x7fffd;
+#errors
+#output
+["Character", "񿿽"]
+#data
+&#x80000;
+#errors
+#output
+["Character", "򀀀"]
+#data
+&#x8fffd;
+#errors
+#output
+["Character", "򏿽"]
+#data
+&#x90000;
+#errors
+#output
+["Character", "򐀀"]
+#data
+&#x9fffd;
+#errors
+#output
+["Character", "򟿽"]
+#data
+&#xa0000;
+#errors
+#output
+["Character", "򠀀"]
+#data
+&#xafffd;
+#errors
+#output
+["Character", "򯿽"]
+#data
+&#xb0000;
+#errors
+#output
+["Character", "򰀀"]
+#data
+&#xbfffd;
+#errors
+#output
+["Character", "򿿽"]
+#data
+&#xc0000;
+#errors
+#output
+["Character", "󀀀"]
+#data
+&#xcfffd;
+#errors
+#output
+["Character", "󏿽"]
+#data
+&#xd0000;
+#errors
+#output
+["Character", "󐀀"]
+#data
+&#xdfffd;
+#errors
+#output
+["Character", "󟿽"]
+#data
+&#xe0000;
+#errors
+#output
+["Character", "󠀀"]
+#data
+&#xefffd;
+#errors
+#output
+["Character", "󯿽"]
+#data
+&#xf0000;
+#errors
+#output
+["Character", "󰀀"]
+#data
+&#xffffd;
+#errors
+#output
+["Character", "󿿽"]
+#data
+&#x100000;
+#errors
+#output
+["Character", "􀀀"]
+#data
+&#x10fffd;
+#errors
+#output
+["Character", "􏿽"]

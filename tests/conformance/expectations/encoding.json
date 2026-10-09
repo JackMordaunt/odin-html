@@ -1,0 +1,340 @@
+{
+ "suite": "encoding",
+ "corpus_dir": "parser/html5lib-tests/encoding",
+ "corpus_sha": "ea60ad389da5",
+ "blessed": "2026-08-26",
+ "reason": "initial baseline: encoding sniffing algorithm (spec 13.2.3.2), html5lib-tests 224991ec",
+ "total_cases": 82,
+ "passed": 82,
+ "runnable": 82,
+ "cases": {
+  "test-yahoo-jp.dat#03b10621fdbb63f2": {
+   "status": "pass",
+   "group": "holdout"
+  },
+  "tests1.dat#0672f88589dc349c": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#0d328dc6cb324d53": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#0e696082fd9776b6": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#17aa201e3c5d1c1b": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#1984f0a1006af4df": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#1edbe3e55e009985": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#21ad3ac07129e8f4": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#22fee82f96149dcd": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#2358e59633e0cd01": {
+   "status": "pass",
+   "group": "holdout"
+  },
+  "tests1.dat#24003d311f4261d9": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#2828834e684b14d5": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#2c75bb645170126c": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#2dcc26b1d7390c45": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#35b3330c56fa8a2f": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#37fd0523827accd3": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#3d58aeb195c4e928": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#42e9920c3620c16e": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#467377e5a75e491f": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#4d790a0d0e9b6781": {
+   "status": "pass",
+   "group": "holdout"
+  },
+  "tests1.dat#4ed9caa26cad7968": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#512ab22ae9a40c69": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#58fadc093f664476": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#6050730192824590": {
+   "status": "pass",
+   "group": "holdout"
+  },
+  "tests1.dat#620df797a8c8989e": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#688147618b594fed": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#6d71870312e31315": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#70ded9d69ef006fe": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#75c80b08de42c5e7": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#7b34a8908a9ca41c": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#85b99159964966f1": {
+   "status": "pass",
+   "group": "holdout"
+  },
+  "tests1.dat#91e9224c4003dbab": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#94462c2089b86065": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#959311aafb58af3c": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#a25ddfb7665bdfc7": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#aa4dd8459fad1767": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#aab17c9c89be470c": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#aaf7087d7de2a555": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#af26e2ed91c1e880": {
+   "status": "pass",
+   "group": "holdout"
+  },
+  "tests1.dat#b09799bb60acc8eb": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#b21fa62a5604749b": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#b74b91799f385c13": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#b7e9365ef90b1851": {
+   "status": "pass",
+   "group": "holdout"
+  },
+  "tests1.dat#bab0890cea4613bd": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#be2a16a46a975ffb": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#c50ad0d2ab71c06c": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#c83594cdd2c59960": {
+   "status": "pass",
+   "group": "holdout"
+  },
+  "tests1.dat#d03b30462fd111a0": {
+   "status": "pass",
+   "group": "holdout"
+  },
+  "tests1.dat#d0e53bb082edeae3": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#d41ade8a66db716a": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#dc721cc989d0c1db": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#dd49b5045cb3e186": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#de1858f3bce8bf4a": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#df4d66e5c75f2ba8": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#df71c58d0c63c38c": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#e191fbfba746d0c3": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#ead63ff32be439b1": {
+   "status": "pass",
+   "group": "holdout"
+  },
+  "tests1.dat#f3c1ba356a731a68": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#f4be3a1c99e4f3be": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests1.dat#f9a12603af89aafc": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests2.dat#012195177c9d1cf3": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests2.dat#1dd1eee21b48061c": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests2.dat#277b678e7ebe7fe7": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests2.dat#28102168eddbc2a6": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests2.dat#308391a1bf645048": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests2.dat#32f4c1f65c4f5b24": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests2.dat#487f3ae57cee71aa": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests2.dat#53a203b35fdbde83": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests2.dat#56905efac70968ae": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests2.dat#62a1fc63d4bcfd88": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests2.dat#9cb65c5eb804ffb2": {
+   "status": "pass",
+   "group": "holdout"
+  },
+  "tests2.dat#9ff260487f7cc85f": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests2.dat#aa9e70682fb74e33": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests2.dat#b734b439128ea8ed": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests2.dat#b8f3e9675fe4e82f": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests2.dat#c1b5bdee11553871": {
+   "status": "pass",
+   "group": "holdout"
+  },
+  "tests2.dat#cbc52c8c8a7aa3ed": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests2.dat#cc23f7af7f1a6ec1": {
+   "status": "pass",
+   "group": "holdout"
+  },
+  "tests2.dat#ccb629a8a9dfca0c": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests2.dat#e3957e61a74e2426": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests2.dat#efeaf7d82e07ff64": {
+   "status": "pass",
+   "group": "train"
+  },
+  "tests2.dat#f31a5bfec4d8312a": {
+   "status": "pass",
+   "group": "train"
+  }
+ }
+}

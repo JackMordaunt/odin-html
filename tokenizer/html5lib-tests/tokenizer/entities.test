@@ -1,127 +1,400 @@
 #data
-&amp;
+<h a="&noti;">
 #errors
 #output
-["Character", "&"]
-["EOF"]
-
+["StartTag", "h", {"a": "&noti;"}]
 #data
-&lt;
+<h a="&lang=">
 #errors
 #output
-["Character", "<"]
-["EOF"]
-
+["StartTag", "h", {"a": "&lang="}]
 #data
-&gt;
+<h a="&not=">
 #errors
 #output
-["Character", ">"]
-["EOF"]
-
+["StartTag", "h", {"a": "&not="}]
 #data
-&quot;
+<h a='&noti;'>
 #errors
 #output
-["Character", "\""]
-["EOF"]
-
+["StartTag", "h", {"a": "&noti;"}]
 #data
-&#65;
+<h a='&lang='>
 #errors
 #output
-["Character", "A"]
-["EOF"]
-
+["StartTag", "h", {"a": "&lang="}]
 #data
-&#x41;
+<h a='&not='>
 #errors
 #output
-["Character", "A"]
-["EOF"]
-
+["StartTag", "h", {"a": "&not="}]
 #data
-&#x61;
+<h a=&noti;>
 #errors
 #output
-["Character", "a"]
-["EOF"]
-
+["StartTag", "h", {"a": "&noti;"}]
 #data
-&nbsp;
+<h a=&lang=>
 #errors
 #output
-["Character", "\u00A0"]
-["EOF"]
-
+["StartTag", "h", {"a": "&lang="}]
 #data
-&copy;
+<h a=&not=>
 #errors
 #output
-["Character", "©"]
-["EOF"]
-
+["StartTag", "h", {"a": "&not="}]
 #data
-<div title="&lt;test&gt;">
+&rrrraannddom;
 #errors
 #output
-["StartTag", "div", {"title": "<test>"}, false]
-["EOF"]
-
+["Character", "&rrrraannddom;"]
 #data
-<div data-value="&#65;B&#x43;">
+&noti;
 #errors
 #output
-["StartTag", "div", {"data-value": "ABC"}, false]
-["EOF"]
-
+["Character", "¬i;"]
 #data
-&unknown;
+&ammmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmp;
 #errors
 #output
-["Character", "&unknown;"]
-["EOF"]
-
+["Character", "&ammmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmp;"]
 #data
-&#;
+&#013;
 #errors
 #output
-["Character", "&#;"]
-["EOF"]
-
+["Character", "\r"]
 #data
-&#x;
+&#x00D;
 #errors
 #output
-["Character", "&#x;"]
-["EOF"]
-
+["Character", "\r"]
 #data
-&notin;
+&#0128;
 #errors
 #output
-["Character", "∉"]
-["EOF"]
-
+["Character", "€"]
 #data
-&notit;
+&#0129;
 #errors
 #output
-["Character", "&notit;"]
-["EOF"]
-
+["Character", ""]
 #data
-text &amp; more
+&#0130;
 #errors
 #output
-["Character", "text & more"]
-["EOF"]
-
+["Character", "‚"]
 #data
-<p>&quot;quoted&quot;</p>
+&#0131;
 #errors
 #output
-["StartTag", "p", {}, false]
-["Character", "\"quoted\""]
-["EndTag", "p"]
-["EOF"]
+["Character", "ƒ"]
+#data
+&#0132;
+#errors
+#output
+["Character", "„"]
+#data
+&#0133;
+#errors
+#output
+["Character", "…"]
+#data
+&#0134;
+#errors
+#output
+["Character", "†"]
+#data
+&#0135;
+#errors
+#output
+["Character", "‡"]
+#data
+&#0136;
+#errors
+#output
+["Character", "ˆ"]
+#data
+&#0137;
+#errors
+#output
+["Character", "‰"]
+#data
+&#0138;
+#errors
+#output
+["Character", "Š"]
+#data
+&#0139;
+#errors
+#output
+["Character", "‹"]
+#data
+&#0140;
+#errors
+#output
+["Character", "Œ"]
+#data
+&#0141;
+#errors
+#output
+["Character", ""]
+#data
+&#0142;
+#errors
+#output
+["Character", "Ž"]
+#data
+&#0143;
+#errors
+#output
+["Character", ""]
+#data
+&#0144;
+#errors
+#output
+["Character", ""]
+#data
+&#0145;
+#errors
+#output
+["Character", "‘"]
+#data
+&#0146;
+#errors
+#output
+["Character", "’"]
+#data
+&#0147;
+#errors
+#output
+["Character", "“"]
+#data
+&#0148;
+#errors
+#output
+["Character", "”"]
+#data
+&#0149;
+#errors
+#output
+["Character", "•"]
+#data
+&#0150;
+#errors
+#output
+["Character", "–"]
+#data
+&#0151;
+#errors
+#output
+["Character", "—"]
+#data
+&#0152;
+#errors
+#output
+["Character", "˜"]
+#data
+&#0153;
+#errors
+#output
+["Character", "™"]
+#data
+&#0154;
+#errors
+#output
+["Character", "š"]
+#data
+&#0155;
+#errors
+#output
+["Character", "›"]
+#data
+&#0156;
+#errors
+#output
+["Character", "œ"]
+#data
+&#0157;
+#errors
+#output
+["Character", ""]
+#data
+&#x080;
+#errors
+#output
+["Character", "€"]
+#data
+&#x081;
+#errors
+#output
+["Character", ""]
+#data
+&#x082;
+#errors
+#output
+["Character", "‚"]
+#data
+&#x083;
+#errors
+#output
+["Character", "ƒ"]
+#data
+&#x084;
+#errors
+#output
+["Character", "„"]
+#data
+&#x085;
+#errors
+#output
+["Character", "…"]
+#data
+&#x086;
+#errors
+#output
+["Character", "†"]
+#data
+&#x087;
+#errors
+#output
+["Character", "‡"]
+#data
+&#x088;
+#errors
+#output
+["Character", "ˆ"]
+#data
+&#x089;
+#errors
+#output
+["Character", "‰"]
+#data
+&#x08A;
+#errors
+#output
+["Character", "Š"]
+#data
+&#x08B;
+#errors
+#output
+["Character", "‹"]
+#data
+&#x08C;
+#errors
+#output
+["Character", "Œ"]
+#data
+&#x08D;
+#errors
+#output
+["Character", ""]
+#data
+&#x08E;
+#errors
+#output
+["Character", "Ž"]
+#data
+&#x08F;
+#errors
+#output
+["Character", ""]
+#data
+&#x090;
+#errors
+#output
+["Character", ""]
+#data
+&#x091;
+#errors
+#output
+["Character", "‘"]
+#data
+&#x092;
+#errors
+#output
+["Character", "’"]
+#data
+&#x093;
+#errors
+#output
+["Character", "“"]
+#data
+&#x094;
+#errors
+#output
+["Character", "”"]
+#data
+&#x095;
+#errors
+#output
+["Character", "•"]
+#data
+&#x096;
+#errors
+#output
+["Character", "–"]
+#data
+&#x097;
+#errors
+#output
+["Character", "—"]
+#data
+&#x098;
+#errors
+#output
+["Character", "˜"]
+#data
+&#x099;
+#errors
+#output
+["Character", "™"]
+#data
+&#x09A;
+#errors
+#output
+["Character", "š"]
+#data
+&#x09B;
+#errors
+#output
+["Character", "›"]
+#data
+&#x09C;
+#errors
+#output
+["Character", "œ"]
+#data
+&#x09D;
+#errors
+#output
+["Character", ""]
+#data
+&#x09E;
+#errors
+#output
+["Character", "ž"]
+#data
+&#x09F;
+#errors
+#output
+["Character", "Ÿ"]
+#data
+&#97a
+#errors
+#output
+["Character", "aa"]
+#data
+&#97A
+#errors
+#output
+["Character", "aA"]
+#data
+&#97f
+#errors
+#output
+["Character", "af"]
+#data
+&#97F
+#errors
+#output
+["Character", "aF"]
